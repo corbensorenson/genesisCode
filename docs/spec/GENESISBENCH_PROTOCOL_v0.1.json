@@ -236,7 +236,7 @@
       "bytes": 16571,
       "id": "genesisbench-construct-report",
       "path": "benchmarks/genesisbench/v0.1/construct-validity/report.json",
-      "sha256": "de4df7da658613a0d965bad7659351957837072f6f509be27d52ac2c67ef4306"
+      "sha256": "e684b0082bc4880c25eb4ee37ac89cc92f7f3795a4daac053f3b5dd8baa68353"
     },
     {
       "bytes": 7614,
@@ -344,13 +344,13 @@
       "bytes": 8730,
       "id": "genesisbench-reference-agent",
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_v0.1.json",
-      "sha256": "6ce0a4cf50a629ddbbef1b30c1af87bacf4dae684c0ed075f4ed147f4ce92bc7"
+      "sha256": "399efac9205111e37b8df66b725e6db679348cbb298ef836d702e562c531745b"
     },
     {
       "bytes": 47673,
       "id": "genesisbench-reference-agent-ablations",
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_ABLATIONS_v0.1.json",
-      "sha256": "c10217d507fb1c89bdbeb886c56a7675fe28b0756771217d25e0e93e4ff9bad8"
+      "sha256": "63c19726e54b9624e558efd603e02a6e0c57373c3f39821def74b5517f1a4934"
     },
     {
       "bytes": 4871,
@@ -362,7 +362,7 @@
       "bytes": 5733,
       "id": "genesisbench-reference-agent-plan-fixture",
       "path": "benchmarks/genesisbench/v0.1/reference-agent/plan.fixture.json",
-      "sha256": "e24b47f1534696c5cfa747501737ce43c338f4d4261d4611389a33681fc7a0be"
+      "sha256": "a117372c79a56da68b43811c291adff00a950b15d9e61cdf3bec120b01bc1a3a"
     },
     {
       "bytes": 1032,
@@ -386,7 +386,7 @@
       "bytes": 4427,
       "id": "genesisbench-reference-agent-trace-fixture",
       "path": "benchmarks/genesisbench/v0.1/reference-agent/trace.fixture.json",
-      "sha256": "c17675c8e5f4faacc3a6cf5e9c6a896929151c2ac43dd28964837ff23b32963b"
+      "sha256": "7370e42deafe0746083d2a6e53e814709838e207bac3b3c84a9eab8267a96ad0"
     },
     {
       "bytes": 2212,
@@ -554,7 +554,7 @@
       "trainingCutoffRequired": true
     }
   },
-  "contentIdentitySha256": "e97a9c8471b67e1dffdb088dca38f4b9c6174e1288e193f29bb882ccfa949f0f",
+  "contentIdentitySha256": "3cce698bb994502f63d47caabeed7d63ecba7c662152fb37fba4955603c371d8",
   "contextPolicy": {
     "assemblyAlgorithm": "sha256-domain-separated-ordered-artifacts-v0.1",
     "authorityOrder": [

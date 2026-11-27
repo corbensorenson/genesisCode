@@ -5,10 +5,10 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 ## Artifact Identity
 
 - Artifact path: `selfhost/toolchain.gc`
-- Artifact sha256: `e52aa4a8d98f21f6956f05f0dfedb003f3cb5d018ba602caf1ee2c927d296b93`
-- Freshness artifact hash: `e52aa4a8d98f21f6956f05f0dfedb003f3cb5d018ba602caf1ee2c927d296b93`
-- Freshness source hash: `09c1f8bf4b271b8ca8fe5ba067db713ebe6e0729a6bea705aa4c165c8c8587c5`
-- Source aggregate hash (module path + module sha256): `a1e7f36d8f65b3d3615dfbfa40fc76f3bce7d7f8d56b54fa3793b94e92e3d8a9`
+- Artifact sha256: `3d7a8d1d5c0319458b444aa9f7798fbe252f66627fa570ff751ee5e288644980`
+- Freshness artifact hash: `3d7a8d1d5c0319458b444aa9f7798fbe252f66627fa570ff751ee5e288644980`
+- Freshness source hash: `5261da422fa60e2bface3c8247421994b7bc0df0ead33dde2d6b14462dbe3099`
+- Source aggregate hash (module path + module sha256): `673300d89b0d92688c85e5ec25dfb96fe2d0c3152db6567e2dce57f491cdd67f`
 - Manifest path: `selfhost/toolchain_manifest.gc`
 - Module count: `142`
 
@@ -157,7 +157,7 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 | `selfhost/obligation_authority_gfx_runtime_v1.gc` | 380 | 20945 | 14 | `94b78ace06c7e7e4` |
 | `selfhost/obligation_authority_gfx_runtime_finalize_v1.gc` | 350 | 20934 | 14 | `1e26126bb78036ff` |
 | `selfhost/obligation_authority_v1.gc` | 94 | 6163 | 3 | `13bb31f4e2cd316c` |
-| `selfhost/stage1_v1.gc` | 398 | 16588 | 47 | `332a04e971ddc71b` |
+| `selfhost/stage1_v1.gc` | 371 | 15226 | 45 | `21bc7bbc31be14ab` |
 
 ## Export Surface (Preview)
 

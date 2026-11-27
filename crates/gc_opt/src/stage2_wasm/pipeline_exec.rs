@@ -725,52 +725,44 @@ fn stage2_compile_module_pipeline_strict(
     })
 }
 
-pub(super) fn stage2_validation_report_pipeline(forms: &[Term]) -> Stage2ValidationReport {
-    let obligation = "core/obligation::translation-validation".to_string();
-    let module_hash = hash_module(forms);
-    let mut errors = Vec::new();
-
+pub(crate) fn compile_validated(
+    forms: &[Term],
+) -> Result<(Stage2ValidationReport, Stage2CompileArtifact), Box<Stage2ValidationReport>> {
+    let mut report = Stage2ValidationReport {
+        obligation: "core/obligation::translation-validation".to_string(),
+        supported: true,
+        ok: false,
+        module_hash: hash_module(forms),
+        lowering_mode: None,
+        wasm_hash: None,
+        value_kind: None,
+        original_value_hash: None,
+        wasm_value_hash: None,
+        wasm_bytes_len: None,
+        errors: Vec::new(),
+    };
     let artifact = match stage2_compile_module_pipeline(forms) {
-        Ok(a) => a,
-        Err(e) => {
-            let supported = !matches!(e, Stage2CompileError::Unsupported(_));
-            errors.push(e.to_string());
-            return Stage2ValidationReport {
-                obligation,
-                supported,
-                ok: false,
-                module_hash,
-                lowering_mode: None,
-                wasm_hash: None,
-                value_kind: None,
-                original_value_hash: None,
-                wasm_value_hash: None,
-                wasm_bytes_len: None,
-                errors,
-            };
+        Ok(artifact) => artifact,
+        Err(error) => {
+            report.supported = !matches!(error, Stage2CompileError::Unsupported(_));
+            report.errors.push(error.to_string());
+            return Err(Box::new(report));
         }
     };
+    report.lowering_mode = Some(artifact.lowering_mode);
+    report.wasm_hash = Some(artifact.wasm_hash);
+    report.wasm_bytes_len = Some(artifact.wasm_bytes.len());
 
-    let (orig_kind, original_term, original_value_hash) = match eval_original_data(forms) {
-        Ok(v) => v,
-        Err(e) => {
-            let supported = !matches!(e, Stage2CompileError::Unsupported(_));
-            errors.push(e.to_string());
-            return Stage2ValidationReport {
-                obligation,
-                supported,
-                ok: false,
-                module_hash,
-                lowering_mode: Some(artifact.lowering_mode),
-                wasm_hash: Some(artifact.wasm_hash),
-                value_kind: None,
-                original_value_hash: None,
-                wasm_value_hash: None,
-                wasm_bytes_len: Some(artifact.wasm_bytes.len()),
-                errors,
-            };
+    let (kind, original_term, original_hash) = match eval_original_data(forms) {
+        Ok(value) => value,
+        Err(error) => {
+            report.supported = !matches!(error, Stage2CompileError::Unsupported(_));
+            report.errors.push(error.to_string());
+            return Err(Box::new(report));
         }
     };
+    report.value_kind = Some(kind);
+    report.original_value_hash = Some(original_hash);
 
     let wasm_term = match eval_wasm_scalar(
         &artifact.wasm_bytes,
@@ -780,44 +772,27 @@ pub(super) fn stage2_validation_report_pipeline(forms: &[Term]) -> Stage2Validat
         &artifact.bytes_table,
         &artifact.term_table,
     ) {
-        Ok(t) => t,
-        Err(e) => {
-            errors.push(e.to_string());
-            return Stage2ValidationReport {
-                obligation,
-                supported: true,
-                ok: false,
-                module_hash,
-                lowering_mode: Some(artifact.lowering_mode),
-                wasm_hash: Some(artifact.wasm_hash),
-                value_kind: Some(orig_kind),
-                original_value_hash: Some(original_value_hash),
-                wasm_value_hash: None,
-                wasm_bytes_len: Some(artifact.wasm_bytes.len()),
-                errors,
-            };
+        Ok(term) => term,
+        Err(error) => {
+            report.errors.push(error.to_string());
+            return Err(Box::new(report));
         }
     };
-    let wasm_value_hash = value_hash(&Value::data(wasm_term.clone()));
-
     if original_term != wasm_term {
-        errors.push("stage2 wasm result differs from kernel result".to_string());
+        report
+            .errors
+            .push("stage2 wasm result differs from kernel result".to_string());
     }
-    if original_value_hash != wasm_value_hash {
-        errors.push("stage2 wasm value hash mismatch".to_string());
+    let wasm_hash = value_hash(&Value::data(wasm_term));
+    report.wasm_value_hash = Some(wasm_hash);
+    if original_hash != wasm_hash {
+        report
+            .errors
+            .push("stage2 wasm value hash mismatch".to_string());
     }
-
-    Stage2ValidationReport {
-        obligation,
-        supported: true,
-        ok: errors.is_empty(),
-        module_hash,
-        lowering_mode: Some(artifact.lowering_mode),
-        wasm_hash: Some(artifact.wasm_hash),
-        value_kind: Some(orig_kind),
-        original_value_hash: Some(original_value_hash),
-        wasm_value_hash: Some(wasm_value_hash),
-        wasm_bytes_len: Some(artifact.wasm_bytes.len()),
-        errors,
+    if !report.errors.is_empty() {
+        return Err(Box::new(report));
     }
+    report.ok = true;
+    Ok((report, artifact))
 }

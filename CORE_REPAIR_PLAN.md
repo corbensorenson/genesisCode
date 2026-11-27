@@ -31,6 +31,10 @@
 
 **Accept when** wrong-type, unresolved-name, and failed-operand cases preserve their errors. A valid integer identity still optimizes. An injected bad Stage 1 result followed by a successful Stage 2 comparison must leave pre-existing output bytes intact and create no new output. Exercise default options, explicit gates, source-only output, Wasm output, and combined outputs. Verify the digest of the artifact a successful invocation actually writes.
 
+**Local observations for items 1–2, 2026-11-27.** Before changing either rewrite path, the repaired command rejected the original wrong-type transform under source output, combined Wasm/source output, staged evaluation, and a Stage 2 gate. All four returned exit 30 with the Stage 1 diagnostic. After the rewrite repair the production CLI evaluated the original and optimized forms to the same value or structured error in all eight branch and arithmetic cases. The workspace `gcpm run` optimization action preserved the existing Wasm on refusal and emitted the valid 42 fixture. Direct `gcpm build` constructs target bundles from source and package identities through a separate packager. Its edge and service-runtime adapters have their own entrypoint contract. Package proposal promotion remains governed by items 3–4.
+
+**Outstanding publication case.** When `--emit-wasm` and `--out` name the same destination, the candidate reports a validated 37-byte Wasm module and then writes the three source bytes `42\n` over it. Admit both destinations before writing. Exercise identical paths, alternate spellings and filesystem aliases on supported hosts, preserve previous contents on refusal, and verify that a valid distinct pair contains both promised outputs.
+
 ### 3. Establish the real baseline for package translation validation
 
 **Observed.** A no-test package promoted the erroneous rewrite in item 2 with a translation record containing `:note "no tests"`. With a real suite, the proposal reported a change from `a514a8dc…` to `f20f09f7…`. The evidence used `f20f09f7…` for both sides and reported `:changed false`.
@@ -54,6 +58,8 @@ The six findings below came from inspection. For each, first establish the behav
 ### 5. Carry evaluation limits through Stage 1 validation
 
 [Stage 1 validation](crates/gc_opt/src/lib.rs) constructs an unlimited evaluation context for each side. Trace `StepLimit` and memory limits from CLI, package, and library entry points. Give original and candidate comparable, explicit budgets under the selected profile. Preserve documented defaults and explicitly authorized unlimited behavior. Distinguish exhaustion from value mismatch in machine-readable results. Accept with small deterministic fixtures below, at, and above the applicable step and memory limits. Exercise both sides and ensure exhaustion prevents artifact publication.
+
+**Confirmed, 2026-11-27.** The published `cf6e17b4` production CLI accepted `--step-limit 1 optimize` on `(prim int/add 20 22)`, reported Stage 1 success and wrote 37 Wasm bytes. The package obligation observer already passes its manifest limits to both evaluations. The CLI, library, browser bridge and trusted artifact builder have distinct call sites to verify.
 
 ### 6. Finish runtime value identity and replay migration
 
@@ -93,6 +99,8 @@ The checked-in artifact lacked the candidate's retired-name helper. The pending 
 
 The earlier transaction lacked physical headroom even after discounting the generic reserve. Use measured pending growth, journal needs, available bytes, and active reservations for this operation. Reuse admissible results and select a fitting workspace or a smaller equivalent operation when pressure is real. Record the measured reason for any refusal and resume from a supported checkpoint. This plan introduces no fixed free-space threshold.
 
+**Progress, 2026-11-27.** The repair and regenerated toolchain were published together at `cf6e17b41a6d9ee0fb77119b6dad0a1049db5e03`. The canonical transaction passed its 26 terminal read-only checks. The production CLI used the workspace-default artifact to accept a valid policy, reject retired names in a baseline and a denied override, and replay the preserved valid log. The artifact SHA-256 was `e52aa4a8d98f21f6956f05f0dfedb003f3cb5d018ba602caf1ee2c927d296b93`. These observations establish local behavior. Formal acceptance still requires the applicable independent evidence. [Published repair](https://github.com/corbensorenson/genesisCode/commit/cf6e17b41a6d9ee0fb77119b6dad0a1049db5e03)
+
 ### 12. Resolve the duplicate-major dependency failure
 
 Trace the locked dependency graph for each affected target. At the baseline, `cap-fs-ext` reaches `io-lifetimes 3.0.1` and `fs-set-times` under `cap-primitives` reaches `2.0.4`. Prefer a compatible upstream version combination after checking the Rust version, platform support, and filesystem behavior. If both majors are required, follow the repository's existing exception process with exact scope, rationale, removal trigger, and review. Accept with locked graph diffs, filesystem regressions, and [the supply-chain guard](scripts/check_supply_chain.sh) passing on the hosted revision. [Hosted failure](https://github.com/corbensorenson/genesisCode/actions/runs/37121847728/job/111199343374)
@@ -101,9 +109,13 @@ Trace the locked dependency graph for each affected target. At the baseline, `ca
 
 The observed run took 551,316 ms. The timer covers three Cargo builds plus fixture execution. Use the retained log to attribute build, bootstrap, package, and validator costs before selecting a change. Test compatible build reuse and redundant bootstrap elimination with exact feature, target, and artifact keys. Preserve the covered fixture inventory, assertions, toolchain identity, failure propagation, and declared cache conditions. Accept on the governed hosted class with the original timer boundaries and policy. Retain phase costs and the terminal report so a faster run can be explained. [Strict golden implementation](scripts/selfhost_strict_golden.sh) · [Hosted failure](https://github.com/corbensorenson/genesisCode/actions/runs/37121847728/job/111199343383)
 
+**Hosted update, 2026-11-27.** The `cf6e17b4` strict run measured 594,771 ms against 480,000 ms. The standard job also stopped at GB-7 on an expired production-file waiver for `cmd_debug.rs`. Inventory every over-limit file and its dated disposition since the checker reports the first failure. Complete the applicable decomposition and parity work, or obtain an authorized owner review for any remaining exception. Re-run the unchanged budget guard on the candidate. [Strict run](https://github.com/corbensorenson/genesisCode/actions/runs/45983295717/job/140452389026) · [Standard job](https://github.com/corbensorenson/genesisCode/actions/runs/45983295717/job/140452389039)
+
 ### 14. Fit the documentation artifact within 33,554,432 bytes
 
 The hosted render measured 35,536,690 bytes. Inventory the exact rendered revision by file, contributor, referring page, and publication requirement. Examine benchmark logs and custody material copied by [Quarto](./_quarto.yml). Move suitable large downloads to stable, identity-bound evidence locations or reduce redundant rendering while preserving public access to required material. Check relative links, deep links, search, offline requirements, downloads, and provenance. Accept with the existing [site validator](scripts/check_quarto_site.py), browser checks and size check on the same clean artifact. Retain a before/after byte breakdown and the published-content disposition. [Hosted failure](https://github.com/corbensorenson/genesisCode/actions/runs/37121847743/job/111199342910)
+
+**Hosted prerequisite, 2026-11-27.** At `cf6e17b4`, both the documentation build and WebXR conformance stopped during Chromium installation. Playwright reported that it does not support Chromium on `ubuntu26.04-x64`. The documentation run therefore supplied no fresh artifact-size measurement. Check the locked browser tooling against the runner image, select a supported combination, and inspect every workflow using the same installer. Require both hosted jobs to reach and execute their browser assertions on the repaired revision, then measure that revision's rendered site against the existing ceiling. [Documentation run](https://github.com/corbensorenson/genesisCode/actions/runs/45983295879) · [WebXR job](https://github.com/corbensorenson/genesisCode/actions/runs/45983295717/job/140452389003)
 
 ## Existing recovery obligations carried into acceptance
 

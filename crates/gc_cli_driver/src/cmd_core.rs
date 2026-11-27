@@ -13,7 +13,7 @@ pub(super) fn cmd_eval(
         .with_context(|| format!("read {}", file.display()))
         .map_err(|e| cli_err(EX_IO, "io/read", format!("{e}")))?;
 
-    let (mut ctx, mut env, mut forms) = match engine {
+    let (mut ctx, mut env, forms) = match engine {
         #[cfg(feature = "parity-harness")]
         FmtEngine::Rust => {
             let forms = parse_module(&src).map_err(|e| {
@@ -50,10 +50,10 @@ pub(super) fn cmd_eval(
         }
     };
 
-    let stage1 = if stage1_pipeline || stage1_gate {
+    let (stage1, stage2) = if stage1_pipeline || stage1_gate || stage2_gate {
         let out = gc_opt::stage1_pipeline(&forms)
             .map_err(|e| cli_err(EX_INTERNAL, "stage1/error", format!("{e}")))?;
-        if stage1_gate && !out.gate_report.ok {
+        if !out.gate_report.accepts_transform(stage1_gate) {
             return Err(CliError {
                 exit_code: EX_OBLIGATIONS,
                 json: JsonError {
@@ -63,55 +63,33 @@ pub(super) fn cmd_eval(
                 },
             });
         }
-        forms = out.transformed_forms.clone();
-        Some(out)
-    } else {
-        None
-    };
-
-    let stage1_for_stage2 = if stage2_gate && stage1.is_none() {
-        Some(
-            gc_opt::stage1_pipeline(&forms)
-                .map_err(|e| cli_err(EX_INTERNAL, "stage1/error", format!("{e}")))?,
-        )
-    } else {
-        None
-    };
-    let stage2_input: &[Term] = if let Some(out) = stage1.as_ref() {
-        &out.transformed_forms
-    } else if let Some(out) = stage1_for_stage2.as_ref() {
-        &out.transformed_forms
-    } else {
-        &forms
-    };
-    let stage2 = if stage2_gate {
-        Some(gc_opt::stage2_validation_report(stage2_input))
-    } else {
-        None
-    };
-    if stage2_gate {
-        let Some(s2) = stage2.as_ref() else {
-            return Err(cli_err(
-                EX_INTERNAL,
-                "stage2/error",
-                "stage2 gate enabled but no stage2 report was produced",
-            ));
+        let stage2 = if stage2_gate {
+            let report = gc_opt::stage2_validation_report(&out.transformed_forms);
+            if !report.ok {
+                return Err(CliError {
+                    exit_code: EX_OBLIGATIONS,
+                    json: JsonError {
+                        code: "obligation/translation-validation",
+                        message:
+                            "core/obligation::translation-validation (stage2 CoreForm->WASM) failed"
+                                .to_string(),
+                        context: Some(gc_opt::stage2_report_json(&report)),
+                    },
+                });
+            }
+            Some(report)
+        } else {
+            None
         };
-        if !s2.supported || !s2.ok {
-            return Err(CliError {
-                exit_code: EX_OBLIGATIONS,
-                json: JsonError {
-                    code: "obligation/translation-validation",
-                    message:
-                        "core/obligation::translation-validation (stage2 CoreForm->WASM) failed"
-                            .to_string(),
-                    context: Some(gc_opt::stage2_report_json(s2)),
-                },
-            });
-        }
-    }
+        ((stage1_pipeline || stage1_gate).then_some(out), stage2)
+    } else {
+        (None, None)
+    };
+    let forms = stage1
+        .as_ref()
+        .map_or(forms.as_slice(), |out| &out.transformed_forms);
 
-    let (v, eval_backend) = eval_module_default(&mut ctx, &mut env, &forms).map_err(|e| {
+    let (v, eval_backend) = eval_module_default(&mut ctx, &mut env, forms).map_err(|e| {
         cli_err_with_context(
             EX_EVAL,
             "eval/error",

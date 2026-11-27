@@ -1,5 +1,5 @@
 {
-  "contentIdentitySha256": "fdf5bcad9fd9f4b81e67e224e7d3c4b22fd33121c62dd7b6ad98ad8995ef12e6",
+  "contentIdentitySha256": "f76a1e5958dd04d33ac8b32635742f2c9f404a2d19cc02e5f65d0f27ea45f3c7",
   "coreTaskClasses": [
     "completion",
     "deployment",
@@ -25,7 +25,7 @@
     "bounded-pass-at-k",
     "conditional-quality-among-valid-solves"
   ],
-  "protocolIdentitySha256": "88774fea1617b1657d2216c573de919660a29017e17984d91ee324b5c1ca615a",
+  "protocolIdentitySha256": "bf4e7bf92d33e1d6c880c3de2a6f5299f93c3d0150d9fed047219e626ed17521",
   "purpose": "Measure how reliably an agent learns and engineers GenesisCode under frozen authority and bounded resources.",
   "requiredDisclosures": [
     "adapter",

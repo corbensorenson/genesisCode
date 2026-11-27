@@ -78,6 +78,101 @@ fn eval_stage1_gate_fails_for_effect_program() {
 }
 
 #[test]
+fn optimize_rejects_invalid_wasm_without_touching_either_output() {
+    let dir = tempdir().unwrap();
+    let input = dir.path().join("invalid.gc");
+    let existing = dir.path().join("previous.wasm");
+    let absent = dir.path().join("candidate.gc");
+    std::fs::write(&input, "(prim int/add 0 true)").unwrap();
+    std::fs::write(&existing, b"last accepted output").unwrap();
+
+    genesis_cmd()
+        .arg("optimize")
+        .arg(&input)
+        .arg("--emit-wasm")
+        .arg(&existing)
+        .arg("--out")
+        .arg(&absent)
+        .assert()
+        .code(30);
+    assert_eq!(std::fs::read(existing).unwrap(), b"last accepted output");
+    assert!(!absent.exists());
+}
+
+#[test]
+fn optimized_source_preserves_branch_selection_and_arithmetic_failures() {
+    let dir = tempdir().unwrap();
+    let input = dir.path().join("original.gc");
+    let candidate = dir.path().join("optimized.gc");
+    let observe = |path: &std::path::Path| {
+        let result = genesis_cmd()
+            .args(["--json", "eval"])
+            .arg(path)
+            .output()
+            .unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        (
+            result.status.code(),
+            json["data"]["value"].clone(),
+            json["error"].clone(),
+        )
+    };
+    for (source, status, expected_value) in [
+        (
+            r#"(let ((flag false)) (if flag "left" "right"))"#,
+            0,
+            Some("\"right\""),
+        ),
+        (
+            r#"(let ((flag true)) (let ((flag nil)) (if flag "left" "right")))"#,
+            0,
+            Some("\"right\""),
+        ),
+        ("(let ((flag true)) (if flag 7 missing))", 0, Some("7")),
+        ("(if 'symbol 42 missing)", 0, Some("42")),
+        ("(if unknown 8 9)", 20, None),
+        ("(prim int/add 0 true)", 20, None),
+        ("(prim int/mul 0 missing)", 20, None),
+        ("(prim int/add z-error a-error)", 20, None),
+    ] {
+        std::fs::write(&input, source).unwrap();
+        let baseline = observe(&input);
+        assert_eq!(baseline.0, Some(status), "{source}");
+        assert_eq!(baseline.1.as_str(), expected_value, "{source}");
+        genesis_cmd()
+            .arg("optimize")
+            .arg(&input)
+            .arg("--out")
+            .arg(&candidate)
+            .assert()
+            .success();
+        assert_eq!(observe(&candidate), baseline, "{source}");
+    }
+}
+
+#[test]
+fn optimize_emits_the_bytes_identified_by_translation_validation() {
+    let dir = tempdir().unwrap();
+    let input = dir.path().join("string.gc");
+    let wasm = dir.path().join("out.wasm");
+    std::fs::write(&input, r#"(if false "other" "selected")"#).unwrap();
+    let output = genesis_cmd()
+        .args(["--json", "optimize"])
+        .arg(input)
+        .arg("--emit-wasm")
+        .arg(&wasm)
+        .assert()
+        .success();
+    let envelope: serde_json::Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+    let stage2 = &envelope["data"]["stage2"];
+    let bytes = std::fs::read(wasm).unwrap();
+    assert_eq!(stage2["ok"], true);
+    assert_eq!(stage2["value_kind"], "str");
+    assert_eq!(stage2["wasm_bytes_len"], bytes.len());
+    assert_eq!(stage2["wasm_hash"], blake3::hash(&bytes).to_hex().as_str());
+}
+
+#[test]
 fn optimize_stage1_gate_fails_for_effect_program() {
     let dir = tempdir().unwrap();
     let file = dir.path().join("effect.gc");

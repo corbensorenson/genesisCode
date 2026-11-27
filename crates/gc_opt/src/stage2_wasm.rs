@@ -29,6 +29,7 @@ mod strings_bytes_lowering;
 use callable_emit::*;
 use collections_lowering::*;
 use expr_lowering::*;
+pub(crate) use pipeline_exec::compile_validated;
 use pipeline_exec::*;
 use planner_helpers::*;
 use strings_bytes_lowering::*;
@@ -98,7 +99,10 @@ pub fn stage2_compile_module(forms: &[Term]) -> Result<Stage2CompileArtifact, St
 }
 
 pub fn stage2_validation_report(forms: &[Term]) -> Stage2ValidationReport {
-    stage2_validation_report_pipeline(forms)
+    match compile_validated(forms) {
+        Ok((report, _)) => report,
+        Err(report) => *report,
+    }
 }
 
 fn plan_expr(

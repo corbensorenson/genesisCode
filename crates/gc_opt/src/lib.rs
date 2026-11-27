@@ -4,8 +4,6 @@ use std::fmt;
 use gc_coreform::{Term, canonicalize_module, hash_module};
 use gc_kernel::{EvalCtx, Value, eval_module, value_hash};
 use gc_prelude::build_prelude;
-use num_bigint::BigInt;
-use num_traits::ToPrimitive;
 
 mod pure_egg;
 mod stage2_wasm;
@@ -34,11 +32,20 @@ pub struct OptimizeReport {
 pub struct Stage1GateReport {
     pub obligation: String,
     pub ok: bool,
+    /// Either identical forms or matching observed values of the same kind.
+    pub equivalent: bool,
     pub original_module_hash: [u8; 32],
     pub transformed_module_hash: [u8; 32],
     pub original_value_hash: Option<[u8; 32]>,
     pub transformed_value_hash: Option<[u8; 32]>,
     pub errors: Vec<String>,
+}
+
+impl Stage1GateReport {
+    /// The explicit Stage 1 gate additionally requires a pure result.
+    pub fn accepts_transform(&self, require_pure: bool) -> bool {
+        self.equivalent && (!require_pure || self.ok)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -99,6 +106,7 @@ pub fn stage1_pipeline_json(out: &Stage1PipelineOutcome) -> serde_json::Value {
     serde_json::json!({
         "obligation": out.gate_report.obligation,
         "ok": out.gate_report.ok,
+        "equivalent": out.gate_report.equivalent,
         "errors": out.gate_report.errors,
         "original_module_hash": hex32(out.gate_report.original_module_hash),
         "transformed_module_hash": hex32(out.gate_report.transformed_module_hash),
@@ -148,33 +156,32 @@ pub fn optimize_command_pipeline(
     stage2_gate: bool,
     emit_wasm: bool,
 ) -> Result<OptimizeCommandOutcome, OptimizeCommandError> {
-    let original_hash = hash_module(forms);
     let stage1 =
         stage1_pipeline(forms).map_err(|e| OptimizeCommandError::Stage1Build(e.to_string()))?;
-    if stage1_gate && !stage1.gate_report.ok {
+    finish_optimize_command(stage1, stage1_gate, stage2_gate, emit_wasm)
+}
+
+fn finish_optimize_command(
+    stage1: Stage1PipelineOutcome,
+    stage1_gate: bool,
+    stage2_gate: bool,
+    emit_wasm: bool,
+) -> Result<OptimizeCommandOutcome, OptimizeCommandError> {
+    if !stage1.gate_report.accepts_transform(stage1_gate) {
         return Err(OptimizeCommandError::Stage1Gate(Box::new(stage1)));
     }
 
     let optimized_forms = stage1.transformed_forms.clone();
-    let optimized_hash = hash_module(&optimized_forms);
+    let original_hash = stage1.gate_report.original_module_hash;
+    let optimized_hash = stage1.gate_report.transformed_module_hash;
     let changed = optimized_hash != original_hash;
 
-    let stage2 = if stage2_gate || emit_wasm {
-        Some(stage2_validation_report(&optimized_forms))
+    let (stage2, wasm_artifact) = if stage2_gate || emit_wasm {
+        let (report, artifact) = stage2_wasm::compile_validated(&optimized_forms)
+            .map_err(OptimizeCommandError::Stage2Gate)?;
+        (Some(report), emit_wasm.then_some(artifact))
     } else {
-        None
-    };
-    if (stage2_gate || emit_wasm)
-        && let Some(s2) = &stage2
-        && (!s2.supported || !s2.ok)
-    {
-        return Err(OptimizeCommandError::Stage2Gate(Box::new(s2.clone())));
-    }
-
-    let wasm_artifact = if emit_wasm {
-        Some(stage2_compile_module(&optimized_forms).map_err(OptimizeCommandError::Stage2Compile)?)
-    } else {
-        None
+        (None, None)
     };
 
     Ok(OptimizeCommandOutcome {
@@ -217,8 +224,13 @@ pub fn stage1_validation_report(original: &[Term], transformed: &[Term]) -> Stag
     let transformed_module_hash = hash_module(transformed);
     let mut errors = Vec::new();
 
-    let original_eval = eval_pure_hash(original);
-    let transformed_eval = eval_pure_hash(transformed);
+    let original_eval = stage1_observation(original);
+    let transformed_eval = stage1_observation(transformed);
+    let equivalent = original == transformed
+        || matches!(
+            (&original_eval, &transformed_eval),
+            (Ok(a), Ok(b)) | (Err(ObservationError::Effect(a)), Err(ObservationError::Effect(b))) if a == b
+        );
 
     let original_value_hash = original_eval.as_ref().ok().copied();
     let transformed_value_hash = transformed_eval.as_ref().ok().copied();
@@ -228,6 +240,12 @@ pub fn stage1_validation_report(original: &[Term], transformed: &[Term]) -> Stag
     }
     if let Err(e) = &transformed_eval {
         errors.push(format!("transformed module is not gate-valid: {e}"));
+    }
+    if let (Err(ObservationError::Effect(a)), Err(ObservationError::Effect(b))) =
+        (&original_eval, &transformed_eval)
+        && a != b
+    {
+        errors.push("effect program identity mismatch after stage1 transform".to_string());
     }
 
     if let (Ok(a), Ok(b)) = (original_eval, transformed_eval)
@@ -239,6 +257,7 @@ pub fn stage1_validation_report(original: &[Term], transformed: &[Term]) -> Stag
     Stage1GateReport {
         obligation: "core/obligation::stage1-validation".to_string(),
         ok: errors.is_empty(),
+        equivalent,
         original_module_hash,
         transformed_module_hash,
         original_value_hash,
@@ -247,15 +266,31 @@ pub fn stage1_validation_report(original: &[Term], transformed: &[Term]) -> Stag
     }
 }
 
-fn eval_pure_hash(forms: &[Term]) -> Result<[u8; 32], String> {
+enum ObservationError {
+    Evaluation(String),
+    Effect([u8; 32]),
+}
+
+impl fmt::Display for ObservationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Evaluation(reason) => f.write_str(reason),
+            Self::Effect(_) => f.write_str("effect program produced (not pure)"),
+        }
+    }
+}
+
+fn stage1_observation(forms: &[Term]) -> Result<[u8; 32], ObservationError> {
     let mut ctx = EvalCtx::with_step_limit(None);
     let prelude = build_prelude(&mut ctx);
     let mut env = prelude.env;
-    let v = eval_module(&mut ctx, &mut env, forms).map_err(|e| format!("{e}"))?;
+    let v = eval_module(&mut ctx, &mut env, forms)
+        .map_err(|e| ObservationError::Evaluation(e.to_string()))?;
+    let hash = value_hash(&v);
     if matches!(v, Value::EffectProgram(_)) {
-        return Err("effect program produced (not pure)".to_string());
+        return Err(ObservationError::Effect(hash));
     }
-    Ok(value_hash(&v))
+    Ok(hash)
 }
 
 /// Optimize a CoreForm module by rewriting only conservative pure fragments.
@@ -452,52 +487,16 @@ fn optimize_prim(items: Vec<&Term>, report: &mut OptimizeReport) -> Term {
         .map(|a| optimize_term(a, report))
         .collect();
 
-    // Local constant folding: only int/* and only when args are literal ints.
-    match (op.as_str(), args.as_slice()) {
-        ("int/add", [a, b]) => {
-            if let (Some(x), Some(y)) = (as_int(a), as_int(b)) {
-                return Term::Int(x + y);
-            }
-            if is_int_zero(a) {
-                return b.clone();
-            }
-            if is_int_zero(b) {
-                return a.clone();
-            }
+    // An integer primitive can fail on a dynamically typed operand, even for x + 0.
+    if let [Term::Int(a), Term::Int(b)] = args.as_slice() {
+        match op.as_str() {
+            "int/add" => return Term::Int(a + b),
+            "int/sub" => return Term::Int(a - b),
+            "int/mul" => return Term::Int(a * b),
+            "int/eq?" => return Term::Bool(a == b),
+            "int/lt?" => return Term::Bool(a < b),
+            _ => {}
         }
-        ("int/sub", [a, b]) => {
-            if let (Some(x), Some(y)) = (as_int(a), as_int(b)) {
-                return Term::Int(x - y);
-            }
-            if is_int_zero(b) {
-                return a.clone();
-            }
-        }
-        ("int/mul", [a, b]) => {
-            if let (Some(x), Some(y)) = (as_int(a), as_int(b)) {
-                return Term::Int(x * y);
-            }
-            if is_int_one(a) {
-                return b.clone();
-            }
-            if is_int_one(b) {
-                return a.clone();
-            }
-            if is_int_zero(a) || is_int_zero(b) {
-                return Term::Int(BigInt::from(0));
-            }
-        }
-        ("int/eq?", [a, b]) => {
-            if let (Some(x), Some(y)) = (as_int(a), as_int(b)) {
-                return Term::Bool(x == y);
-            }
-        }
-        ("int/lt?", [a, b]) => {
-            if let (Some(x), Some(y)) = (as_int(a), as_int(b)) {
-                return Term::Bool(x < y);
-            }
-        }
-        _ => {}
     }
 
     let mut out = Vec::new();
@@ -511,32 +510,15 @@ fn optimize_pure_fragment_egg(t: &Term, report: &mut OptimizeReport) -> Option<T
     pure_egg::optimize_pure_fragment_egg(t, report)
 }
 
-fn as_int(t: &Term) -> Option<BigInt> {
-    match t {
-        Term::Int(i) => Some(i.clone()),
-        _ => None,
-    }
-}
-
-fn is_int_zero(t: &Term) -> bool {
-    matches!(t, Term::Int(i) if i.to_i64() == Some(0))
-}
-
-fn is_int_one(t: &Term) -> bool {
-    matches!(t, Term::Int(i) if i.to_i64() == Some(1))
-}
-
 fn is_falsey(t: &Term) -> bool {
     matches!(t, Term::Nil | Term::Bool(false))
 }
 
 fn is_truthy_literal(t: &Term) -> bool {
-    match t {
-        Term::Nil | Term::Bool(false) => false,
-        Term::Bool(true) => true,
-        Term::Int(_) | Term::Str(_) | Term::Bytes(_) | Term::Symbol(_) => true,
-        _ => false,
-    }
+    matches!(
+        t,
+        Term::Bool(true) | Term::Int(_) | Term::Str(_) | Term::Bytes(_)
+    )
 }
 
 fn flatten_app(t: &Term) -> Option<(Term, Vec<Term>)> {
