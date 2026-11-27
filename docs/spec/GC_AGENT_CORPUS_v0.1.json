@@ -1,5 +1,5 @@
 {
-  "contentIdentitySha256": "0ad6c65b11688de6bcdbc83e5c801178e1ab3504b92eed5bea4d9094f1dd7be1",
+  "contentIdentitySha256": "ac09efe27d713b8d02b88265a7a15a4f2fdbbc1ece917bec4a2e70fc145e28bf",
   "corpusId": "GC-AGENT-CORPUS-v0.1",
   "entries": [
     {
@@ -97,13 +97,13 @@
         {
           "path": "examples/agent_benchmark_reproducibility/run.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "0af4ae28fb3c7448c4cbdc55b87fa07eb50cdeca43a4a28d5cf099668aad6d1e",
+          "sha256": "c74b2492c13c4abf40447844b7e821b9ff3b7ec97b395284f2b08b83479aef0c",
           "spdx": "Apache-2.0"
         },
         {
           "path": "examples/agent_benchmark_reproducibility/score.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "2148b27bd8834f767fa5a99d2f21cfb9df21acdfa88e7ecc10c5dbe9d7e38137",
+          "sha256": "f5660185629b8640360c9489302c04e1c7f58c76226f93c0e67246866b2bb077",
           "spdx": "Apache-2.0"
         },
         {
@@ -1000,7 +1000,7 @@
         {
           "path": "benchmarks/genesisbench/v0.1/construct-validity/report.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "e684b0082bc4880c25eb4ee37ac89cc92f7f3795a4daac053f3b5dd8baa68353",
+          "sha256": "a69a2bcff20f199ba3e5031011cee94797df9d2b330beb1b2d13e72b94936375",
           "spdx": "Apache-2.0"
         },
         {
@@ -1113,19 +1113,19 @@
         {
           "path": "benchmarks/genesisbench/v0.1/contamination.fixture.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "a915d125652fcce5b3fca8535a4155e0a8096ab7ec1d83422c06c0746625a090",
+          "sha256": "6c3ab0c2db1029ed69645e94970b8df0d660956d4e8bacb63ae052ed574edffc",
           "spdx": "Apache-2.0"
         },
         {
           "path": "benchmarks/genesisbench/v0.1/eligibility.fixture.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "1f03b5cab7048d78bf31da4d07987206dec7552ca43bb16b3428cd50ef3aef57",
+          "sha256": "d350652017a49c1f621069f219b83d689362eb410fb7eabb78b8c59446f1cacc",
           "spdx": "Apache-2.0"
         },
         {
           "path": "benchmarks/genesisbench/v0.1/reference-agent/plan.fixture.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "a117372c79a56da68b43811c291adff00a950b15d9e61cdf3bec120b01bc1a3a",
+          "sha256": "6aa1590b0dc8a973cda45ac22e58fe20ee8776246e2560dc010a94085959476e",
           "spdx": "Apache-2.0"
         },
         {
@@ -1143,7 +1143,7 @@
         {
           "path": "benchmarks/genesisbench/v0.1/reference-agent/trace.fixture.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "7370e42deafe0746083d2a6e53e814709838e207bac3b3c84a9eab8267a96ad0",
+          "sha256": "dad12257126748eeb6c49069aa0a7e895403ea2065721a8da11567f1976ed416",
           "spdx": "Apache-2.0"
         },
         {
@@ -1239,7 +1239,7 @@
         {
           "path": "docs/spec/GENESISBENCH_PROTOCOL_v0.1.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "21ba475c175c36f8cb6a072076f101223a60e795d80d907aeccec73b7471a22b",
+          "sha256": "5f66667a61d3251a9dd3bd1ed8c79ac32e8e3b24dbe51f89150544457549b86b",
           "spdx": "Apache-2.0"
         },
         {
@@ -1251,7 +1251,7 @@
         {
           "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_ABLATIONS_v0.1.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "63c19726e54b9624e558efd603e02a6e0c57373c3f39821def74b5517f1a4934",
+          "sha256": "ec008481681865e7b0d28fe0261e93cb51b1e870b0e8f80b8fbcfc44ebf813f8",
           "spdx": "Apache-2.0"
         },
         {
@@ -1269,7 +1269,7 @@
         {
           "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_v0.1.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "399efac9205111e37b8df66b725e6db679348cbb298ef836d702e562c531745b",
+          "sha256": "f1fe5a77b34524502336a72f16674a34b96c46e708466ee03e38de6d1d7e2b1f",
           "spdx": "Apache-2.0"
         },
         {

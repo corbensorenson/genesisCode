@@ -117,5 +117,9 @@ only and has no execution, publication, or release authority without that report
 
 The validator executes the compiled candidate using its associated result tables. On success
 the emitter writes the bytes of that same candidate.
+When a command requests both Wasm and optimized source, their destinations must identify
+distinct files. Check both destinations before replacing any existing bytes. A naming
+conflict returns `io/write`, preserves existing contents, and leaves missing outputs absent.
+The host filesystem determines whether two spellings refer to the same file.
 
 See `docs/spec/NUMERIC_PROFILE_v0.1.md` for the complete numeric contract.

@@ -1,5 +1,7 @@
 use super::*;
 
+mod optimize_outputs;
+
 pub(super) fn cmd_transparency_verify(cli: &Cli, pkg: &Path) -> Result<CmdOut, CliError> {
     let frontend = resolved_coreform_frontend(cli)?;
     let pkg_buf = if frontend_is_rust(&frontend) {
@@ -173,6 +175,7 @@ pub(super) fn cmd_optimize(
                 }
             })?;
 
+    let out_s = print_module(&pipeline.optimized_forms);
     if let Some(p) = emit_wasm {
         let art = pipeline.wasm_artifact.as_ref().ok_or_else(|| {
             cli_err_with_context(
@@ -186,14 +189,15 @@ pub(super) fn cmd_optimize(
                 ),
             )
         })?;
-        std::fs::write(p, &art.wasm_bytes)
-            .with_context(|| format!("write {}", p.display()))
-            .map_err(|e| cli_err(EX_IO, "io/write", format!("{e}")))?;
-    }
-
-    let out_s = print_module(&pipeline.optimized_forms);
-
-    if let Some(p) = out {
+        if let Some(source) = out {
+            optimize_outputs::write_pair((p, &art.wasm_bytes), (source, out_s.as_bytes()))
+                .map_err(|e| cli_err(EX_IO, "io/write", format!("{e:#}")))?;
+        } else {
+            std::fs::write(p, &art.wasm_bytes)
+                .with_context(|| format!("write {}", p.display()))
+                .map_err(|e| cli_err(EX_IO, "io/write", format!("{e}")))?;
+        }
+    } else if let Some(p) = out {
         std::fs::write(p, out_s.as_bytes())
             .with_context(|| format!("write {}", p.display()))
             .map_err(|e| cli_err(EX_IO, "io/write", format!("{e}")))?;

@@ -4,7 +4,7 @@
     "runtimeGateClaims": "requirements-only-unverified",
     "unqualifiedCapabilityRule": "L5 on every tier-1 platform with immutable E3 or E4 evidence"
   },
-  "contentIdentitySha256": "147562c2996927318ca137b47723cb22f052e96abb9734bbd3c5d1b5ec128ead",
+  "contentIdentitySha256": "d218b73d032df7021e0df716b3b1be16b1e2cbe1ba81829da4d4be48f33ab080",
   "kind": "genesis/release-notes-v0.1",
   "releaseTrain": "0.2.0",
   "sections": {
@@ -1777,7 +1777,7 @@
           "pathOrWorkspacePackageRecords": 18,
           "registryPackageRecords": 454,
           "schemaVersion": 4,
-          "sha256": "f6097c180c884d7519243b71d287e9a18beddae96b15dfbabf2a9515662f4682",
+          "sha256": "630c813334a076d0a8717654d4479569cba0f245ac6d34b26e27ea8e184c678e",
           "totalPackageRecords": 472,
           "uniquePackageIdentities": 472
         },
@@ -2733,7 +2733,7 @@
     }
   },
   "sourceIdentities": {
-    "Cargo.lock": "f6097c180c884d7519243b71d287e9a18beddae96b15dfbabf2a9515662f4682",
+    "Cargo.lock": "630c813334a076d0a8717654d4479569cba0f245ac6d34b26e27ea8e184c678e",
     "Cargo.toml": "36566f84c9351572596298906707431245352296c7718aa1035087f61d83ab32",
     "deny.toml": "efdae31392b03f5228bd48e96eb14ef718520ae19b4d9de064ef9ed1c19978e5",
     "docs/program/EVIDENCE_FIXTURE_CLASSIFICATION_v0.1.json": "d1aa20fa3652cf7cc5a122bea2c8e7d212c52009aea716fe2ce790617d91e109",

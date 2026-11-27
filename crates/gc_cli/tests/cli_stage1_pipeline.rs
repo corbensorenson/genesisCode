@@ -173,6 +173,93 @@ fn optimize_emits_the_bytes_identified_by_translation_validation() {
 }
 
 #[test]
+fn optimize_admits_distinct_output_files_before_writing_either() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let source = root.join("input.gc");
+    let wasm = root.join("result");
+    std::fs::write(&source, "(prim int/add 40 2)").unwrap();
+    std::fs::create_dir(root.join("sub")).unwrap();
+    let optimize = |wasm: &std::path::Path, core: &std::path::Path| {
+        let mut cmd = genesis_cmd();
+        cmd.args(["--json", "optimize"])
+            .arg(&source)
+            .arg("--emit-wasm")
+            .arg(wasm)
+            .arg("--out")
+            .arg(core);
+        cmd
+    };
+    let refuse = |a: &std::path::Path, b: &std::path::Path| {
+        let output = optimize(a, b).assert().code(70);
+        let json: serde_json::Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+        assert_eq!(json["error"]["code"], "io/write");
+        assert!(
+            json["error"]["message"]
+                .as_str()
+                .unwrap()
+                .contains("distinct")
+        );
+    };
+    refuse(&wasm, &wasm);
+    refuse(&wasm, &root.join("sub/../result"));
+    assert!(!wasm.exists());
+    std::fs::write(&wasm, b"previous accepted output").unwrap();
+    let hard = root.join("hard-link");
+    std::fs::hard_link(&wasm, &hard).unwrap();
+    refuse(&wasm, &hard);
+    assert_eq!(std::fs::read(&hard).unwrap(), b"previous accepted output");
+
+    #[cfg(unix)]
+    {
+        let link = root.join("soft-link");
+        let target = root.join("new-target");
+        std::os::unix::fs::symlink("new-target", &link).unwrap();
+        refuse(&link, &target);
+        refuse(&target, &link);
+        assert!(link.is_symlink());
+        assert!(!target.exists());
+        std::fs::write(&target, b"prior target").unwrap();
+        refuse(&target, &link);
+        assert_eq!(std::fs::read(&target).unwrap(), b"prior target");
+    }
+
+    let absent = root.join("absent");
+    optimize(&absent, &root.join("missing-parent/out"))
+        .assert()
+        .code(70);
+    assert!(!absent.exists());
+    optimize(&wasm, &root.join("missing-parent/out"))
+        .assert()
+        .code(70);
+    assert_eq!(std::fs::read(&wasm).unwrap(), b"previous accepted output");
+    // Let the host determine whether case variants are distinct entries.
+    let lower = root.join("case-probe");
+    let upper = root.join("CASE-PROBE");
+    std::fs::write(&lower, b"case probe").unwrap();
+    let same_spelling = upper.exists();
+    std::fs::remove_file(&lower).unwrap();
+    if same_spelling {
+        refuse(&lower, &upper);
+        assert!(!lower.exists());
+    } else {
+        optimize(&lower, &upper).assert().success();
+        assert!(std::fs::read(&lower).unwrap().starts_with(b"\0asm"));
+        assert_eq!(std::fs::read(&upper).unwrap(), b"42\n");
+    }
+    let core = root.join("result.gc");
+    std::fs::write(&core, b"a longer previous source").unwrap();
+    let output = optimize(&wasm, &core).assert().success();
+    let json: serde_json::Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+    let bytes = std::fs::read(&wasm).unwrap();
+    assert_eq!(
+        json["data"]["stage2"]["wasm_hash"],
+        blake3::hash(&bytes).to_hex().as_str()
+    );
+    assert_eq!(std::fs::read(&core).unwrap(), b"42\n");
+}
+
+#[test]
 fn optimize_stage1_gate_fails_for_effect_program() {
     let dir = tempdir().unwrap();
     let file = dir.path().join("effect.gc");

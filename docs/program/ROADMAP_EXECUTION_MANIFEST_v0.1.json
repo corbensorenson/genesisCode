@@ -9,7 +9,7 @@
   },
   "input_identities": {
     "policy_sha256": "33ed65bf4b725f7359a923b15df27929dd1f28445d2469e982557b0a28fc5cee",
-    "roadmap_sha256": "f92ca34523f81d1c0122e05ba859253adccfeebb0ffce042fd9678f8ff5a0f56",
+    "roadmap_sha256": "c6dd5c5a577877c9de930e0381b10bbd94d5876d764eae719e824798505b7836",
     "schema_sha256": "89c0e0733837cdba5518fece3a6609af0a9ddb05d470a534c0d0baeb202a5b88"
   },
   "kind": "genesis/roadmap-execution-manifest-v0.1",
@@ -1416,7 +1416,7 @@
             "scripts/check_release_smoke.sh"
           ],
           "completed_date": "2026-07-10",
-          "input_identity": "version-surface-bundle-sha256:d78627b48eff7c3087077c2ece1fea58b165a7907e4cabeafcdcfd0b816d2af3"
+          "input_identity": "version-surface-bundle-sha256:e3efac899e7ab844e93eb2f5bd4a66a24157a4cd052b4b3532c7d3ec99b5649b"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -1647,7 +1647,7 @@
             "scripts/check_cargo_target_dir_policy.sh"
           ],
           "completed_date": "2026-07-10",
-          "input_identity": "cargo-cache-bundle-sha256:b72da6732d17781fb71a69e45ae52be474e5804f4397e0f6be7ce74364ecd64b"
+          "input_identity": "cargo-cache-bundle-sha256:7e39b51f9775bd9412432fcd2ffce7b9ff4a067afb15e2110b71f69d56771993"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -2744,7 +2744,7 @@
             "scripts/check_release_notes.sh"
           ],
           "completed_date": "2026-07-11",
-          "input_identity": "release-notes-bundle-sha256:71f52c69f6b3ced70292c1614123894f0dcc85fa8740c296cae698c69cfa0cab"
+          "input_identity": "release-notes-bundle-sha256:f4d543fdf60c08cedf6af3e34a1a0fdea52db9054e75b597a95e711e7dd7425d"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -2820,7 +2820,7 @@
             "scripts/check_gc_agent_profile.sh"
           ],
           "completed_date": "2026-07-11",
-          "input_identity": "gc-agent-profile-bundle-sha256:66935fbd7fa291b43b277a2cbc4a844b80f4a9e834022ef2445016c5773215de"
+          "input_identity": "gc-agent-profile-bundle-sha256:3bef8be5eb6060f133e36585d28fe4652ba187da5c927ce2060ba7d7b90f0cce"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3209,7 +3209,7 @@
             "scripts/check_cli_diagnostics_contract.sh"
           ],
           "completed_date": "2026-07-11",
-          "input_identity": "gc-diagnostic-catalog-bundle-sha256:4240033cf9a8d672ced24c4d0c6434f42228c4a823822eb2fd2991f36fd07397"
+          "input_identity": "gc-diagnostic-catalog-bundle-sha256:907b0d2bd543ebb5330be753c627aa9a58fda41928ff87639a8ddfb1070b4aeb"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3281,7 +3281,7 @@
             "scripts/check_cli_diagnostics_contract.sh"
           ],
           "completed_date": "2026-07-11",
-          "input_identity": "structured-failure-contract-bundle-sha256:d6ebcb7cb58f74303387cbb7f93affd9096d50d859375b57c8d0b86651bb597e"
+          "input_identity": "structured-failure-contract-bundle-sha256:14f7703a4300891decfa7c75cd56ff7b97897e7f1f7dd8f4d32507f333a71d24"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3355,7 +3355,7 @@
             "scripts/check_cli_diagnostics_contract.sh"
           ],
           "completed_date": "2026-07-11",
-          "input_identity": "guarded-repair-hints-bundle-sha256:31ffc10ef1248f63f022de3bee776db9f66e0d9117c3c90265c5187fed34fb4d"
+          "input_identity": "guarded-repair-hints-bundle-sha256:c5dd697d5468e8790ded670e7334732d530dda28cd085a9b7e5cc4c8f99ccde8"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3429,7 +3429,7 @@
             "scripts/check_cli_diagnostics_contract.sh"
           ],
           "completed_date": "2026-07-11",
-          "input_identity": "diagnostic-goldens-bundle-sha256:1f3405eb9232d1bb8c9c3fc4175fbd4e62317644babbf4c5cf0e9ce0f05912bf"
+          "input_identity": "diagnostic-goldens-bundle-sha256:9ce6ca97b9f0441993720ae2df1783f615f4b0f9cbbfb41c608dd36e679b188a"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3503,7 +3503,7 @@
             "scripts/check_cli_diagnostics_contract.sh"
           ],
           "completed_date": "2026-07-11",
-          "input_identity": "diagnostic-repair-utility-bundle-sha256:7e36c60bf38638525417a5b8250505de2cd45291b04e5619472788f1c96c10ec"
+          "input_identity": "diagnostic-repair-utility-bundle-sha256:84f87088395a16886f9bab098ee6b0bfaa9df79eadf5773e5783a5890eb61c23"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3798,7 +3798,7 @@
             "scripts/check_cli_diagnostics_contract.sh"
           ],
           "completed_date": "2026-07-14",
-          "input_identity": "mcp-interface-bundle-sha256:ca474ec528378532db27d5731fd1661d77d8fa121e9e2fbe9e9e67d76c6bfcdb"
+          "input_identity": "mcp-interface-bundle-sha256:789e302ec6961266ada6a60f44fbdff448202cf53685a3a7c6cd70f8384c1c7d"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3875,7 +3875,7 @@
             "scripts/check_write_genesiscode_skill_conformance.sh"
           ],
           "completed_date": "2026-07-14",
-          "input_identity": "transactional-agent-session-bundle-sha256:9750ba80e101f14da78eec442afd3c549d6b8d18a2713a43812aa63fc5f5a47b"
+          "input_identity": "transactional-agent-session-bundle-sha256:4e53e097d332509a9a814100be0f69e318ed0365fcfe3534b1758cd3c962cca5"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3951,7 +3951,7 @@
             "scripts/check_cli_diagnostics_contract.sh"
           ],
           "completed_date": "2026-07-14",
-          "input_identity": "agent-session-resources-bundle-sha256:9e89961c97c0a14142353aacbf478218a777295772c02c792eda1317241a44b8"
+          "input_identity": "agent-session-resources-bundle-sha256:62f85718980a2363336a8b39736dee52d3f00feca07917b623af6e132fb987b6"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4096,7 +4096,7 @@
             "crates/gc_cli/tests/cli_agent_index.rs"
           ],
           "completed_date": "2026-07-14",
-          "input_identity": "gc-agent-corpus-bundle-sha256:a246925e7553080a90ac79112e166fac2035cd1ca446ee28e8f77168b8400c7e"
+          "input_identity": "gc-agent-corpus-bundle-sha256:bc671792e06c9fed94d6dd4bdffc2a52b4de086710e5156383419f0be19ffeb1"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4171,7 +4171,7 @@
             "crates/gc_cli/tests/cli_canonical_language_examples.rs"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "gc-canonical-examples-bundle-sha256:08425f3c26edae985505e1feed20bc4c3c7f9a1dfd60d5088b72dda87e9149a8"
+          "input_identity": "gc-canonical-examples-bundle-sha256:26c9f6d29d8233540a0eefdae5165b53a3d42433cddd7c0fa42f10435bdbf6a3"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4246,7 +4246,7 @@
             "crates/gc_cli/tests/cli_agent_task_benchmarks.rs"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "gc-agent-task-benchmark-bundle-sha256:a5c484ff6c142710a2eadcb33fceac2b568f547f676ffd8bcaea1fd1afa0e9d2"
+          "input_identity": "gc-agent-task-benchmark-bundle-sha256:d4a7c13fc763971b9d5fd3041ac93f29385f4d74e775062af754ed6fcacbea18"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4396,7 +4396,7 @@
             "crates/gc_cli/tests/cli_agent_benchmark_scoring.rs"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "gc-agent-benchmark-scoring-bundle-sha256:8dc2c679387923e5e7837136bc4db0be19cf583cb810b0525045ca94bee1083c"
+          "input_identity": "gc-agent-benchmark-scoring-bundle-sha256:f339c11a6e18ea447ae4de422acd70bbc95b4ae0b799ce18b03415abe1832b84"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4471,7 +4471,7 @@
             "crates/gc_cli/tests/cli_agent_benchmark_run.rs"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "gc-agent-benchmark-run-bundle-sha256:009ec1f568778610b5d9fd66ad616ae989abf476bd0b2f455b09fbedee1ca5ac"
+          "input_identity": "gc-agent-benchmark-run-bundle-sha256:d781415e217c9ead9c851ea3d8c154e2e675b1672339547c01f1190e87d72fa8"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4547,7 +4547,7 @@
             "crates/gc_cli/tests/cli_agent_benchmark_run.rs"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "genesisbench-protocol-bundle-sha256:de21cd0e51b3a49152bb893b7aba82c3853e0a2f15fcadb3306c019ee4841fb0"
+          "input_identity": "genesisbench-protocol-bundle-sha256:d1f1835c78da18c35991e27e12eed43babc35485daa469c8601022f13460127e"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4623,7 +4623,7 @@
             "crates/gc_cli/tests/cli_agent_benchmark_run.rs"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "genesisbench-protocol-bundle-sha256:de21cd0e51b3a49152bb893b7aba82c3853e0a2f15fcadb3306c019ee4841fb0"
+          "input_identity": "genesisbench-protocol-bundle-sha256:d1f1835c78da18c35991e27e12eed43babc35485daa469c8601022f13460127e"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4701,7 +4701,7 @@
             "crates/gc_cli/tests/cli_agent_index.rs"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "genesisbench-lineage-analysis-bundle-sha256:7c8d684d22bde9696555a4d272685e2ee9b062cf9449d0ebc86ca3b08c39f2c1"
+          "input_identity": "genesisbench-lineage-analysis-bundle-sha256:c257ccd969c08085c78e152e5e258360282f44b70487e3a97d032af86618b4c8"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4778,7 +4778,7 @@
             "crates/gc_cli/tests/cli_agent_index.rs"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "genesisbench-temporal-epochs-bundle-sha256:803eec63d5039529cfb7dacae788a571e6eec01b08c49f79bdef90e6b46ef710"
+          "input_identity": "genesisbench-temporal-epochs-bundle-sha256:05594b5ada786077b00ae96bcb8e684596194ef4103b30ed1c40cf299df6ce75"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -4854,7 +4854,7 @@
             "crates/gc_cli/tests/cli_agent_index.rs"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "genesisbench-reference-agent-bundle-sha256:3bd8dcbf692c1774abc0ecb0208cb79cf620833272a0a21b1f388c187de5384a"
+          "input_identity": "genesisbench-reference-agent-bundle-sha256:7d2c1edceccf497f9c4d864af420e99d140b42b186924919f2c69c596432a494"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -5006,7 +5006,7 @@
             "scripts/check_agent_authoring_bundle.sh"
           ],
           "completed_date": "2026-07-15",
-          "input_identity": "genesisbench-signed-registry-bundle-sha256:e7f4d4116c7063fdba65f2e03116b29684c53c34c7e66ed9450689175dcedd55"
+          "input_identity": "genesisbench-signed-registry-bundle-sha256:7b8d79ba7d025143209612e3bc83cc2720fe7449970856a70215b334bf969275"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -5083,7 +5083,7 @@
             "crates/gc_cli/tests/cli_agent_benchmark_scoring.rs"
           ],
           "completed_date": "2026-07-16",
-          "input_identity": "genesisbench-construct-validity-bundle-sha256:bc2920024949ec5bec2a29e9f1cd763920f9c198bf8fac666e1084994be83d35"
+          "input_identity": "genesisbench-construct-validity-bundle-sha256:d77a82e89cd31bda8e5c7159888679587a0ad905d49c66bbcc3345e76875a0ec"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -5479,7 +5479,7 @@
             "scripts/check_generated_artifact_policy.sh"
           ],
           "completed_date": "2026-08-06",
-          "input_identity": "authoring-skill-bundle-sha256:abd179693207beddc7351655305ffa48041ac939a172a4e9ad71325df6ca7a75"
+          "input_identity": "authoring-skill-bundle-sha256:819ff9b4caf7354ca11ecf5ee29a61852983d02ba866c2b0308767c39ea4ca6c"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -5589,7 +5589,7 @@
             "scripts/check_agent_authoring_bundle.sh"
           ],
           "completed_date": "2026-08-06",
-          "input_identity": "authoring-skill-bundle-sha256:abd179693207beddc7351655305ffa48041ac939a172a4e9ad71325df6ca7a75"
+          "input_identity": "authoring-skill-bundle-sha256:819ff9b4caf7354ca11ecf5ee29a61852983d02ba866c2b0308767c39ea4ca6c"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
