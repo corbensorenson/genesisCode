@@ -59,7 +59,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # The locked Playwright Chromium distribution supports Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Check out repository

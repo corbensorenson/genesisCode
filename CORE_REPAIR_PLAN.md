@@ -143,6 +143,10 @@ The hosted render measured 35,536,690 bytes. Inventory the exact rendered revisi
 
 The optimizer revision reproduced the Chromium installer failure on the same runner image. The docs build stopped before measuring the rendered artifact. [Documentation run for `910117a7`](https://github.com/corbensorenson/genesisCode/actions/runs/45989832581)
 
+**Documentation repair controls, 2026-11-27.** A clean Quarto 1.9.38 render of `462faac5` occupied 35,557,509 bytes. All 177 HTML pages embedded the same 15,454-byte Quarto script. Sharing that script as a local file named by its SHA-256 reduced the candidate to 32,856,919 bytes. Reinserting its contents reproduced every original HTML page byte for byte. All 865 other payloads, including the search index, downloads, and benchmark evidence, were identical. The three browser viewport profiles exercised the page interactions and the heading permalinks on a nested page. Incremental-render controls retained distinct scripts when needed, removed a superseded script, and rejected missing or damaged runtime files.
+
+The locked Playwright 1.58.2 registry supplies Chromium for Ubuntu 24.04. Of the seven jobs that install it, four release workers already used that image. The repair selects the same image for the docs build, WebXR conformance, and the test suite that installs Chromium during full-profile runs. Local WebXR capture and replay passed. Require green hosted documentation and WebXR on the delivered revision. [Browser checks](scripts/check_quarto_browser.mjs) · [Publication check](scripts/check_quarto_site.py)
+
 ## Existing recovery obligations carried into acceptance
 
 Use the full acceptance contracts and later dated progress in [ROADMAP §3.29](ROADMAP.md#329-correctness-recovery-roadmap-2026-10-01). Several fixes already have passing local controls. Identify the missing evidence for each row before scheduling more work.

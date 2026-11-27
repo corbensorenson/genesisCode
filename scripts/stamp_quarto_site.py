@@ -59,7 +59,24 @@ def git(*args: str) -> str:
     return result.stdout.strip()
 
 
-def stamp_canonical_urls() -> None:
+def stamp_pages() -> None:
+    runtime_tag = '<script id="quarto-html-after-body" type="application/javascript"'
+    inline_runtime = re.compile(re.escape(runtime_tag) + r'>(.*?)</script>', re.DOTALL)
+    saved_runtime = re.compile(re.escape(runtime_tag) + r' src="([^"]+)"></script>')
+    runtime_dir = SITE / "site_libs" / "quarto-page-runtime"
+    referenced = set()
+
+    def share_runtime(match: re.Match[str], page: Path) -> str:
+        content = match[1].encode("utf-8")
+        digest = hashlib.sha256(content).hexdigest()
+        asset = runtime_dir / f"{digest}.js"
+        if asset not in referenced:
+            runtime_dir.mkdir(parents=True, exist_ok=True)
+            asset.write_bytes(content)
+            referenced.add(asset)
+        relative = Path(os.path.relpath(asset, page.parent)).as_posix()
+        return f'{runtime_tag} src="{relative}"></script>'
+
     canonical_re = re.compile(
         r'<link\b(?=[^>]*\brel=["\']canonical["\'])[^>]*>', re.IGNORECASE,
     )
@@ -70,20 +87,33 @@ def stamp_canonical_urls() -> None:
         canonical = SITE_URL if relative == "index.html" else SITE_URL + relative
         tag = f'<link rel="canonical" href="{canonical}">'
         text = page.read_text(encoding="utf-8")
-        if canonical_re.search(text):
-            updated = canonical_re.sub(tag, text, count=1)
-        elif "</head>" in text:
-            updated = text.replace("</head>", f"{tag}\n</head>", 1)
+        # Incremental renders also contain previously stamped pages. Retain their assets.
+        for src in saved_runtime.findall(text):
+            asset = (page.parent / src).resolve()
+            if asset.parent != runtime_dir or not asset.is_file() or asset.name != f"{file_sha256(asset)}.js":
+                fail(f"invalid shared Quarto runtime on {relative}")
+            referenced.add(asset)
+        rendered = inline_runtime.sub(lambda match: share_runtime(match, page), text)
+        if canonical_re.search(rendered):
+            updated = canonical_re.sub(tag, rendered, count=1)
+        elif "</head>" in rendered:
+            updated = rendered.replace("</head>", f"{tag}\n</head>", 1)
         else:
             fail(f"rendered page has no head element: {relative}")
         if updated.count(skip_link) != 1:
             fail(f"rendered page must contain exactly one skip link: {relative}")
-        updated = updated.replace(skip_link, "", 1)
-        if not body_re.search(updated):
+        body = body_re.search(updated)
+        if not body:
             fail(f"rendered page has no body element: {relative}")
-        updated = body_re.sub(rf"\1\n{skip_link}", updated, count=1)
+        if not updated[body.end():].lstrip().startswith(skip_link):
+            updated = updated.replace(skip_link, "", 1)
+            updated = body_re.sub(rf"\1\n{skip_link}", updated, count=1)
         if updated != text:
             page.write_text(updated, encoding="utf-8")
+
+    for asset in runtime_dir.glob("*.js"):
+        if re.fullmatch(r"[0-9a-f]{64}\.js", asset.name) and asset not in referenced:
+            asset.unlink()
 
 
 if not SITE.is_dir():
@@ -106,7 +136,7 @@ for garbage in SITE.rglob("*"):
     if garbage.is_file() and (garbage.name == ".DS_Store" or garbage.suffix == ".pyc"):
         garbage.unlink()
 
-stamp_canonical_urls()
+stamp_pages()
 
 reference_path = SITE / "reference/generated/reference-index.json"
 if not reference_path.is_file():

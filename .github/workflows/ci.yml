@@ -513,7 +513,8 @@ jobs:
           if-no-files-found: warn
 
   test_suite:
-    runs-on: ubuntu-latest
+    # Full-profile release evidence installs the locked Playwright browser.
+    runs-on: ubuntu-24.04
     timeout-minutes: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'full')) && 45 || 120 }}
     strategy:
       fail-fast: false
@@ -1229,7 +1230,7 @@ jobs:
 
   webxr_browser_conformance:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       GENESIS_ALLOW_RUST_ENGINE: "0"
