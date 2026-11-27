@@ -161,7 +161,11 @@ pub struct DepEntry {
 impl PackageManifest {
     pub fn load(path: &Path) -> Result<(Self, PathBuf), ManifestError> {
         let s = std::fs::read_to_string(path)?;
-        let m: PackageManifest = toml::from_str(&s).map_err(|e| ManifestError::Parse {
+        Self::from_source(path, &s)
+    }
+
+    pub fn from_source(path: &Path, source: &str) -> Result<(Self, PathBuf), ManifestError> {
+        let m: PackageManifest = toml::from_str(source).map_err(|e| ManifestError::Parse {
             path: path.display().to_string(),
             msg: e.to_string(),
         })?;

@@ -597,3 +597,143 @@ fn agent_session_errors_do_not_expose_absolute_package_paths() {
         "transaction errors must not expose absolute workspace roots"
     );
 }
+
+#[test]
+fn agent_session_captures_shared_dependencies_once_and_preserves_manifest_bytes() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let leaf = "name='leaf'\nversion='1'\nmodules=[{path='leaf.gc'},{path='.leaf.gc.genesis-tmp'}]\nobligations=[]\n";
+    let middle = "name='middle'\nversion='1'\nmodules=[]\nobligations=[]\ndependencies=[{name='leaf',path='leaf'}]\n";
+    let package = "# root comment\nname='root'\nversion='1'\nmodules=[]\nobligations=[]\ndependencies=[{name='leaf',path='middle/leaf'}, {name='middle',path='middle/package.toml'}]\n";
+    fs::create_dir_all(root.join("middle/leaf")).unwrap();
+    for (path, content) in [
+        ("package.toml", package),
+        ("middle/package.toml", middle),
+        ("middle/leaf/package.toml", leaf),
+        ("middle/leaf/leaf.gc", "42\n"),
+        ("middle/leaf/.leaf.gc.genesis-tmp", "24\n"),
+    ] {
+        fs::write(root.join(path), content).unwrap();
+    }
+    let result = json_command(
+        root,
+        &[
+            "session",
+            "begin",
+            "--pkg",
+            "package.toml",
+            "--session",
+            "shared",
+        ],
+        true,
+    );
+    let identity = result["data"]["base_snapshot"].as_str().unwrap();
+    let store = root.join(".genesis/agent-sessions");
+    let snapshot: serde_json::Value = serde_json::from_slice(
+        &fs::read(store.join("snapshots").join(format!("{identity}.json"))).unwrap(),
+    )
+    .unwrap();
+    let paths = snapshot["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|record| record["path"].as_str().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(
+        paths,
+        [
+            "middle/leaf/.leaf.gc.genesis-tmp",
+            "middle/leaf/leaf.gc",
+            "middle/leaf/package.toml",
+            "middle/package.toml",
+            "package.toml"
+        ]
+    );
+    let workspace = store.join("transactions/shared/workspace");
+    for path in paths {
+        assert_eq!(
+            fs::read(root.join(path)).unwrap(),
+            fs::read(workspace.join(path)).unwrap()
+        );
+    }
+}
+
+#[test]
+fn agent_session_concurrent_manifest_edit_keeps_the_captured_closure_consistent() {
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let mut modules = vec!["a-marker.gc".to_string()];
+    // Separate files give the writer an opportunity after the first captured module.
+    modules.extend((0..80).map(|i| format!("buffer{i:03}.gc")));
+    let manifest = |version: &str| {
+        let entries = modules
+            .iter()
+            .map(String::as_str)
+            .chain([version])
+            .map(|path| format!("{{ path = '{path}' }}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        format!("name='fixture'\nversion='1'\nobligations=[]\nmodules=[{entries}]\n")
+    };
+    let original = manifest("version-a.gc");
+    let edited = manifest("version-b.gc");
+    for (i, path) in modules.iter().enumerate() {
+        fs::write(root.join(path), format!("{i}\n")).unwrap();
+    }
+    fs::write(root.join("version-a.gc"), "1\n").unwrap();
+    fs::write(root.join("version-b.gc"), "2\n").unwrap();
+    fs::write(root.join("package.toml"), &original).unwrap();
+    fs::write(root.join("edit-ready.toml"), &edited).unwrap();
+
+    let mut child = Command::new(assert_cmd::cargo::cargo_bin!("genesis"))
+        .current_dir(root)
+        .args(["--json", "--selfhost-artifact"])
+        .arg(support::repo_toolchain_artifact())
+        .args([
+            "session",
+            "begin",
+            "--pkg",
+            "package.toml",
+            "--session",
+            "edit",
+        ])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let store = root.join(".genesis/agent-sessions");
+    let mut blob = blake3::Hasher::new();
+    blob.update(b"GCv0.2\0agent-session-blob-v0.1\0");
+    blob.update(b"0\n");
+    let marker = blob.finalize().to_hex();
+    let object = store.join("objects").join(marker.as_str());
+    let deadline = Instant::now() + Duration::from_secs(90);
+    while !object.exists() && child.try_wait().unwrap().is_none() {
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!("session failed to capture the marker before the deadline");
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    fs::rename(root.join("edit-ready.toml"), root.join("package.toml")).unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    assert!(object.exists());
+    assert_eq!(
+        fs::read_to_string(root.join("package.toml")).unwrap(),
+        edited
+    );
+    let workspace = store.join("transactions/edit/workspace");
+    let saved = fs::read_to_string(workspace.join("package.toml")).unwrap();
+    assert_eq!(saved, original);
+    assert!(workspace.join("version-a.gc").is_file());
+    assert!(!workspace.join("version-b.gc").exists());
+}

@@ -15,7 +15,7 @@ pub const PACKAGE_MANIFEST_AUTHORITY_REQUEST_KIND: &str =
 pub const PACKAGE_MANIFEST_AUTHORITY_RESULT_KIND: &str =
     "genesis/pkg-package-manifest-authority-result-v0.1";
 
-const SOURCE_LIMIT: u64 = 16 * 1024 * 1024;
+pub const SOURCE_LIMIT: u64 = 16 * 1024 * 1024;
 const COLLECTION_LIMIT: usize = 4096;
 const STRING_LIMIT: usize = 16 * 1024 * 1024;
 
@@ -33,13 +33,20 @@ pub fn read_package_manifest_transport(
     file.by_ref()
         .take(SOURCE_LIMIT + 1)
         .read_to_end(&mut bytes)?;
+    package_manifest_transport_from_bytes(path, &bytes)
+}
+
+pub fn package_manifest_transport_from_bytes(
+    path: &Path,
+    bytes: &[u8],
+) -> Result<PackageManifestTransport, ManifestError> {
     if bytes.len() as u64 > SOURCE_LIMIT {
         return Err(invalid(
             path,
             format!("manifest exceeds {SOURCE_LIMIT}-byte transport limit"),
         ));
     }
-    let source = std::str::from_utf8(&bytes).map_err(|_| ManifestError::Parse {
+    let source = std::str::from_utf8(bytes).map_err(|_| ManifestError::Parse {
         path: path.display().to_string(),
         msg: "manifest is not valid UTF-8".to_string(),
     })?;
@@ -53,7 +60,7 @@ pub fn read_package_manifest_transport(
         .ok_or_else(|| invalid(path, "package.toml has no parent dir"))?;
     Ok(PackageManifestTransport {
         document: toml_to_term(document),
-        source_hash: blake3::hash(&bytes).to_hex().to_string(),
+        source_hash: blake3::hash(bytes).to_hex().to_string(),
         package_dir,
     })
 }

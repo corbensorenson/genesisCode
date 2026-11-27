@@ -12,7 +12,8 @@ pub use crate::manifest::{
 pub use crate::manifest_authority::{
     PACKAGE_MANIFEST_AUTHORITY_BINDING, PACKAGE_MANIFEST_AUTHORITY_REQUEST_KIND,
     PACKAGE_MANIFEST_AUTHORITY_RESULT_KIND, PackageManifestTransport,
-    decode_authorized_package_manifest, package_manifest_authority_request,
+    SOURCE_LIMIT as PACKAGE_MANIFEST_SOURCE_LIMIT, decode_authorized_package_manifest,
+    package_manifest_authority_request, package_manifest_transport_from_bytes,
     read_package_manifest_transport,
 };
 

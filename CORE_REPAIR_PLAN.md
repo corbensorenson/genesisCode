@@ -57,6 +57,10 @@
 
 **Accept when** dry-run, refusal, interruption, and successful promotion are each checked against a full before/after inventory. Include nested and shared dependencies, unpinned manifests with comments, existing evidence, and a concurrent edit. For preview and refusal, compare source and manifest bytes and directory membership. On successful promotion verify the exact approved delta. Run a production CLI test alongside the existing [root-only parity fixture](crates/gc_cli/tests/cli_pkg_self_optimize.rs).
 
+**Package isolation controls, 2026-11-27.** At `c2c9a866`, a successful three-level preview rewrote both dependency manifests and added 16 filesystem entries. From inside an unchanged package, preview created a compiled-toolchain cache, an evidence store, and a default log. Invalid source also left a cache and store. Run the eventual dry-run and refusal controls from inside the package, with a cold cache and existing evidence. Cover implicit logs, explicit log destinations, and effectful obligations.
+
+The shared snapshot path also required repair before package isolation could rely on it. During a controlled manifest edit, the published CLI captured the edited manifest alongside the old module list. A declared file named `.leaf.gc.genesis-tmp` disappeared during materialization. The candidate follows each manifest from its verified snapshot object, counts shared files once, bounds reads, and uses exclusively created scratch files. The production CLI regressions cover the edit and the ordinary filename collision. Continue with private candidate execution, resolvable preview evidence, stale-base detection and recoverable promotion. [Session regressions](crates/gc_cli/tests/cli_agent_session.rs) · [Captured-manifest admission](crates/gc_obligations/src/tests/package_manifest_authority.rs)
+
 ## Shared runtime and storage boundaries
 
 The six findings below came from inspection. For each, first establish the behavior of the current revision with a bounded fixture, existing retained control, or deterministic failure injection. Record an independently reviewable falsification if the premise has ceased to hold.
@@ -96,6 +100,8 @@ Accept with two coordinated writers to distinct indices, same-index retries, an 
 [Session apply](crates/gc_cli_driver/src/agent_session/apply.rs) creates a pathname lock before its cleanup guard exists. Define ownership across process death and retain enough transaction state to distinguish prepared, partially applied, and committed work. Prefer a kernel-released lock where supported. Reconcile a pending journal against the recorded base, candidate, and live identities before admitting another writer. Preserve third-party edits and return a specific recovery conflict when they prevent automatic reconciliation.
 
 Accept with deterministic interruptions after lock acquisition, before recording ownership, during multi-file writes, and before final state publication. Restart with a fresh process. Verify one writer at a time, eventual progress, accurate busy/I/O diagnostics, and either the exact base or exact accepted candidate after recovery. Include a live owner and an unrelated edit as preservation controls.
+
+**Related worker acceptance, 2026-11-27.** The macOS warm output-limit regression intermittently reported `warm/worker-cleanup` for `cli-schema` under a 1,024-byte output ceiling. On both published `c2c9a866` and the snapshot candidate, the audit identified the output limit, reported the worker contained, and recorded a permission error during termination or reaping. The other eleven warm CLI tests and all five MCP CLI tests passed on the candidate. Retain this lifecycle failure for the worker owner. Acceptance requires the expected resource result for a genuinely reaped worker and a distinct cleanup failure when containment cannot be established.
 
 ### 10. Bound standalone verifier input reads on the opened handle
 
