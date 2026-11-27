@@ -19,6 +19,8 @@ use gc_kernel::{
 #[path = "selfhost_compiled_cache.rs"]
 mod selfhost_compiled_cache;
 
+pub use selfhost_compiled_cache::without_disk_compiled_cache;
+
 use selfhost_compiled_cache::{
     lock_artifact_compiled_cache, try_read_compiled_cache, write_compiled_cache,
 };

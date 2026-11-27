@@ -118,7 +118,7 @@ pub(super) fn obligation_translation_validation(
     pkg_dir: &Path,
     manifest: &PackageManifest,
     modules: &[LoadedModule],
-    caps: &CapsPolicy,
+    caps: Option<&CapsPolicy>,
     test_runs: &[TestRun],
     limits: KernelLimits,
     frontend: &CoreformFrontend,
@@ -178,13 +178,14 @@ pub(super) fn obligation_translation_validation(
 
     let mut optimized_tests = Vec::with_capacity(test_runs.len());
     for original in test_runs {
-        let optimized = run_one_test(
+        let optimized = run_one_test_with_frontend(
             pkg_dir,
             manifest,
             &optimized_modules,
             caps,
             original.id.clone(),
             limits,
+            frontend,
         )?;
         optimized_tests.push(TranslationTestObservation {
             suite: original.id.suite_sym.clone(),

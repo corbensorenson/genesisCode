@@ -26,19 +26,19 @@
       "bytes": 13888,
       "id": "agent-core-card",
       "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.json",
-      "sha256": "b2cb2f97f02143536c1d8ed69e5fa1d644f7e0950129ac71a065c85751df612c"
+      "sha256": "ca6d4e27ea837f5fb40bef3e6bc0c3edae2f6c1a60c16e38a227b6f0390bf65e"
     },
     {
       "bytes": 44126,
       "id": "agent-profile",
       "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-      "sha256": "b660f3681bb7fa072916632c332db62bbaec58e7aad489f655f30cebe99b5931"
+      "sha256": "8059d5fe558558819a6ca218dfaa3d9dd1f15b3c4f53a3ef653359748642dab2"
     },
     {
       "bytes": 122581,
       "id": "agent-task-benchmark",
       "path": "benchmarks/agent_tasks/v0.1/suite.json",
-      "sha256": "7b88fc2466a0668ad478baee841080797a1ff2bfdb0769acf31107bd813d9b18"
+      "sha256": "9ebfbbc851b1ddce80e8d640636b079db953e91b1a0b563200c6bc24a0a9c6f8"
     },
     {
       "bytes": 8507,
@@ -56,7 +56,7 @@
       "bytes": 12919,
       "id": "agent-task-cards",
       "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.json",
-      "sha256": "6c541487eb30f2a9c0fadf10ac484a6c218bcb7c3955615a6fdeb35df26ce3d3"
+      "sha256": "43613f30589e3655e790da0297da0047736bc1f3b21067c08472120ceb2bf342"
     },
     {
       "bytes": 8116,
@@ -86,7 +86,7 @@
       "bytes": 4109,
       "id": "benchmark-scoring",
       "path": "docs/spec/GC_AGENT_BENCHMARK_SCORING_v0.1.json",
-      "sha256": "f45d3098adceb6b52e2fd5c7000f41fe165f58c5b6c02d256d857c56d1451c95"
+      "sha256": "ab6dd7860ba5bac5746f11b300f998ed89b7b5ada5cb94a062de95296498a470"
     },
     {
       "bytes": 7019,
@@ -200,7 +200,7 @@
       "bytes": 2423,
       "id": "genesisbench-analysis-plan",
       "path": "docs/spec/GENESISBENCH_ANALYSIS_PLAN_v0.1.json",
-      "sha256": "66cf59cba0528eeef0cddac44ac09339cac144f0ebde6769e9f342f2d3659c00"
+      "sha256": "7359ee0576a50898e2c33e60fb56f4dbec6653617151b28ffdd505068e417d76"
     },
     {
       "bytes": 4614,
@@ -236,7 +236,7 @@
       "bytes": 16571,
       "id": "genesisbench-construct-report",
       "path": "benchmarks/genesisbench/v0.1/construct-validity/report.json",
-      "sha256": "4b907b8149ea504daa0036ab26fe67fb8b8685a4fc86a015a95bfc586810cdcd"
+      "sha256": "5c673ec24130fe0f8123891a395d62dc1e84f1106b7a202abad0bd1a6d949211"
     },
     {
       "bytes": 7614,
@@ -344,13 +344,13 @@
       "bytes": 8730,
       "id": "genesisbench-reference-agent",
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_v0.1.json",
-      "sha256": "8c1d2335caa2270033bd5f3445314f27a19cfd39f2dbf55da652fb581703b30d"
+      "sha256": "b7b9d94f87d46e84740515c12b1b26fdef1388e81480450ed02055990ff9008c"
     },
     {
       "bytes": 47673,
       "id": "genesisbench-reference-agent-ablations",
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_ABLATIONS_v0.1.json",
-      "sha256": "a8ddf927aae56f0403d54cb19299a1c968d84419cc6c1fd52f3b60b72dd16e2c"
+      "sha256": "6956b5ecb61b81851684232a079e2194025e7204958a9fae37a3bff0d8e16c2e"
     },
     {
       "bytes": 4871,
@@ -362,7 +362,7 @@
       "bytes": 5733,
       "id": "genesisbench-reference-agent-plan-fixture",
       "path": "benchmarks/genesisbench/v0.1/reference-agent/plan.fixture.json",
-      "sha256": "f662766579991c1b048b87d6f1a26762f66c1c7144b2bdbb9c5189894b9468f2"
+      "sha256": "698822bd5211bf18bdfe91161502102ab8d7cbbc0a87fecb01d59c0468c1ae70"
     },
     {
       "bytes": 1032,
@@ -386,7 +386,7 @@
       "bytes": 4427,
       "id": "genesisbench-reference-agent-trace-fixture",
       "path": "benchmarks/genesisbench/v0.1/reference-agent/trace.fixture.json",
-      "sha256": "68f4eaa51e5bd91a2cd351ece34bd0df46ed588b6748d5f4c70eebcddb836a2f"
+      "sha256": "0732907f1b0fb85e97b5f1c73d5ebbde15e155813aba2c4e6c0a4fe1f4177949"
     },
     {
       "bytes": 2212,
@@ -482,7 +482,7 @@
       "bytes": 78248,
       "id": "held-out-evaluation",
       "path": "docs/spec/GC_AGENT_HELD_OUT_EVALUATION_v0.1.json",
-      "sha256": "c8173fb327afdd9a61e8b7f7e35266d973e17ac3163a3b472d2dc7a449d519a6"
+      "sha256": "8e96a6e3d43b754ca8cba4b189845c5b52061d29565aa99f335a1c8452266aa4"
     },
     {
       "bytes": 13030,
@@ -554,7 +554,7 @@
       "trainingCutoffRequired": true
     }
   },
-  "contentIdentitySha256": "057478eeb3852653bf2fa7d4c25935beb1a193a53440aea59a03a7034d807c4c",
+  "contentIdentitySha256": "5f9ced15303524812b0c4f4b6414e076f78ccd6fcd9a4eb733a863f43f9db6d6",
   "contextPolicy": {
     "assemblyAlgorithm": "sha256-domain-separated-ordered-artifacts-v0.1",
     "authorityOrder": [
@@ -586,7 +586,7 @@
           "docs/spec/GC_AGENT_PROFILE_v0.3.json",
           "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json"
         ],
-        "contextBytes": 424833,
+        "contextBytes": 425514,
         "contextTier": "large",
         "exposure": "closed-artifact-pack",
         "id": "compact-large",
@@ -600,7 +600,7 @@
           "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
           "docs/spec/CLI.md"
         ],
-        "contextBytes": 34597,
+        "contextBytes": 35278,
         "contextTier": "medium",
         "exposure": "closed-artifact-pack",
         "id": "compact-medium",

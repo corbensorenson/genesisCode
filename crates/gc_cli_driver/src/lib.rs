@@ -85,6 +85,7 @@ mod pkg_contract;
 mod pkg_doctor;
 mod pkg_lock_model_authority;
 mod pkg_manifest_authority;
+mod pkg_preview;
 mod pkg_reports;
 mod pkg_runtime_profile;
 mod pkg_scaffold;
@@ -550,6 +551,13 @@ fn dispatch(cli: &Cli, flavor: Flavor) -> Result<CmdOut, CliError> {
         Cmd::Store { caps, log, cmd } => cmd_store(cli, caps, log.as_deref(), cmd),
         Cmd::Refs { caps, log, cmd } => cmd_refs(cli, caps, log.as_deref(), cmd),
         Cmd::Commit { caps, log, cmd } => cmd_commit(cli, caps, log.as_deref(), cmd),
+        Cmd::Pkg {
+            caps,
+            log,
+            cmd: cmd @ PkgCmd::SelfOptimize { .. },
+        } => gc_prelude::without_disk_compiled_cache(|| {
+            cmd_pkg(cli, flavor, caps, log.as_deref(), cmd)
+        }),
         Cmd::Pkg { caps, log, cmd } => cmd_pkg(cli, flavor, caps, log.as_deref(), cmd),
         Cmd::Policy { cmd } => cmd_policy(cli, cmd),
         Cmd::Sync { caps, log, cmd } => cmd_sync(cli, caps, log.as_deref(), cmd),

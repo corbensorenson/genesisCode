@@ -171,6 +171,17 @@ pub fn pack_with_limits_and_frontend(
     mem_limits: MemLimits,
     frontend: CoreformFrontend,
 ) -> Result<String, ObligationError> {
+    pack_with_limits_and_store(pkg_toml, step_limit, mem_limits, frontend, None)
+}
+
+/// Pin the closure in its workspace. An explicit store receives every nested package record.
+pub fn pack_with_limits_and_store(
+    pkg_toml: &Path,
+    step_limit: StepLimit,
+    mem_limits: MemLimits,
+    frontend: CoreformFrontend,
+    destination: Option<&EvidenceStore>,
+) -> Result<String, ObligationError> {
     let (manifest, pkg_dir) = load_package_manifest_with_frontend(pkg_toml, &frontend)?;
     let step_limit = effective_step_limit(&manifest, step_limit)?;
     let mem_limits = effective_mem_limits(&manifest, mem_limits);
@@ -181,15 +192,23 @@ pub fn pack_with_limits_and_frontend(
     let modules = load_modules(&pkg_dir, &manifest.modules, &frontend, limits)?;
 
     // Compute dependency package hashes (recursive) to lock.
-    let deps = pack_dep_hashes(&pkg_dir, &manifest.dependencies, &frontend)?;
+    let deps = pack_dep_hashes(
+        &pkg_dir,
+        &manifest.dependencies,
+        &frontend,
+        limits,
+        destination,
+    )?;
 
     // Update package.toml in-place with pinned module + dependency hashes.
     pin_manifest_hashes(pkg_toml, &manifest, &modules, &deps)?;
 
     // Create a canonical package record artifact and return its content hash.
     let record = package_record_term(&manifest, &modules, &deps);
-    let store = EvidenceStore::open(&pkg_dir)?;
-    store.put_term(&record)
+    match destination {
+        Some(store) => store.put_term(&record),
+        None => EvidenceStore::open(&pkg_dir)?.put_term(&record),
+    }
 }
 
 /// Compute the package artifact hash without modifying `package.toml`.
@@ -252,6 +271,31 @@ pub fn test_package_with_step_limit_and_frontend(
     mem_limits: MemLimits,
     frontend: CoreformFrontend,
 ) -> Result<PackageTestResult, ObligationError> {
+    test_package_with_execution(
+        pkg_toml,
+        caps_override,
+        step_limit,
+        mem_limits,
+        frontend,
+        PackageTestExecution::Live,
+    )
+}
+
+/// Preview evaluates a private candidate and refuses tests requiring a live host operation.
+#[derive(Clone, Copy)]
+pub enum PackageTestExecution<'a> {
+    Live,
+    Preview(&'a EvidenceStore),
+}
+
+pub fn test_package_with_execution(
+    pkg_toml: &Path,
+    caps_override: Option<&Path>,
+    step_limit: StepLimit,
+    mem_limits: MemLimits,
+    frontend: CoreformFrontend,
+    execution: PackageTestExecution<'_>,
+) -> Result<PackageTestResult, ObligationError> {
     let (manifest, pkg_dir) = load_package_manifest_with_frontend(pkg_toml, &frontend)?;
     let step_limit = effective_step_limit(&manifest, step_limit)?;
     let mem_limits = effective_mem_limits(&manifest, mem_limits);
@@ -259,7 +303,10 @@ pub fn test_package_with_step_limit_and_frontend(
         step_limit,
         mem_limits,
     };
-    let store = EvidenceStore::open(&pkg_dir)?;
+    let store = match execution {
+        PackageTestExecution::Live => EvidenceStore::open(&pkg_dir)?,
+        PackageTestExecution::Preview(store) => store.clone(),
+    };
 
     let policy_path = caps_override
         .map(PathBuf::from)
@@ -289,21 +336,25 @@ pub fn test_package_with_step_limit_and_frontend(
         }
     };
 
-    let cache_key = obligation_cache_key(
-        pkg_toml,
-        &manifest,
-        &modules,
-        caps_policy_hash.as_deref(),
-        limits,
-        &frontend,
-    )?;
-    if let Some(cached) = try_load_cached_test_result(&pkg_dir, &store, &cache_key)? {
-        return Ok(cached);
-    }
-
-    // Evaluate once and reuse the prepared package for all test lookups/runs.
+    let (test_host, cache_key) = match execution {
+        PackageTestExecution::Live => {
+            let key = obligation_cache_key(
+                pkg_toml,
+                &manifest,
+                &modules,
+                caps_policy_hash.as_deref(),
+                limits,
+                &frontend,
+            )?;
+            if let Some(cached) = try_load_cached_test_result(&pkg_dir, &store, &key)? {
+                return Ok(cached);
+            }
+            (Some(&caps), Some(key))
+        }
+        PackageTestExecution::Preview(_) => (None, None),
+    };
     let test_runs =
-        run_tests_with_frontend(&pkg_dir, &manifest, &modules, &caps, limits, &frontend)?;
+        run_tests_with_frontend(&pkg_dir, &manifest, &modules, test_host, limits, &frontend)?;
 
     let obligation_plan = obligation_plan_symbols(&manifest.obligations)?;
     let replay_observations = if obligation_plan.iter().any(|obligation| {
@@ -395,7 +446,7 @@ pub fn test_package_with_step_limit_and_frontend(
                 obligation_stage1_validation(&store, &manifest, &modules, &frontend, limits)
             }
             "core/obligation::translation-validation" => obligation_translation_validation(
-                &store, &pkg_dir, &manifest, &modules, &caps, &test_runs, limits, &frontend,
+                &store, &pkg_dir, &manifest, &modules, test_host, &test_runs, limits, &frontend,
             ),
             "core/obligation::gfx-golden-images" => obligation_gfx::obligation_gfx_golden_images(
                 &store, &pkg_dir, &manifest, &modules, &frontend, limits,
@@ -430,7 +481,9 @@ pub fn test_package_with_step_limit_and_frontend(
         acceptance_artifact,
         obligation_results,
     };
-    write_cached_test_result(&pkg_dir, &cache_key, &result)?;
+    if let Some(key) = cache_key {
+        write_cached_test_result(&pkg_dir, &key, &result)?;
+    }
     Ok(result)
 }
 

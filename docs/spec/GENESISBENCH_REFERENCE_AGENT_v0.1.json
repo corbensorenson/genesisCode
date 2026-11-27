@@ -36,35 +36,35 @@
       "id": "gc-agent-core-card",
       "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
       "role": "card",
-      "sha256": "16af2176fe1676aeb450025799ec9278c78a3bd15aeaf34c32d5917e10b2c579"
+      "sha256": "e2dcd72978ed86108c29074f88c868a03059541d0aeaafe75f78d985890c9e7b"
     },
     {
       "bytes": 44126,
       "id": "gc-agent-profile",
       "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
       "role": "grammar",
-      "sha256": "b660f3681bb7fa072916632c332db62bbaec58e7aad489f655f30cebe99b5931"
+      "sha256": "8059d5fe558558819a6ca218dfaa3d9dd1f15b3c4f53a3ef653359748642dab2"
     },
     {
       "bytes": 346110,
       "id": "gc-agent-symbol-index",
       "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
       "role": "profile",
-      "sha256": "233fcf96cc14dd6b36d199829e9a16badf1f0281ebed6f25ed0341fd7fd13b1b"
+      "sha256": "146274a25dd147809b76f133bd813beb97f79f12d40855f6ffa429c174ccc0d3"
     },
     {
       "bytes": 5886,
       "id": "gc-agent-task-cards",
       "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
       "role": "card",
-      "sha256": "e652b1eb8da7530e738c8ef002f6bde897f1638ffd087a96580691035b6ae69c"
+      "sha256": "9f1fe7075310f72bc9dccba63ddc287b0fd60f8f8cd00ad9c3dca8043a6979d8"
     },
     {
-      "bytes": 360589,
+      "bytes": 360745,
       "id": "gc-diagnostic-catalog",
       "path": "docs/spec/GC_DIAGNOSTIC_CATALOG_v0.1.json",
       "role": "diagnostics",
-      "sha256": "63eb18ae5db795ac82d372a0f4f03d7e7e280e58c41d9e6014471a7f4199b26a"
+      "sha256": "154a9042fc31fb1120c4993e58e77fa62c4d328df7249d56982e070ab996ebaa"
     },
     {
       "bytes": 3618,
@@ -145,7 +145,7 @@
     "providerMutableFactsTreatment": "recorded-but-not-semantic-input",
     "scaffoldChangePolicy": "new-profile-and-cohort-required"
   },
-  "contentIdentitySha256": "29bbecbc63be5e4c69dbace68a88a701f00d02ab547873c382fe8c2cb6a7dc15",
+  "contentIdentitySha256": "3f270c39fcff7a890c827c7b00dab78a3db72c2f361624969475af1ed3e6cd4a",
   "grammar": {
     "acceptanceAuthority": "production-parser-and-obligations",
     "authorityArtifactId": "gc-agent-profile",

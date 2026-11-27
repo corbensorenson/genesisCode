@@ -110,6 +110,8 @@ fn pack_dep_hashes(
     pkg_dir: &Path,
     deps: &[DepEntry],
     frontend: &CoreformFrontend,
+    limits: KernelLimits,
+    destination: Option<&EvidenceStore>,
 ) -> Result<Vec<(String, String, String)>, ObligationError> {
     let mut out = Vec::new();
     for d in deps {
@@ -119,7 +121,13 @@ fn pack_dep_hashes(
         } else {
             dep_path
         };
-        let hex = pack_with_frontend(&dep_pkg, frontend.clone())?;
+        let hex = pack_with_limits_and_store(
+            &dep_pkg,
+            limits.step_limit,
+            limits.mem_limits,
+            frontend.clone(),
+            destination,
+        )?;
         out.push((d.name.clone(), d.path.clone(), hex));
     }
     Ok(out)
@@ -186,7 +194,7 @@ fn compute_package_artifact_hash(
     frontend: &CoreformFrontend,
     limits: KernelLimits,
 ) -> Result<String, ObligationError> {
-    let canon = std::fs::canonicalize(pkg_toml)?;
+    let canon = gc_pkg::resolve_package_path(pkg_toml)?;
     if !visited.insert(canon.clone()) {
         return Err(ObligationError::Manifest(format!(
             "dependency cycle detected at {}",

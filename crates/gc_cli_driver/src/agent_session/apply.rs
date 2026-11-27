@@ -75,7 +75,7 @@ pub(super) fn apply_snapshot(
                 session,
             ));
         }
-        read_object(paths, &file.blob, file.bytes, session)?;
+        read_object(&paths.store_root, &file.blob, file.bytes, session)?;
     }
     let base_paths = base
         .files
@@ -90,7 +90,7 @@ pub(super) fn apply_snapshot(
     let apply_result = (|| -> std::io::Result<()> {
         for file in &current.files {
             let destination = paths.live_root.join(&file.path);
-            let bytes = read_object(paths, &file.blob, file.bytes, session)
+            let bytes = read_object(&paths.store_root, &file.blob, file.bytes, session)
                 .map_err(|_| std::io::Error::other("snapshot object verification failed"))?;
             write_atomic(&destination, &bytes)?;
         }
@@ -105,7 +105,7 @@ pub(super) fn apply_snapshot(
     if let Err(error) = apply_result {
         let rollback = (|| -> std::io::Result<()> {
             for file in &base.files {
-                let bytes = read_object(paths, &file.blob, file.bytes, session)
+                let bytes = read_object(&paths.store_root, &file.blob, file.bytes, session)
                     .map_err(|_| std::io::Error::other("snapshot object verification failed"))?;
                 write_atomic(&paths.live_root.join(&file.path), &bytes)?;
             }

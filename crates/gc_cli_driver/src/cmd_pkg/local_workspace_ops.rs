@@ -118,24 +118,50 @@ pub(super) fn cmd_pkg_local_workspace_ops(
             caps: pcaps,
             dry_run,
         } => {
+            let preview = if *dry_run {
+                Some(crate::pkg_preview::PackagePreview::prepare(
+                    pkg,
+                    log,
+                    frontend,
+                    caps,
+                    pcaps.as_deref(),
+                )?)
+            } else {
+                None
+            };
+            let (manifest, validation_caps) = preview
+                .as_ref()
+                .map_or((pkg.as_path(), pcaps.as_deref()), |p| {
+                    (p.manifest.as_path(), p.caps_override.as_deref())
+                });
             let local = pkg_self_opt::handle_self_optimize(
+                manifest,
                 pkg,
-                pcaps.as_deref(),
+                validation_caps,
                 frontend,
                 resolved_step_limit(cli),
                 resolved_mem_limits(cli),
-                *dry_run,
+                preview.as_ref().map(|p| &p.evidence),
             )
             .map_err(|e| cli_err(EX_OBLIGATIONS, "pkg/self-optimize", e))?;
-
-            let log_path = log
-                .map(PathBuf::from)
-                .unwrap_or_else(|| default_log_path(local.log_op));
+            let preview_store = preview
+                .as_ref()
+                .map(|p| p.evidence.root_dir().to_path_buf());
             let log_obj = pkg_workspace_ops::empty_log(local.program_hash);
-            std::fs::write(&log_path, log_obj.to_string_canonical() + "\n")
-                .with_context(|| format!("write {}", log_path.display()))
-                .map_err(|e| cli_err(EX_IO, "io/write", format!("{e}")))?;
-
+            let log_bytes = log_obj.to_string_canonical() + "\n";
+            let log_path = if let Some(p) = preview {
+                let log_path = p.log.clone();
+                p.finish(&log_bytes)?;
+                log_path
+            } else {
+                let log_path = log
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|| default_log_path(local.log_op));
+                std::fs::write(&log_path, log_bytes)
+                    .with_context(|| format!("write {}", log_path.display()))
+                    .map_err(|e| cli_err(EX_IO, "io/write", format!("{e}")))?;
+                log_path
+            };
             let value_v = Value::data(local.value.clone());
             let ok = extract_pkg_ok_bool(&value_v).unwrap_or(true);
             let exit_code = if ok { EX_OK } else { EX_OBLIGATIONS };
@@ -147,12 +173,15 @@ pub(super) fn cmd_pkg_local_workspace_ops(
                 "value": value,
                 "value_format": "coreform",
             });
-            if let Some(report) = pkg_reports::build_pkg_ai_report(cmd, &value_v, caps)
-                && let Some(obj) = data.as_object_mut()
-            {
-                obj.insert("report".to_string(), report);
-            }
+            let report = pkg_reports::build_self_optimize_report(
+                &value_v,
+                caps,
+                pkg,
+                *dry_run,
+                preview_store.as_deref(),
+            );
             if let Some(obj) = data.as_object_mut() {
+                obj.insert("report".to_string(), report);
                 obj.insert(
                     "telemetry".to_string(),
                     pkg_telemetry::build_pkg_telemetry(
@@ -169,6 +198,12 @@ pub(super) fn cmd_pkg_local_workspace_ops(
 
             let stdout = if cli.json {
                 String::new()
+            } else if let (Some(store), Term::Map(mut output)) = (preview_store, local.value) {
+                output.insert(
+                    gc_coreform::TermOrdKey(Term::symbol(":preview-store")),
+                    Term::Str(store.display().to_string()),
+                );
+                format!("{}\n", gc_coreform::print_term(&Term::Map(output)))
             } else {
                 format!("{value}\n")
             };

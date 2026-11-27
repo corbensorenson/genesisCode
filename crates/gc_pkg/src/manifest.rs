@@ -9,6 +9,53 @@ fn legacy_package_manifest_schema() -> u64 {
     PACKAGE_MANIFEST_SCHEMA_VERSION
 }
 
+/// Resolve an existing package path within the host filesystem namespace.
+/// WASI Preview 1 exposes preopened paths without a realpath operation.
+pub fn resolve_package_path(path: &Path) -> std::io::Result<PathBuf> {
+    #[cfg(not(target_os = "wasi"))]
+    {
+        path.canonicalize()
+    }
+    #[cfg(target_os = "wasi")]
+    {
+        use std::path::Component;
+        let mut resolved = if path.is_absolute() {
+            PathBuf::new()
+        } else {
+            PathBuf::from(".")
+        };
+        for component in path.components() {
+            match component {
+                Component::CurDir => continue,
+                Component::RootDir => resolved.push(component.as_os_str()),
+                Component::Normal(name) => {
+                    resolved.push(name);
+                    if std::fs::symlink_metadata(&resolved)?
+                        .file_type()
+                        .is_symlink()
+                    {
+                        return Err(std::io::Error::new(
+                            std::io::ErrorKind::InvalidInput,
+                            "WASI package paths must not traverse a symlink",
+                        ));
+                    }
+                }
+                _ => {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::InvalidInput,
+                        "WASI package paths must remain within their preopen",
+                    ));
+                }
+            }
+        }
+        if resolved.as_os_str().is_empty() {
+            resolved.push(".");
+        }
+        std::fs::metadata(&resolved)?;
+        Ok(resolved)
+    }
+}
+
 #[derive(Debug, Error)]
 pub enum ManifestError {
     #[error("manifest io error: {0}")]

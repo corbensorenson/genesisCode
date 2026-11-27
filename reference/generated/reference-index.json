@@ -1,7 +1,7 @@
 {
   "authorities": {
-    "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json": "233fcf96cc14dd6b36d199829e9a16badf1f0281ebed6f25ed0341fd7fd13b1b",
-    "docs/spec/GC_DIAGNOSTIC_CATALOG_v0.1.json": "63eb18ae5db795ac82d372a0f4f03d7e7e280e58c41d9e6014471a7f4199b26a",
+    "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json": "146274a25dd147809b76f133bd813beb97f79f12d40855f6ffa429c174ccc0d3",
+    "docs/spec/GC_DIAGNOSTIC_CATALOG_v0.1.json": "154a9042fc31fb1120c4993e58e77fa62c4d328df7249d56982e070ab996ebaa",
     "docs/spec/HOST_ABI_INDEX_v0.1.json": "f17e9fe14cdfcfca2b44132d0d880761a6886a967d78692ce5b205b9c1537ee2"
   },
   "counts": {
@@ -20,7 +20,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "6b4a6a9275faca082e1baebf7cf162354b342e5efe358bb2d60530c96228a58a"
+      "sha256": "4651601f28219f12340bd602eb02a3cb6f51acdef6439f074a699e2fdd049928"
     },
     {
       "path": "README.md",
@@ -28,7 +28,7 @@
     },
     {
       "path": "ROADMAP.md",
-      "sha256": "88a6258d95e8579d88a9314a4584429dd4ab379ada3cbcc10eaf3713dc2b1cb2"
+      "sha256": "ce2b4a71e9d65fcebef630c9948ae98dbac0710cf92eb764d61fea1e256f2e35"
     },
     {
       "path": "docs/AGENT_ONBOARDING_v0.1.md",
@@ -128,11 +128,11 @@
     },
     {
       "path": "docs/program/RELEASE_NOTES_v0.2.0.json",
-      "sha256": "076e3da438b66676611860a5695839a88a6c65b0cd9d041cef9d7e62890a9739"
+      "sha256": "8a50719fe6f6597ad32522af8294f178ff310b0a52ce217975cc51f385044b15"
     },
     {
       "path": "docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json",
-      "sha256": "860881c081e1083e46ab8957a92b5c3f7d96ab4ec8923fbff7e6ffded6207f06"
+      "sha256": "cfd5903571de9ba27f773249d3f624c7558c838b8712df6e812d001a8804ec2a"
     },
     {
       "path": "docs/program/assurance_closures/do178c-a-org-independence-program.closure.json",
@@ -200,7 +200,7 @@
     },
     {
       "path": "docs/skill_pack/write_genesiscode_v1/manifest.json",
-      "sha256": "82a3a941438032f4561bfb21243cfaddb5849a0bd52c45913019f0f132495f6f"
+      "sha256": "093b7e05391cd78fe20a6ac5958e58f551309a65ae1d9372a98598074789e051"
     },
     {
       "path": "docs/skill_pack/write_genesiscode_v1/prompt-cards.json",
@@ -308,7 +308,7 @@
     },
     {
       "path": "docs/spec/CLI.md",
-      "sha256": "6ad06a6427fd7284845194043549574e7ee6684374d4174ad4e8e9e10e82727d"
+      "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
     },
     {
       "path": "docs/spec/CLI_JSON_SCHEMAS_v0.1.md",
@@ -484,7 +484,7 @@
     },
     {
       "path": "docs/spec/GC_AGENT_BENCHMARK_SCORING_v0.1.json",
-      "sha256": "f45d3098adceb6b52e2fd5c7000f41fe165f58c5b6c02d256d857c56d1451c95"
+      "sha256": "ab6dd7860ba5bac5746f11b300f998ed89b7b5ada5cb94a062de95296498a470"
     },
     {
       "path": "docs/spec/GC_AGENT_BENCHMARK_SCORING_v0.1.schema.json",
@@ -492,15 +492,15 @@
     },
     {
       "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.json",
-      "sha256": "b2cb2f97f02143536c1d8ed69e5fa1d644f7e0950129ac71a065c85751df612c"
+      "sha256": "ca6d4e27ea837f5fb40bef3e6bc0c3edae2f6c1a60c16e38a227b6f0390bf65e"
     },
     {
       "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-      "sha256": "16af2176fe1676aeb450025799ec9278c78a3bd15aeaf34c32d5917e10b2c579"
+      "sha256": "e2dcd72978ed86108c29074f88c868a03059541d0aeaafe75f78d985890c9e7b"
     },
     {
       "path": "docs/spec/GC_AGENT_CORPUS_v0.1.json",
-      "sha256": "ca999e6879e847ed9319c2306d862baaf35aefd00dd7997164329960adfa4c7b"
+      "sha256": "471ebaad47b20d921d39ced145531a220e3e2c06da75683e43d2bbac125e92ad"
     },
     {
       "path": "docs/spec/GC_AGENT_CORPUS_v0.1.schema.json",
@@ -508,7 +508,7 @@
     },
     {
       "path": "docs/spec/GC_AGENT_HELD_OUT_EVALUATION_v0.1.json",
-      "sha256": "c8173fb327afdd9a61e8b7f7e35266d973e17ac3163a3b472d2dc7a449d519a6"
+      "sha256": "8e96a6e3d43b754ca8cba4b189845c5b52061d29565aa99f335a1c8452266aa4"
     },
     {
       "path": "docs/spec/GC_AGENT_HELD_OUT_EVALUATION_v0.1.schema.json",
@@ -524,7 +524,7 @@
     },
     {
       "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-      "sha256": "b660f3681bb7fa072916632c332db62bbaec58e7aad489f655f30cebe99b5931"
+      "sha256": "8059d5fe558558819a6ca218dfaa3d9dd1f15b3c4f53a3ef653359748642dab2"
     },
     {
       "path": "docs/spec/GC_AGENT_PROFILE_v0.3.schema.json",
@@ -532,7 +532,7 @@
     },
     {
       "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-      "sha256": "233fcf96cc14dd6b36d199829e9a16badf1f0281ebed6f25ed0341fd7fd13b1b"
+      "sha256": "146274a25dd147809b76f133bd813beb97f79f12d40855f6ffa429c174ccc0d3"
     },
     {
       "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.schema.json",
@@ -544,11 +544,11 @@
     },
     {
       "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.json",
-      "sha256": "6c541487eb30f2a9c0fadf10ac484a6c218bcb7c3955615a6fdeb35df26ce3d3"
+      "sha256": "43613f30589e3655e790da0297da0047736bc1f3b21067c08472120ceb2bf342"
     },
     {
       "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-      "sha256": "e652b1eb8da7530e738c8ef002f6bde897f1638ffd087a96580691035b6ae69c"
+      "sha256": "9f1fe7075310f72bc9dccba63ddc287b0fd60f8f8cd00ad9c3dca8043a6979d8"
     },
     {
       "path": "docs/spec/GC_CANONICAL_EXAMPLES_v0.1.schema.json",
@@ -564,7 +564,7 @@
     },
     {
       "path": "docs/spec/GC_DIAGNOSTIC_CATALOG_v0.1.json",
-      "sha256": "63eb18ae5db795ac82d372a0f4f03d7e7e280e58c41d9e6014471a7f4199b26a"
+      "sha256": "154a9042fc31fb1120c4993e58e77fa62c4d328df7249d56982e070ab996ebaa"
     },
     {
       "path": "docs/spec/GC_DIAGNOSTIC_CATALOG_v0.1.schema.json",
@@ -628,7 +628,7 @@
     },
     {
       "path": "docs/spec/GENESISBENCH_ANALYSIS_PLAN_v0.1.json",
-      "sha256": "66cf59cba0528eeef0cddac44ac09339cac144f0ebde6769e9f342f2d3659c00"
+      "sha256": "7359ee0576a50898e2c33e60fb56f4dbec6653617151b28ffdd505068e417d76"
     },
     {
       "path": "docs/spec/GENESISBENCH_ANALYSIS_PLAN_v0.1.schema.json",
@@ -648,11 +648,11 @@
     },
     {
       "path": "docs/spec/GENESISBENCH_BASELINE_PROTOCOL_v0.1.json",
-      "sha256": "bc64690709d599884b09f2954c48994e9ff09836834b185d6825383b891f9286"
+      "sha256": "e17281a5db05fe45a974929fd2ecae895a702384f18ed4f7d2da573a7c62c8c5"
     },
     {
       "path": "docs/spec/GENESISBENCH_BASELINE_PROTOCOL_v0.1.schema.json",
-      "sha256": "be9197c6a93368074149e0f3f105ffad4eaa5f177ce0c8e8e297c358780ae3b1"
+      "sha256": "7e137379738696e0454becfee3fd8d11b0c2f2586313fc423bfae7f0c5ca1793"
     },
     {
       "path": "docs/spec/GENESISBENCH_BASELINE_PUBLICATION_v0.1.schema.json",
@@ -660,7 +660,7 @@
     },
     {
       "path": "docs/spec/GENESISBENCH_BENCHMARK_CARD_v0.1.json",
-      "sha256": "239342393104b78c73e73b81965baff57869d95730a7cdc916671d515e60a165"
+      "sha256": "3c888fcfaab016e840906cfc9a8b7a0165a9cdd5aa24ee2a685555ec4464c46c"
     },
     {
       "path": "docs/spec/GENESISBENCH_BUNDLE_MANIFEST_v0.1.schema.json",
@@ -684,7 +684,7 @@
     },
     {
       "path": "docs/spec/GENESISBENCH_FAILURE_TAXONOMY_v0.1.json",
-      "sha256": "0852039977abe14ea4a32fb736b2cbd7f0a21b6ff621abe776987234edf15f0b"
+      "sha256": "c876764ab76acb97789dc5775682b87fd2dbfd894be5638ef2eb9c48b31ade9c"
     },
     {
       "path": "docs/spec/GENESISBENCH_FRONT_DOOR_v0.1.md",
@@ -752,7 +752,7 @@
     },
     {
       "path": "docs/spec/GENESISBENCH_PROTOCOL_v0.1.json",
-      "sha256": "77da22ee2eed4f03a89b530b3b40b696c8d69fbe89024e72efe78f16f712953e"
+      "sha256": "d26b52f13a711aac69d9f92c920afd10c57e542188358c19bdee4b67a2ec3229"
     },
     {
       "path": "docs/spec/GENESISBENCH_PROTOCOL_v0.1.schema.json",
@@ -760,7 +760,7 @@
     },
     {
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_ABLATIONS_v0.1.json",
-      "sha256": "a8ddf927aae56f0403d54cb19299a1c968d84419cc6c1fd52f3b60b72dd16e2c"
+      "sha256": "6956b5ecb61b81851684232a079e2194025e7204958a9fae37a3bff0d8e16c2e"
     },
     {
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_ABLATIONS_v0.1.schema.json",
@@ -772,7 +772,7 @@
     },
     {
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_v0.1.json",
-      "sha256": "8c1d2335caa2270033bd5f3445314f27a19cfd39f2dbf55da652fb581703b30d"
+      "sha256": "b7b9d94f87d46e84740515c12b1b26fdef1388e81480450ed02055990ff9008c"
     },
     {
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_v0.1.schema.json",
@@ -1476,7 +1476,7 @@
     },
     {
       "path": "docs/spec/WASI.md",
-      "sha256": "702fbcfe86135ecefdb9877eaac945ddf9ee56d7a40c74182a82af4013137968"
+      "sha256": "8f5ce359e23f116200970bc0da5e7eabb0a164e504423d8801bc738635b3068b"
     },
     {
       "path": "docs/spec/WASM.md",

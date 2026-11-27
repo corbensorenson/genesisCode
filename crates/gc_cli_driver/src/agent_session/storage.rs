@@ -176,7 +176,7 @@ fn validated_snapshot_input(
             ));
         }
     }
-    let canonical = candidate.canonicalize().map_err(|error| {
+    let canonical = gc_pkg::resolve_package_path(&candidate).map_err(|error| {
         session_error(
             "session/snapshot-read",
             format!("cannot resolve snapshot input: {error}"),
@@ -209,7 +209,7 @@ fn snapshot_identity(files: &[SnapshotFile]) -> String {
 }
 
 pub(super) fn read_object(
-    paths: &SessionPaths,
+    store_root: &Path,
     blob: &str,
     expected_bytes: u64,
     session: &str,
@@ -228,7 +228,7 @@ pub(super) fn read_object(
             session,
         ));
     }
-    let file = fs::File::open(paths.store_root.join("objects").join(blob)).map_err(read_error)?;
+    let file = fs::File::open(store_root.join("objects").join(blob)).map_err(read_error)?;
     let mut bytes = Vec::new();
     file.take(expected_bytes + 1)
         .read_to_end(&mut bytes)
@@ -243,7 +243,7 @@ pub(super) fn read_object(
     Ok(bytes)
 }
 
-pub(super) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let parent = path.parent().ok_or_else(|| {
         std::io::Error::new(std::io::ErrorKind::InvalidInput, "path has no parent")
     })?;
@@ -280,7 +280,7 @@ pub(super) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 
 struct ClosureCapture<'a> {
     root: &'a Path,
-    paths: &'a SessionPaths,
+    store_root: &'a Path,
     session: &'a str,
     records: BTreeMap<String, SnapshotFile>,
     remaining: u64,
@@ -359,9 +359,9 @@ impl ClosureCapture<'_> {
         }
         self.remaining = self.remaining.checked_sub(size).ok_or_else(byte_limit)?;
         let blob = blob_identity(&bytes);
-        let object = self.paths.store_root.join("objects").join(&blob);
+        let object = self.store_root.join("objects").join(&blob);
         if object.exists() {
-            read_object(self.paths, &blob, size, self.session)?;
+            read_object(self.store_root, &blob, size, self.session)?;
         } else {
             write_atomic(&object, &bytes).map_err(|error| {
                 session_error(
@@ -388,17 +388,32 @@ pub(super) fn capture_snapshot(
     package_manifest: &str,
     session: &str,
 ) -> Result<WorkspaceSnapshot, CliError> {
-    let source_root = source_root.canonicalize().map_err(|error| {
+    capture_package_closure(
+        &resolved_coreform_frontend(cli)?,
+        &paths.store_root,
+        source_root,
+        package_manifest,
+        session,
+    )
+}
+
+pub(super) fn capture_package_closure(
+    frontend: &gc_obligations::CoreformFrontend,
+    store_root: &Path,
+    source_root: &Path,
+    package_manifest: &str,
+    session: &str,
+) -> Result<WorkspaceSnapshot, CliError> {
+    let source_root = gc_pkg::resolve_package_path(source_root).map_err(|error| {
         session_error(
             "session/snapshot-read",
             format!("cannot resolve snapshot root: {error}"),
             session,
         )
     })?;
-    let frontend = resolved_coreform_frontend(cli)?;
     let mut capture = ClosureCapture {
         root: &source_root,
-        paths,
+        store_root,
         session,
         records: BTreeMap::new(),
         remaining: MAX_SNAPSHOT_BYTES,
@@ -412,9 +427,9 @@ pub(super) fn capture_snapshot(
             continue;
         }
         let record = capture.file(&path, gc_pkg::PACKAGE_MANIFEST_SOURCE_LIMIT)?;
-        let bytes = read_object(paths, &record.blob, record.bytes, session)?;
+        let bytes = read_object(store_root, &record.blob, record.bytes, session)?;
         let (manifest, package_root) = gc_obligations::package_manifest_from_snapshot(
-            &path, &bytes, &frontend,
+            &path, &bytes, frontend,
         )
         .map_err(|error| session_error("session/package-invalid", error.to_string(), session))?;
         for module in &manifest.modules {
@@ -456,8 +471,7 @@ pub(super) fn capture_snapshot(
         })?)
     );
     write_atomic(
-        &paths
-            .store_root
+        &store_root
             .join("snapshots")
             .join(format!("{identity}.json")),
         encoded.as_bytes(),
@@ -534,7 +548,7 @@ pub(super) fn load_snapshot(
 }
 
 pub(super) fn materialize_snapshot(
-    paths: &SessionPaths,
+    store_root: &Path,
     snapshot: &WorkspaceSnapshot,
     destination: &Path,
     session: &str,
@@ -563,7 +577,7 @@ pub(super) fn materialize_snapshot(
                 session,
             ));
         }
-        let bytes = read_object(paths, &file.blob, file.bytes, session)?;
+        let bytes = read_object(store_root, &file.blob, file.bytes, session)?;
         write_atomic(&destination.join(&file.path), &bytes).map_err(|error| {
             session_error(
                 "session/workspace-write",

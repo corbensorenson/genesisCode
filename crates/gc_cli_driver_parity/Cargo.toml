@@ -24,6 +24,7 @@ profile-gfx = ["gfx-desktop-backend"]
 profile-backend = ["gpu-device-backend", "gfx-desktop-backend"]
 
 [dependencies]
+getrandom = "0.3"
 anyhow.workspace = true
 blake3.workspace = true
 base64ct.workspace = true

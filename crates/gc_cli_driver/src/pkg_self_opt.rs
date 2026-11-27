@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 use gc_coreform::{Term, TermOrdKey, hash_module, print_module};
 use gc_kernel::{MemLimits, StepLimit};
 use gc_obligations::{
-    CoreformFrontend, EvidenceStore, pack_with_frontend,
-    parse_canonicalize_module_source_with_frontend, test_package_with_step_limit_and_frontend,
+    CoreformFrontend, EvidenceStore, PackageTestExecution, pack_with_limits_and_store,
+    parse_canonicalize_module_source_with_frontend, test_package_with_execution,
 };
 
 use crate::pkg_workspace_ops::LocalPkgResult;
@@ -23,15 +23,16 @@ struct CandidateRewrite {
 
 pub(crate) fn handle_self_optimize(
     pkg_toml: &Path,
+    reported_pkg: &Path,
     caps_override: Option<&Path>,
     frontend: &CoreformFrontend,
     step_limit: StepLimit,
     mem_limits: MemLimits,
-    dry_run: bool,
+    preview_store: Option<&EvidenceStore>,
 ) -> Result<LocalPkgResult, String> {
+    let dry_run = preview_store.is_some();
     let (manifest, pkg_dir) =
         crate::pkg_manifest_authority::load_with_frontend(pkg_toml, frontend)?;
-    let store = EvidenceStore::open(&pkg_dir).map_err(|e| e.to_string())?;
     let original_pkg_toml = std::fs::read(pkg_toml).map_err(|e| e.to_string())?;
 
     let mut rewrites = Vec::new();
@@ -68,7 +69,7 @@ pub(crate) fn handle_self_optimize(
                 (TermOrdKey(Term::symbol(":ok")), Term::Bool(true)),
                 (
                     TermOrdKey(Term::symbol(":pkg")),
-                    Term::Str(pkg_toml.display().to_string()),
+                    Term::Str(reported_pkg.display().to_string()),
                 ),
                 (TermOrdKey(Term::symbol(":dry-run")), Term::Bool(dry_run)),
                 (
@@ -101,8 +102,7 @@ pub(crate) fn handle_self_optimize(
     let mut promotable = false;
     let mut promoted = false;
 
-    // Apply candidate rewrite set + translation-validation obligation in-place, then either
-    // promote (keep) or roll back atomically by restoring original bytes.
+    // Previews receive a private workspace. Live promotion still owns the root rollback.
     let apply_result = (|| -> Result<(), String> {
         translation_obligation_added = ensure_translation_obligation(pkg_toml)?;
 
@@ -112,15 +112,22 @@ pub(crate) fn handle_self_optimize(
         }
 
         package_artifact = Some(
-            pack_with_frontend(pkg_toml, frontend.clone())
-                .map_err(|e| format!("pack optimized package: {e}"))?,
+            pack_with_limits_and_store(
+                pkg_toml,
+                step_limit,
+                mem_limits,
+                frontend.clone(),
+                preview_store,
+            )
+            .map_err(|e| format!("pack optimized package: {e}"))?,
         );
-        let test = test_package_with_step_limit_and_frontend(
+        let test = test_package_with_execution(
             pkg_toml,
             caps_override,
             step_limit,
             mem_limits,
             frontend.clone(),
+            preview_store.map_or(PackageTestExecution::Live, PackageTestExecution::Preview),
         )
         .map_err(|e| format!("obligation run after optimize: {e}"))?;
         acceptance_artifact = Some(test.acceptance_artifact.clone());
@@ -156,7 +163,7 @@ pub(crate) fn handle_self_optimize(
 
     if promotable && !dry_run {
         promoted = true;
-    } else {
+    } else if !dry_run {
         if let Err(e) = std::fs::write(pkg_toml, &original_pkg_toml) {
             errors.push(format!(
                 "restore package manifest {}: {e}",
@@ -180,7 +187,7 @@ pub(crate) fn handle_self_optimize(
             (TermOrdKey(Term::symbol(":v")), Term::Int(1.into())),
             (
                 TermOrdKey(Term::symbol(":pkg")),
-                Term::Str(pkg_toml.display().to_string()),
+                Term::Str(reported_pkg.display().to_string()),
             ),
             (TermOrdKey(Term::symbol(":dry-run")), Term::Bool(dry_run)),
             (
@@ -223,7 +230,11 @@ pub(crate) fn handle_self_optimize(
         .into_iter()
         .collect(),
     );
-    let report_artifact = store.put_term(&report_term).map_err(|e| e.to_string())?;
+    let report_artifact = match preview_store {
+        Some(store) => store.put_term(&report_term),
+        None => EvidenceStore::open(&pkg_dir).and_then(|store| store.put_term(&report_term)),
+    }
+    .map_err(|e| e.to_string())?;
 
     let ok = if dry_run { promotable } else { promoted };
     let value = Term::Map(
@@ -231,7 +242,7 @@ pub(crate) fn handle_self_optimize(
             (TermOrdKey(Term::symbol(":ok")), Term::Bool(ok)),
             (
                 TermOrdKey(Term::symbol(":pkg")),
-                Term::Str(pkg_toml.display().to_string()),
+                Term::Str(reported_pkg.display().to_string()),
             ),
             (TermOrdKey(Term::symbol(":dry-run")), Term::Bool(dry_run)),
             (

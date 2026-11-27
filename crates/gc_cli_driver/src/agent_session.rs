@@ -21,6 +21,27 @@ use storage::{
     resolve_paths, save_state, snapshot_contains,
 };
 
+/// Populate a fresh transaction workspace from a verified closure, including nested packages.
+pub(crate) fn materialize_package_preview(
+    frontend: &gc_obligations::CoreformFrontend,
+    pkg: &Path,
+    private_root: &Path,
+) -> Result<PathBuf, CliError> {
+    let name = package_manifest_name(pkg)?;
+    let parent = pkg
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let store_root = private_root.join("snapshot");
+    let workspace = private_root.join("workspace");
+    let snapshot =
+        storage::capture_package_closure(frontend, &store_root, parent, &name, "self-optimize")?;
+    materialize_snapshot(&store_root, &snapshot, &workspace, "self-optimize")?;
+    Ok(workspace.join(name))
+}
+
+pub(crate) use storage::write_atomic;
+
 fn session_error(code: &'static str, message: impl Into<String>, session: &str) -> CliError {
     cli_err_with_context(
         EX_IO,
@@ -175,7 +196,7 @@ fn begin(cli: &Cli, pkg: &Path, session: &str) -> Result<CmdOut, CliError> {
         )
     })?;
     let snapshot = capture_snapshot(cli, &paths, &paths.live_root, &package_manifest, session)?;
-    materialize_snapshot(&paths, &snapshot, &paths.workspace_root, session)?;
+    materialize_snapshot(&paths.store_root, &snapshot, &paths.workspace_root, session)?;
     let state = SessionRecord {
         schema: SESSION_SCHEMA.to_string(),
         session: session.to_string(),
@@ -231,7 +252,7 @@ fn stage(
     source_hasher.update(&patch_bytes);
     let source_identity = source_hasher.finalize().to_hex().to_string();
     let candidate = paths.transaction_root.join("candidate");
-    materialize_snapshot(&paths, &before, &candidate, session)?;
+    materialize_snapshot(&paths.store_root, &before, &candidate, session)?;
     let candidate_patch = paths
         .transaction_root
         .join("patches")
