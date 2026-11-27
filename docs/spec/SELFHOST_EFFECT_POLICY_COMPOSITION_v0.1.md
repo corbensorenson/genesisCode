@@ -74,6 +74,15 @@ payload measurement, bridge execution, cancellation, transport, provider
 lifecycle, and replay remain bounded host mechanisms.
 `core/effects::policy-inventory-authority` owns deterministic union,
 deduplication, and ordering of baseline and per-operation candidate names.
+It also rejects every retired high-level operation listed in `CAPS_TOML.md`,
+whether observed in the baseline or an override name. Denying an override does
+not make a retired policy declaration valid. A shared GenesisCode exact-name
+admission function supplies the migration message, and direct per-operation
+composition rejects its own retired operation through the same function. Valid
+replacement/custom names retain their existing precedence, canonical capability
+descriptors, and request/result versions. Complete policy loading validates the
+inventory before consuming any per-operation verdict; this includes pure runs.
+Replay consumes recorded log facts and accepts no capability-policy file. These checks do not restore the parity-only native semantic parser.
 `core/effects::resource-policy-authority` owns global log/store byte budgets,
 log/store/refs configured-or-default location selection, global store remote
 target/allowlist/HTTP states, global store credential-source and mTLS-path policy,

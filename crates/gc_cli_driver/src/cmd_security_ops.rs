@@ -30,7 +30,7 @@ pub(super) fn cmd_transparency_verify(cli: &Cli, pkg: &Path) -> Result<CmdOut, C
     let (_manifest, pkg_dir) = crate::pkg_manifest_authority::load(cli, pkg).map_err(|e| {
         let context =
             structured_failures::manifest_authority_context("package/transparency-verify", pkg, &e);
-        cli_err_with_context(EX_PARSE, "manifest/parse", format!("{e}"), context)
+        cli_err_with_context(EX_PARSE, "manifest/parse", e.to_string(), context)
     })?;
     let store = gc_obligations::EvidenceStore::open(&pkg_dir).map_err(obligation_err)?;
     let artifact = require_explicit_selfhost_artifact(cli, "transparency verification authority")?;
@@ -286,7 +286,7 @@ pub(super) fn cmd_semantic_edit_index(
     let frontend_info = coreform_frontend_json(&frontend);
     let (_manifest, pkg_dir) = crate::pkg_manifest_authority::load(cli, pkg).map_err(|e| {
         let context = structured_failures::manifest_authority_context("package/load", pkg, &e);
-        cli_err_with_context(EX_PARSE, "package/invalid", format!("{e}"), context)
+        cli_err_with_context(EX_PARSE, "package/invalid", e.to_string(), context)
     })?;
     let module_abs = pkg_dir.join(module_path);
     let src = std::fs::read_to_string(&module_abs)

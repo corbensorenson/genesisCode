@@ -120,7 +120,7 @@ pub(super) fn cmd_sign(
 
     let (_manifest, pkg_dir) = crate::pkg_manifest_authority::load(cli, pkg).map_err(|e| {
         let context = structured_failures::manifest_authority_context("package/sign", pkg, &e);
-        cli_err_with_context(EX_PARSE, "manifest/parse", format!("{e}"), context)
+        cli_err_with_context(EX_PARSE, "manifest/parse", e.to_string(), context)
     })?;
     let store = gc_obligations::EvidenceStore::open(&pkg_dir).map_err(obligation_err)?;
 

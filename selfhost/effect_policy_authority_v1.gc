@@ -1,3 +1,43 @@
+(def selfhost/effect-policy::retired-operation-replacements
+  {
+    "core/gc::pin" "core/gc-low::pin"
+    "core/gc::plan" "core/gc-low::plan"
+    "core/gc::purge" "core/gc-low::purge"
+    "core/gc::run" "core/gc-low::run"
+    "core/gc::unpin" "core/gc-low::unpin"
+    "core/gpk::export" "core/gpk-low::export"
+    "core/gpk::import" "core/gpk-low::import"
+    "core/pkg::add" "core/pkg-low::add"
+    "core/pkg::bridge" "core/pkg-low::bridge"
+    "core/pkg::info" "core/pkg-low::info"
+    "core/pkg::init" "core/pkg-low::init"
+    "core/pkg::install" "core/pkg-low::install"
+    "core/pkg::list" "core/pkg-low::list"
+    "core/pkg::lock" "core/pkg-low::lock"
+    "core/pkg::publish" "core/pkg-low::publish"
+    "core/pkg::snapshot" "core/pkg-low::snapshot"
+    "core/pkg::update" "core/pkg-low::update"
+    "core/pkg::verify" "core/pkg-low::verify"
+    "core/vcs::apply" "core/vcs-low::apply"
+    "core/vcs::blame" "core/vcs-low::blame"
+    "core/vcs::diff" "core/vcs-low::diff"
+    "core/vcs::log" "core/vcs-low::log"
+    "core/vcs::merge3" "core/vcs-low::merge3"
+    "core/vcs::resolve-conflict" "core/vcs-low::resolve-conflict"
+    "core/vcs::why" "core/vcs-low::why"})
+
+(def selfhost/effect-policy::operation-admission
+  (fn (op)
+    (let ((replacement
+            ((core/map::get selfhost/effect-policy::retired-operation-replacements) op)))
+      (if (selfhost/policy::nil? replacement)
+        true
+        ((core/error::make2 "core/policy/authority")
+          (prim str/concat
+            (prim str/concat "legacy high-level op `" op)
+            (prim str/concat
+              (prim str/concat "` is retired; use `" replacement) "`")))))))
+
 (def selfhost/effect-policy::baseline-contains-loop?
   (fn (baseline)
     (fn (op)
@@ -27,8 +67,11 @@
           set
           (let ((op ((core/vec::get ops) index)))
             (if (selfhost/policy::str? op)
-              (((selfhost/effect-policy::inventory-add-loop ops) ((core/int::add index) 1))
-                (((core/map::put set) op) true))
+              (let ((admitted (selfhost/effect-policy::operation-admission op)))
+                (if (core/error::is? admitted)
+                  admitted
+                  (((selfhost/effect-policy::inventory-add-loop ops) ((core/int::add index) 1))
+                    (((core/map::put set) op) true))))
               ((core/error::make2 "core/policy/authority")
                 "effect-policy inventory entries must be strings"))))))))
 
@@ -329,10 +372,13 @@
   (fn (baseline)
     (fn (op)
       (fn (override)
-        (if (selfhost/policy::nil? override)
-          ((selfhost/effect-policy::baseline-contains? baseline) op)
-          (let ((allow ((core/map::get override) (quote :allow))))
-            (if (selfhost/policy::nil? allow) true allow)))))))
+        (let ((admitted (selfhost/effect-policy::operation-admission op)))
+          (if (core/error::is? admitted)
+            admitted
+            (if (selfhost/policy::nil? override)
+              ((selfhost/effect-policy::baseline-contains? baseline) op)
+              (let ((allow ((core/map::get override) (quote :allow))))
+                (if (selfhost/policy::nil? allow) true allow)))))))))
 
 (def selfhost/effect-policy::cap
   (fn (op)

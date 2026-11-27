@@ -5,10 +5,10 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 ## Artifact Identity
 
 - Artifact path: `selfhost/toolchain.gc`
-- Artifact sha256: `657b3d595ec66192b958c0cfedfb3c2197aa702cd434ee514d13dfc1375881e3`
-- Freshness artifact hash: `657b3d595ec66192b958c0cfedfb3c2197aa702cd434ee514d13dfc1375881e3`
-- Freshness source hash: `d8cf5c917966721421979b5e9e0aa8204880c90a34a432dcdf28fd2ef569c9e7`
-- Source aggregate hash (module path + module sha256): `2aa2f6fdb3a990cb318f61523360ce3bf54d82dff795b3cff7c611a666c54073`
+- Artifact sha256: `e52aa4a8d98f21f6956f05f0dfedb003f3cb5d018ba602caf1ee2c927d296b93`
+- Freshness artifact hash: `e52aa4a8d98f21f6956f05f0dfedb003f3cb5d018ba602caf1ee2c927d296b93`
+- Freshness source hash: `09c1f8bf4b271b8ca8fe5ba067db713ebe6e0729a6bea705aa4c165c8c8587c5`
+- Source aggregate hash (module path + module sha256): `a1e7f36d8f65b3d3615dfbfa40fc76f3bce7d7f8d56b54fa3793b94e92e3d8a9`
 - Manifest path: `selfhost/toolchain_manifest.gc`
 - Module count: `142`
 
@@ -80,7 +80,7 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 | `selfhost/effect_policy_gfx_v1.gc` | 83 | 3231 | 7 | `e7e624b43be25ac1` |
 | `selfhost/effect_policy_xr_v1.gc` | 256 | 9277 | 17 | `b6bd4ea63cdd5d80` |
 | `selfhost/effect_policy_resource_authority_v1.gc` | 448 | 20709 | 25 | `2a38003c2a503624` |
-| `selfhost/effect_policy_authority_v1.gc` | 478 | 20480 | 24 | `24a82741ffbeb2bd` |
+| `selfhost/effect_policy_authority_v1.gc` | 524 | 22450 | 26 | `fe78f746664d0157` |
 | `selfhost/effect_replay_authority_v1.gc` | 478 | 22055 | 34 | `0bcdb0a048345043` |
 | `selfhost/store_authority_v1.gc` | 594 | 28092 | 47 | `25ef1f00102c5137` |
 | `selfhost/store_verify_authority_v1.gc` | 374 | 18313 | 24 | `0588486a78bd068c` |
@@ -225,7 +225,7 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 - `selfhost/effect_policy_gfx_v1.gc`: `selfhost/effect-gfx::profile?`, `selfhost/effect-gfx::input-valid?`, `selfhost/effect-gfx::selected`, `selfhost/effect-gfx::normalized-string`, `selfhost/effect-gfx::production-runtime?`, `selfhost/effect-gfx::explicit-profile`, `selfhost/effect-gfx::policy`
 - `selfhost/effect_policy_xr_v1.gc`: `selfhost/effect-xr::identity-input-valid?`, `selfhost/effect-xr::list-input-valid?`, `selfhost/effect-xr::bool-input-valid?`, `selfhost/effect-xr::limit-input-valid?`, `selfhost/effect-xr::input-valid?`, `selfhost/effect-xr::selected`, `selfhost/effect-xr::normalized-string`, `selfhost/effect-xr::production?`
 - `selfhost/effect_policy_resource_authority_v1.gc`: `selfhost/effect-policy::optional-bool?`, `selfhost/effect-policy::optional-int?`, `selfhost/effect-policy::optional-str?`, `selfhost/effect-policy::map-has-key-loop?`, `selfhost/effect-policy::map-has-key?`, `selfhost/effect-policy::map-has-keys-loop?`, `selfhost/effect-policy::exact-map?`, `selfhost/effect-policy::optional-nonnegative-int?`
-- `selfhost/effect_policy_authority_v1.gc`: `selfhost/effect-policy::baseline-contains-loop?`, `selfhost/effect-policy::baseline-contains?`, `selfhost/effect-policy::inventory-add-loop`, `selfhost/effect-policy::inventory-add`, `selfhost/effect-policy::inventory-keys-loop`, `selfhost/effect-policy::inventory-keys`, `core/effects::policy-inventory-authority`, `selfhost/effect-policy::all-true-loop?`
+- `selfhost/effect_policy_authority_v1.gc`: `selfhost/effect-policy::retired-operation-replacements`, `selfhost/effect-policy::operation-admission`, `selfhost/effect-policy::baseline-contains-loop?`, `selfhost/effect-policy::baseline-contains?`, `selfhost/effect-policy::inventory-add-loop`, `selfhost/effect-policy::inventory-add`, `selfhost/effect-policy::inventory-keys-loop`, `selfhost/effect-policy::inventory-keys`
 - `selfhost/effect_replay_authority_v1.gc`: `selfhost/replay::tag`, `selfhost/replay::nil?`, `selfhost/replay::not`, `selfhost/replay::map?`, `selfhost/replay::int?`, `selfhost/replay::str?`, `selfhost/replay::sym?`, `selfhost/replay::bytes?`
 - `selfhost/store_authority_v1.gc`: `selfhost/store-authority::tag`, `selfhost/store-authority::nil?`, `selfhost/store-authority::map?`, `selfhost/store-authority::int?`, `selfhost/store-authority::str?`, `selfhost/store-authority::bool?`, `selfhost/store-authority::bytes?`, `selfhost/store-authority::field`
 - `selfhost/store_verify_authority_v1.gc`: `selfhost/store-verify::vec?`, `selfhost/store-verify::sym?`, `selfhost/store-verify::single`, `selfhost/store-verify::hash-vectors-equal-loop?`, `selfhost/store-verify::hash-vectors-equal?`, `selfhost/store-verify::result`, `selfhost/store-verify::reject`, `selfhost/store-verify::error`

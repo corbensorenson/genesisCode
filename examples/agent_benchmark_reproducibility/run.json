@@ -138,7 +138,7 @@
       "path": "score.json",
       "role": "score",
       "scope": "bundle",
-      "sha256": "40dbbc1079ae2e6f903b4fc04e9716e334712af4c7c564fe19c8121860c28322"
+      "sha256": "4a81e3367a1558fee8d157625a1aca608447d7f8d13de16e0b51c19a9b10dda1"
     },
     {
       "bytes": 296,
@@ -375,7 +375,7 @@
     "selectedAttempt": 0,
     "treeIdentitySha256": "a913bd3ea6c63d39ec0343edcfaecd66ff043e10d03c906a90551a3ca5f22aef"
   },
-  "contentIdentitySha256": "aedd24ec76406a1afe531a5514efe8390ab0f3cb55f7c7a08178a02d79007b14",
+  "contentIdentitySha256": "5c2790e046b7e8e36bda570920a86168eb27a4dacf241e3374effd2db5d366f9",
   "host": {
     "accelerator": {
       "driverVersion": "15.0",
@@ -530,7 +530,7 @@
     "artifact": "bundle:score.json",
     "includedModelMetrics": false,
     "qualityScoreBasisPoints": 10000,
-    "scoreIdentitySha256": "3a3472e338308dbe49dc8b5be4222ff708d9b30b23b2ae35340cdcafb17d60b9"
+    "scoreIdentitySha256": "101bfe201e93247cca1818447580b7eac413767f62e7d2cdf479eff278a1f180"
   },
   "status": "complete",
   "toolProtocol": {

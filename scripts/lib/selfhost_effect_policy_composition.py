@@ -887,7 +887,12 @@ def static_check(root: Path, profile):
             fail(f"global resource enforcement no longer consumes authorized field: {token}")
 
     tests = (root / "crates/gc_effects/src/policy_tests.rs").read_text()
+    retired_tests = root / "crates/gc_effects/src/tests_policy_retired.rs"
+    if not retired_tests.is_file() or retired_tests.is_symlink():
+        fail("retired-operation policy controls are missing or symlinked")
+    tests += retired_tests.read_text()
     for name in (
+        "retired_policy_admission_is_shared_exact_and_differential",
         "selfhost_authority_composes_admission_and_canonical_caps",
         "selfhost_authority_owns_per_operation_base_directory",
         "selfhost_authority_discards_denied_operation_base_directory",

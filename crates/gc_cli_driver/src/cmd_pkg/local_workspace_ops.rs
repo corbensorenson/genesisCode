@@ -304,12 +304,14 @@ pub(super) fn cmd_pkg_local_workspace_ops(
             pkg_assurance_ops::handle_trace(
                 cli,
                 pkg,
-                requirements,
-                commit.as_deref(),
-                Some(snapshot.as_str()),
-                policy.as_deref(),
-                out,
-                *no_store,
+                pkg_assurance_ops::TraceArgs {
+                    requirements,
+                    commit: commit.as_deref(),
+                    snapshot: Some(snapshot.as_str()),
+                    policy: policy.as_deref(),
+                    out,
+                    no_store: *no_store,
+                },
             )
             .map_err(|e| cli_err(EX_PARSE, "pkg/trace", e))?,
         ),

@@ -23,16 +23,28 @@ pub(crate) struct ToolQualificationArgs<'a> {
     pub no_store: bool,
 }
 
+pub(crate) struct TraceArgs<'a> {
+    pub requirements: &'a Path,
+    pub commit: Option<&'a str>,
+    pub snapshot: Option<&'a str>,
+    pub policy: Option<&'a str>,
+    pub out: &'a Path,
+    pub no_store: bool,
+}
+
 pub(crate) fn handle_trace(
     cli: &crate::Cli,
     pkg: &Path,
-    requirements: &Path,
-    commit: Option<&str>,
-    snapshot: Option<&str>,
-    policy: Option<&str>,
-    out: &Path,
-    no_store: bool,
+    args: TraceArgs<'_>,
 ) -> Result<LocalPkgResult, String> {
+    let TraceArgs {
+        requirements,
+        commit,
+        snapshot,
+        policy,
+        out,
+        no_store,
+    } = args;
     if let Some(c) = commit {
         validate_hex_hash(c).map_err(|e| format!("invalid --commit hash: {e}"))?;
     }
