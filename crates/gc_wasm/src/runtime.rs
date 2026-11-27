@@ -225,7 +225,13 @@ impl Runtime {
 
         let forms = parse_module(src).map_err(|e| js_err("parse", e))?;
         let mut forms = canonicalize_module(forms).map_err(|e| js_err("canon", e))?;
-        gate_eval_forms(&mut forms, stage1_pipeline, stage1_gate, stage2_gate)?;
+        gate_eval_forms(
+            &mut forms,
+            stage1_pipeline,
+            stage1_gate,
+            stage2_gate,
+            self.step_limit,
+        )?;
         self.module_h = Some(hash_module(&forms));
 
         let v = eval_module(&mut self.ctx, &mut self.env, &forms).map_err(|e| js_err("eval", e))?;
@@ -246,7 +252,13 @@ impl Runtime {
         self.ctx.steps = 0;
         self.ctx.step_limit = None;
         let mut forms = selfhost_parse_and_canon_forms(&mut self.ctx, &self.env, src)?;
-        gate_eval_forms(&mut forms, stage1_pipeline, stage1_gate, stage2_gate)?;
+        gate_eval_forms(
+            &mut forms,
+            stage1_pipeline,
+            stage1_gate,
+            stage2_gate,
+            self.step_limit,
+        )?;
         self.module_h = Some(hash_module(&forms));
 
         self.ctx.steps = 0;

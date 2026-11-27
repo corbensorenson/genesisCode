@@ -144,36 +144,42 @@ pub(super) fn cmd_optimize(
             selfhost_parse_canonicalize_module(&mut ctx, &env, &src)?
         }
     };
-    let pipeline =
-        gc_opt::optimize_command_pipeline(&forms, stage1_gate, stage2_gate, emit_wasm.is_some())
-            .map_err(|e| {
-                let context = structured_failures::optimize_context("build/optimize", &e);
-                match e {
-                    gc_opt::OptimizeCommandError::Stage1Build(msg) => {
-                        cli_err_with_context(EX_INTERNAL, "stage1/error", msg, context)
-                    }
-                    gc_opt::OptimizeCommandError::Stage1Gate(_) => cli_err_with_context(
-                        EX_OBLIGATIONS,
-                        "obligation/stage1-validation",
-                        "core/obligation::stage1-validation failed",
-                        context,
-                    ),
-                    gc_opt::OptimizeCommandError::Stage2Gate(_) => cli_err_with_context(
-                        EX_OBLIGATIONS,
-                        "obligation/translation-validation",
-                        "core/obligation::translation-validation (stage2 CoreForm->WASM) failed",
-                        context,
-                    ),
-                    gc_opt::OptimizeCommandError::Stage2Compile(e) => match e {
-                        gc_opt::Stage2CompileError::Unsupported(msg) => {
-                            cli_err_with_context(EX_OBLIGATIONS, "stage2/unsupported", msg, context)
-                        }
-                        gc_opt::Stage2CompileError::Internal(msg) => {
-                            cli_err_with_context(EX_INTERNAL, "stage2/error", msg, context)
-                        }
-                    },
+    let pipeline = gc_opt::optimize_command_pipeline_with_limits(
+        &forms,
+        stage1_gate,
+        stage2_gate,
+        emit_wasm.is_some(),
+        resolved_step_limit(cli),
+        resolved_mem_limits(cli),
+    )
+    .map_err(|e| {
+        let context = structured_failures::optimize_context("build/optimize", &e);
+        match e {
+            gc_opt::OptimizeCommandError::Stage1Build(msg) => {
+                cli_err_with_context(EX_INTERNAL, "stage1/error", msg, context)
+            }
+            gc_opt::OptimizeCommandError::Stage1Gate(_) => cli_err_with_context(
+                EX_OBLIGATIONS,
+                "obligation/stage1-validation",
+                "core/obligation::stage1-validation failed",
+                context,
+            ),
+            gc_opt::OptimizeCommandError::Stage2Gate(_) => cli_err_with_context(
+                EX_OBLIGATIONS,
+                "obligation/translation-validation",
+                "core/obligation::translation-validation (stage2 CoreForm->WASM) failed",
+                context,
+            ),
+            gc_opt::OptimizeCommandError::Stage2Compile(e) => match e {
+                gc_opt::Stage2CompileError::Unsupported(msg) => {
+                    cli_err_with_context(EX_OBLIGATIONS, "stage2/unsupported", msg, context)
                 }
-            })?;
+                gc_opt::Stage2CompileError::Internal(msg) => {
+                    cli_err_with_context(EX_INTERNAL, "stage2/error", msg, context)
+                }
+            },
+        }
+    })?;
 
     let out_s = print_module(&pipeline.optimized_forms);
     if let Some(p) = emit_wasm {

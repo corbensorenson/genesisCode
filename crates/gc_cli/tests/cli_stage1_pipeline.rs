@@ -78,6 +78,57 @@ fn eval_stage1_gate_fails_for_effect_program() {
 }
 
 #[test]
+fn optimize_exhaustion_reports_the_side_and_preserves_outputs() {
+    let dir = tempdir().unwrap();
+    let input = dir.path().join("original.gc");
+    let wasm = dir.path().join("previous.wasm");
+    let source = dir.path().join("candidate.gc");
+    std::fs::write(&wasm, b"last accepted output").unwrap();
+    // The large string is a user evaluation result. The input and frontend
+    // bootstrap fit this memory limit before the gate evaluates either side.
+    for (program, flag, limit, kind, dimension) in [
+        (
+            "(prim int/add 20 22)",
+            "--step-limit",
+            1,
+            "step-limit",
+            "steps",
+        ),
+        (
+            r#"(prim str/len (prim str/repeat "x" 4194305))"#,
+            "--max-string-len",
+            4194304,
+            "memory-limit",
+            "string-len",
+        ),
+    ] {
+        std::fs::write(&input, program).unwrap();
+        let result = genesis_cmd()
+            .args(["--json", flag, &limit.to_string(), "optimize"])
+            .arg(&input)
+            .arg("--emit-wasm")
+            .arg(&wasm)
+            .arg("--out")
+            .arg(&source)
+            .assert()
+            .code(30);
+        let json: serde_json::Value = serde_json::from_slice(&result.get_output().stdout).unwrap();
+        assert_eq!(json["error"]["code"], "obligation/stage1-validation");
+        let exhausted = json["error"]["context"]["facts"]["resource_exhaustion"]
+            .as_array()
+            .unwrap();
+        assert_eq!(
+            exhausted[0],
+            serde_json::json!({
+                "side":"original","kind":kind,"dimension":dimension,"observed":limit+1,"limit":limit
+            })
+        );
+        assert_eq!(std::fs::read(&wasm).unwrap(), b"last accepted output");
+        assert!(!source.exists());
+    }
+}
+
+#[test]
 fn optimize_rejects_invalid_wasm_without_touching_either_output() {
     let dir = tempdir().unwrap();
     let input = dir.path().join("invalid.gc");

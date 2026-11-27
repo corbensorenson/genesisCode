@@ -2,7 +2,10 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use gc_coreform::{Term, canonicalize_module, hash_module};
-use gc_kernel::{EvalCtx, Value, eval_module, value_hash};
+use gc_kernel::{
+    EvalCtx, KernelError, KernelErrorKind, MemLimits, ResourceLimit, StepLimit, Value, eval_module,
+    value_hash,
+};
 use gc_prelude::build_prelude;
 
 mod pure_egg;
@@ -28,12 +31,21 @@ pub struct OptimizeReport {
     pub stats: OptimizeStats,
 }
 
+/// A kernel budget failure on one of the two independently evaluated modules.
+#[derive(Debug, Clone)]
+pub struct Stage1Exhaustion {
+    pub side: &'static str,
+    pub kind: &'static str,
+    pub resource: Option<ResourceLimit>,
+}
+
 #[derive(Debug, Clone)]
 pub struct Stage1GateReport {
     pub obligation: String,
     pub ok: bool,
-    /// Either identical forms or matching observed values of the same kind.
+    /// Both observations stayed within budget and the forms or observed identities match.
     pub equivalent: bool,
+    pub resource_exhaustion: Vec<Stage1Exhaustion>,
     pub original_module_hash: [u8; 32],
     pub transformed_module_hash: [u8; 32],
     pub original_value_hash: Option<[u8; 32]>,
@@ -42,6 +54,22 @@ pub struct Stage1GateReport {
 }
 
 impl Stage1GateReport {
+    pub fn resource_exhaustion_json(&self) -> serde_json::Value {
+        self.resource_exhaustion
+            .iter()
+            .map(|failure| {
+                let resource = failure.resource.as_ref();
+                serde_json::json!({
+                    "side": failure.side,
+                    "kind": failure.kind,
+                    "dimension": resource.map(|r| r.dimension),
+                    "observed": resource.map(|r| r.observed),
+                    "limit": resource.map(|r| r.limit),
+                })
+            })
+            .collect()
+    }
+
     /// The explicit Stage 1 gate additionally requires a pure result.
     pub fn accepts_transform(&self, require_pure: bool) -> bool {
         self.equivalent && (!require_pure || self.ok)
@@ -107,6 +135,7 @@ pub fn stage1_pipeline_json(out: &Stage1PipelineOutcome) -> serde_json::Value {
         "obligation": out.gate_report.obligation,
         "ok": out.gate_report.ok,
         "equivalent": out.gate_report.equivalent,
+        "resource_exhaustion": out.gate_report.resource_exhaustion_json(),
         "errors": out.gate_report.errors,
         "original_module_hash": hex32(out.gate_report.original_module_hash),
         "transformed_module_hash": hex32(out.gate_report.transformed_module_hash),
@@ -156,8 +185,27 @@ pub fn optimize_command_pipeline(
     stage2_gate: bool,
     emit_wasm: bool,
 ) -> Result<OptimizeCommandOutcome, OptimizeCommandError> {
-    let stage1 =
-        stage1_pipeline(forms).map_err(|e| OptimizeCommandError::Stage1Build(e.to_string()))?;
+    optimize_command_pipeline_with_limits(
+        forms,
+        stage1_gate,
+        stage2_gate,
+        emit_wasm,
+        StepLimit::Default,
+        MemLimits::default(),
+    )
+}
+
+/// Validate both Stage 1 observations under the selected profile before admitting output.
+pub fn optimize_command_pipeline_with_limits(
+    forms: &[Term],
+    stage1_gate: bool,
+    stage2_gate: bool,
+    emit_wasm: bool,
+    step_limit: StepLimit,
+    mem_limits: MemLimits,
+) -> Result<OptimizeCommandOutcome, OptimizeCommandError> {
+    let stage1 = stage1_pipeline_with_limits(forms, step_limit, mem_limits)
+        .map_err(|e| OptimizeCommandError::Stage1Build(e.to_string()))?;
     finish_optimize_command(stage1, stage1_gate, stage2_gate, emit_wasm)
 }
 
@@ -205,10 +253,20 @@ fn finish_optimize_command(
 ///
 /// The gate report is always produced. Callers decide whether a failed gate should hard-fail.
 pub fn stage1_pipeline(forms: &[Term]) -> Result<Stage1PipelineOutcome, anyhow::Error> {
+    stage1_pipeline_with_limits(forms, StepLimit::Default, MemLimits::default())
+}
+
+/// Optimize and validate with the caller's independent per-observation budgets.
+pub fn stage1_pipeline_with_limits(
+    forms: &[Term],
+    step_limit: StepLimit,
+    mem_limits: MemLimits,
+) -> Result<Stage1PipelineOutcome, anyhow::Error> {
     let (opt_forms, optimize_report) = optimize_module_with_report(forms);
     let transformed_forms =
         canonicalize_module(opt_forms).map_err(|e| anyhow::anyhow!("stage1 canonicalize: {e}"))?;
-    let gate_report = stage1_validation_report(forms, &transformed_forms);
+    let gate_report =
+        stage1_validation_report_with_limits(forms, &transformed_forms, step_limit, mem_limits);
     Ok(Stage1PipelineOutcome {
         transformed_forms,
         optimize_report,
@@ -220,27 +278,58 @@ pub fn stage1_pipeline(forms: &[Term]) -> Result<Stage1PipelineOutcome, anyhow::
 ///
 /// `ok=true` only when both modules evaluate to pure values and their value hashes match.
 pub fn stage1_validation_report(original: &[Term], transformed: &[Term]) -> Stage1GateReport {
+    stage1_validation_report_with_limits(
+        original,
+        transformed,
+        StepLimit::Default,
+        MemLimits::default(),
+    )
+}
+
+/// Compare the original and candidate in fresh, equally limited kernel contexts.
+pub fn stage1_validation_report_with_limits(
+    original: &[Term],
+    transformed: &[Term],
+    step_limit: StepLimit,
+    mem_limits: MemLimits,
+) -> Stage1GateReport {
     let original_module_hash = hash_module(original);
     let transformed_module_hash = hash_module(transformed);
     let mut errors = Vec::new();
 
-    let original_eval = stage1_observation(original);
-    let transformed_eval = stage1_observation(transformed);
-    let equivalent = original == transformed
-        || matches!(
-            (&original_eval, &transformed_eval),
-            (Ok(a), Ok(b)) | (Err(ObservationError::Effect(a)), Err(ObservationError::Effect(b))) if a == b
-        );
+    let original_eval = stage1_observation(original, step_limit, mem_limits);
+    let transformed_eval = stage1_observation(transformed, step_limit, mem_limits);
+    let mut resource_exhaustion = Vec::new();
+    for (side, observation) in [
+        ("original", &original_eval),
+        ("transformed", &transformed_eval),
+    ] {
+        if let Err(error) = observation {
+            errors.push(format!("{side} module is not gate-valid: {error}"));
+            if let ObservationError::Evaluation(error) = error {
+                let kind = match error.kind {
+                    KernelErrorKind::StepLimit => "step-limit",
+                    KernelErrorKind::MemoryLimit => "memory-limit",
+                    _ => continue,
+                };
+                resource_exhaustion.push(Stage1Exhaustion {
+                    side,
+                    kind,
+                    resource: error.resource_limit.clone(),
+                });
+            }
+        }
+    }
+    let equivalent = resource_exhaustion.is_empty()
+        && (original == transformed
+            || matches!(
+                (&original_eval, &transformed_eval),
+                (Ok(a), Ok(b)) | (Err(ObservationError::Effect(a)), Err(ObservationError::Effect(b))) if a == b
+            ));
 
     let original_value_hash = original_eval.as_ref().ok().copied();
     let transformed_value_hash = transformed_eval.as_ref().ok().copied();
 
-    if let Err(e) = &original_eval {
-        errors.push(format!("original module is not gate-valid: {e}"));
-    }
-    if let Err(e) = &transformed_eval {
-        errors.push(format!("transformed module is not gate-valid: {e}"));
-    }
     if let (Err(ObservationError::Effect(a)), Err(ObservationError::Effect(b))) =
         (&original_eval, &transformed_eval)
         && a != b
@@ -258,6 +347,7 @@ pub fn stage1_validation_report(original: &[Term], transformed: &[Term]) -> Stag
         obligation: "core/obligation::stage1-validation".to_string(),
         ok: errors.is_empty(),
         equivalent,
+        resource_exhaustion,
         original_module_hash,
         transformed_module_hash,
         original_value_hash,
@@ -267,25 +357,38 @@ pub fn stage1_validation_report(original: &[Term], transformed: &[Term]) -> Stag
 }
 
 enum ObservationError {
-    Evaluation(String),
+    Evaluation(KernelError),
     Effect([u8; 32]),
 }
 
 impl fmt::Display for ObservationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Evaluation(reason) => f.write_str(reason),
+            Self::Evaluation(error) => fmt::Display::fmt(error, f),
             Self::Effect(_) => f.write_str("effect program produced (not pure)"),
         }
     }
 }
 
-fn stage1_observation(forms: &[Term]) -> Result<[u8; 32], ObservationError> {
-    let mut ctx = EvalCtx::with_step_limit(None);
+fn stage1_observation(
+    forms: &[Term],
+    step_limit: StepLimit,
+    mem_limits: MemLimits,
+) -> Result<[u8; 32], ObservationError> {
+    let mut ctx = EvalCtx::with_step_limit(step_limit.resolve());
+    ctx.set_mem_limits(mem_limits);
     let prelude = build_prelude(&mut ctx);
     let mut env = prelude.env;
-    let v = eval_module(&mut ctx, &mut env, forms)
-        .map_err(|e| ObservationError::Evaluation(e.to_string()))?;
+    let v = eval_module(&mut ctx, &mut env, forms).map_err(|mut error| {
+        if matches!(error.kind, KernelErrorKind::StepLimit) {
+            error.resource_limit = ctx.step_limit.map(|limit| ResourceLimit {
+                dimension: "steps",
+                observed: ctx.steps,
+                limit,
+            });
+        }
+        ObservationError::Evaluation(error)
+    })?;
     let hash = value_hash(&v);
     if matches!(v, Value::EffectProgram(_)) {
         return Err(ObservationError::Effect(hash));

@@ -126,6 +126,77 @@ fn stage1_validation_fails_for_effectful_module() {
 }
 
 #[test]
+fn stage1_validates_each_side_under_its_own_step_budget() {
+    use super::stage1_validation_report_with_limits;
+    use gc_kernel::{EvalCtx, MemLimits, StepLimit, eval_module};
+
+    let original = parse_module("(prim int/add 20 22)").unwrap();
+    let folded = parse_module("42").unwrap();
+    let mut reference = EvalCtx::new();
+    let mut env = gc_prelude::build_prelude(&mut reference).env;
+    eval_module(&mut reference, &mut env, &original).unwrap();
+    let boundary = reference.steps;
+    let compare = |before: &[Term], after: &[Term], steps| {
+        stage1_validation_report_with_limits(
+            before,
+            after,
+            StepLimit::Limit(steps),
+            MemLimits::default(),
+        )
+    };
+    for allowed in [boundary, boundary + 1] {
+        assert!(compare(&original, &original, allowed).accepts_transform(true));
+    }
+    for (before, after, sides) in [
+        (&original, &folded, vec!["original"]),
+        (&folded, &original, vec!["transformed"]),
+        (&original, &original, vec!["original", "transformed"]),
+    ] {
+        let gate = compare(before, after, boundary - 1);
+        assert!(!gate.accepts_transform(false));
+        assert!(!gate.ok);
+        let expected: Vec<_> = sides.iter().map(|side| serde_json::json!({
+            "side":side,"kind":"step-limit","dimension":"steps","observed":boundary,"limit":boundary-1
+        })).collect();
+        assert_eq!(gate.resource_exhaustion_json(), serde_json::json!(expected));
+    }
+}
+
+#[test]
+fn stage1_records_memory_exhaustion_even_when_identical_forms_fail() {
+    use super::stage1_validation_report_with_limits;
+    use gc_kernel::{MemLimits, StepLimit};
+    let forms = parse_module(r#"(prim str/len (prim str/repeat "x" 4))"#).unwrap();
+    let folded = parse_module("4").unwrap();
+    let compare = |before: &[Term], after: &[Term], limit| {
+        stage1_validation_report_with_limits(
+            before,
+            after,
+            StepLimit::Unlimited,
+            MemLimits {
+                max_string_len: Some(limit),
+                ..Default::default()
+            },
+        )
+    };
+    for limit in [4, 5] {
+        assert!(compare(&forms, &forms, limit).accepts_transform(true));
+    }
+    for (before, after, sides) in [
+        (&forms, &folded, vec!["original"]),
+        (&folded, &forms, vec!["transformed"]),
+        (&forms, &forms, vec!["original", "transformed"]),
+    ] {
+        let gate = compare(before, after, 3);
+        assert!(!gate.accepts_transform(false));
+        let expected: Vec<_> = sides.iter().map(|side| serde_json::json!({
+            "side":side,"kind":"memory-limit","dimension":"string-len","observed":4,"limit":3
+        })).collect();
+        assert_eq!(gate.resource_exhaustion_json(), serde_json::json!(expected));
+    }
+}
+
+#[test]
 fn stage2_success_for_a_different_program_cannot_authorize_publication() {
     let original = vec![Term::Bool(false)];
     let transformed = vec![Term::Bool(true)];

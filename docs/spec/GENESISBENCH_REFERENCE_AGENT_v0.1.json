@@ -60,11 +60,11 @@
       "sha256": "e13a6325d97546971e94dd07cf4ecf5caf18acc8c64d1305953be0a1b47aef6d"
     },
     {
-      "bytes": 360533,
+      "bytes": 360589,
       "id": "gc-diagnostic-catalog",
       "path": "docs/spec/GC_DIAGNOSTIC_CATALOG_v0.1.json",
       "role": "diagnostics",
-      "sha256": "0cb15f89debf8a94dda7b894673a15d58d3dba6d8cdb1f1da8130502f3d2260d"
+      "sha256": "cc1922091933be4b7f14051b2b45c50a9456e9b80e994527e2ca883846cdb9e5"
     },
     {
       "bytes": 3618,
@@ -145,7 +145,7 @@
     "providerMutableFactsTreatment": "recorded-but-not-semantic-input",
     "scaffoldChangePolicy": "new-profile-and-cohort-required"
   },
-  "contentIdentitySha256": "484ab870af9811b3777b14addc5fa3a4973e43cae2380500372ea67372ae16ab",
+  "contentIdentitySha256": "a492185d324b1b4b5b660b881a8460bdba7835c0ea19982604b10749ef1d3503",
   "grammar": {
     "acceptanceAuthority": "production-parser-and-obligations",
     "authorityArtifactId": "gc-agent-profile",

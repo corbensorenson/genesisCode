@@ -51,8 +51,12 @@ pub(super) fn cmd_eval(
     };
 
     let (stage1, stage2) = if stage1_pipeline || stage1_gate || stage2_gate {
-        let out = gc_opt::stage1_pipeline(&forms)
-            .map_err(|e| cli_err(EX_INTERNAL, "stage1/error", format!("{e}")))?;
+        let out = gc_opt::stage1_pipeline_with_limits(
+            &forms,
+            resolved_step_limit(cli),
+            resolved_mem_limits(cli),
+        )
+        .map_err(|e| cli_err(EX_INTERNAL, "stage1/error", format!("{e}")))?;
         if !out.gate_report.accepts_transform(stage1_gate) {
             return Err(CliError {
                 exit_code: EX_OBLIGATIONS,

@@ -103,6 +103,18 @@ evaluating the condition.
 The `optimize` and `eval` commands, when using a Stage 1 candidate, require evidence relating it to the
 original input. Identical CoreForm terms establish an unchanged input. For changed forms,
 the kernel must produce matching pure value hashes or matching effect-program identities.
+Each Stage 1 evaluation starts with fresh counters and the caller's full step and memory
+limits. Prelude initialization is excluded. Exhaustion on either side rejects the transform,
+including when the forms are identical or the caller only requests optimized source.
+The Stage 1 report records failures in `resource_exhaustion`, in original-then-transformed
+order. Each record identifies the `side`, `kind` (`step-limit` or `memory-limit`), and
+the kernel's `dimension`, `observed`, and `limit` when available. A host allocation
+failure can lack a numerical limit. A successful observation uses an empty failure list.
+The default library profile uses the kernel's default step limit. Explicit unlimited steps
+preserve any selected memory limits. Trusted toolchain rebuilds retain their unlimited step
+profile. A seed summary carries no memory-budget evidence, so a rebuild with explicit
+memory limits evaluates the sources again before writing the artifact.
+
 An effect observation constructs the program without running its requests. The explicit
 Stage 1 gate additionally requires a pure result. The Stage 1 JSON fields `equivalent`
 and `ok` report these two decisions respectively. A rejected transform exits with an

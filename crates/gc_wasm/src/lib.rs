@@ -256,13 +256,16 @@ fn eval_coreform_module_with_gates_native(
 ) -> Result<String, JsValue> {
     let forms = parse_module(src).map_err(|e| js_err("parse", e))?;
     let mut forms = canonicalize_module(forms).map_err(|e| js_err("canon", e))?;
-    gate_eval_forms(&mut forms, stage1_pipeline, stage1_gate, stage2_gate)?;
+    let step_limit = (step_limit != 0).then_some(u64::from(step_limit));
+    gate_eval_forms(
+        &mut forms,
+        stage1_pipeline,
+        stage1_gate,
+        stage2_gate,
+        step_limit,
+    )?;
 
-    let mut ctx = if step_limit == 0 {
-        EvalCtx::with_step_limit(None)
-    } else {
-        EvalCtx::with_step_limit(Some(step_limit as u64))
-    };
+    let mut ctx = EvalCtx::with_step_limit(step_limit);
     let prelude = build_prelude(&mut ctx);
     let mut env = prelude.env;
 
@@ -327,14 +330,17 @@ pub fn eval_coreform_module_selfhost_with_gates(
     ctx.steps = 0;
     ctx.step_limit = None;
     let mut forms = selfhost_parse_and_canon_forms(&mut ctx, &env, src)?;
-    gate_eval_forms(&mut forms, stage1_pipeline, stage1_gate, stage2_gate)?;
+    let step_limit = (step_limit != 0).then_some(u64::from(step_limit));
+    gate_eval_forms(
+        &mut forms,
+        stage1_pipeline,
+        stage1_gate,
+        stage2_gate,
+        step_limit,
+    )?;
 
     ctx.steps = 0;
-    ctx.step_limit = if step_limit == 0 {
-        None
-    } else {
-        Some(step_limit as u64)
-    };
+    ctx.step_limit = step_limit;
     let v = eval_module(&mut ctx, &mut env, &forms).map_err(|e| js_err("eval", e))?;
     if matches!(v, Value::EffectProgram(_)) {
         return Err(js_err(
@@ -380,14 +386,17 @@ pub fn eval_coreform_module_selfhost_with_artifact_and_gates(
     ctx.steps = 0;
     ctx.step_limit = None;
     let mut forms = selfhost_parse_and_canon_forms(&mut ctx, &env, src)?;
-    gate_eval_forms(&mut forms, stage1_pipeline, stage1_gate, stage2_gate)?;
+    let step_limit = (step_limit != 0).then_some(u64::from(step_limit));
+    gate_eval_forms(
+        &mut forms,
+        stage1_pipeline,
+        stage1_gate,
+        stage2_gate,
+        step_limit,
+    )?;
 
     ctx.steps = 0;
-    ctx.step_limit = if step_limit == 0 {
-        None
-    } else {
-        Some(step_limit as u64)
-    };
+    ctx.step_limit = step_limit;
     let v = eval_module(&mut ctx, &mut env, &forms).map_err(|e| js_err("eval", e))?;
     if matches!(v, Value::EffectProgram(_)) {
         return Err(js_err(

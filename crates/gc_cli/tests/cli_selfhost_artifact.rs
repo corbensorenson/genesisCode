@@ -137,6 +137,44 @@ fn selfhost_artifact_is_byte_for_byte_deterministic_across_rebuilds() {
 }
 
 #[test]
+fn selfhost_artifact_preserves_previous_output_under_a_finite_memory_budget() {
+    let dir = tempdir().unwrap();
+    let seed = dir.path().join("seed.gc");
+    let out = dir.path().join("toolchain.gc");
+    write_baseline_copy(&seed);
+    fs::write(&out, b"previous accepted artifact").unwrap();
+    // The first profile admits the request planner and rules out taking the
+    // unmetered seed shortcut. Recovery evaluates the first module from source.
+    for (limit, recovery) in [("100000", false), ("1", true)] {
+        let mut cmd = cargo_bin_cmd!("genesis");
+        cmd.args(["--json", "--max-alloc-units", limit, "--selfhost-artifact"])
+            .arg(&seed)
+            .args(["selfhost-artifact", "--out"])
+            .arg(&out);
+        if recovery {
+            cmd.arg("--recover-missing-artifact");
+        }
+        let result = cmd.assert().failure();
+        let json: JsonValue = serde_json::from_slice(&result.get_output().stdout).unwrap();
+        if recovery {
+            assert_eq!(json["error"]["code"], "selfhost/stage1");
+            let failures = &json["error"]["context"]["facts"]["resource_exhaustion"];
+            assert_eq!(failures[0]["side"], "original");
+            assert_eq!(failures[0]["dimension"], "allocation-units");
+            assert_eq!(failures[0]["limit"], 1);
+        } else {
+            assert!(
+                json["error"]["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains("memory limit")
+            );
+        }
+        assert_eq!(fs::read(&out).unwrap(), b"previous accepted artifact");
+    }
+}
+
+#[test]
 fn selfhost_artifact_missing_seed_fails_without_explicit_recovery() {
     let td = tempdir().unwrap();
     let missing = td.path().join("missing_seed.gc");

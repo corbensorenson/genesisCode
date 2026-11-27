@@ -175,23 +175,31 @@ pub(crate) fn gate_eval_forms(
     stage1_pipeline: bool,
     stage1_gate: bool,
     stage2_gate: bool,
+    step_limit: Option<u64>,
 ) -> Result<(), JsValue> {
     if !(stage1_pipeline || stage1_gate || stage2_gate) {
         return Ok(());
     }
-    let outcome = gc_opt::optimize_command_pipeline(forms, stage1_gate, stage2_gate, false)
-        .map_err(|error| match &error {
-            gc_opt::OptimizeCommandError::Stage1Gate(out) => js_err(
-                "obligation/stage1-validation",
-                format!("{error}: {}", out.gate_report.errors.join("; ")),
-            ),
-            gc_opt::OptimizeCommandError::Stage2Gate(report) => js_err(
-                "obligation/translation-validation",
-                format!("{error}: {}", report.errors.join("; ")),
-            ),
-            gc_opt::OptimizeCommandError::Stage1Build(_) => js_err("stage1/error", error),
-            gc_opt::OptimizeCommandError::Stage2Compile(_) => js_err("stage2/error", error),
-        })?;
+    let outcome = gc_opt::optimize_command_pipeline_with_limits(
+        forms,
+        stage1_gate,
+        stage2_gate,
+        false,
+        step_limit.map_or(gc_kernel::StepLimit::Unlimited, gc_kernel::StepLimit::Limit),
+        gc_kernel::MemLimits::default(),
+    )
+    .map_err(|error| match &error {
+        gc_opt::OptimizeCommandError::Stage1Gate(out) => js_err(
+            "obligation/stage1-validation",
+            format!("{error}: {}", out.gate_report.errors.join("; ")),
+        ),
+        gc_opt::OptimizeCommandError::Stage2Gate(report) => js_err(
+            "obligation/translation-validation",
+            format!("{error}: {}", report.errors.join("; ")),
+        ),
+        gc_opt::OptimizeCommandError::Stage1Build(_) => js_err("stage1/error", error),
+        gc_opt::OptimizeCommandError::Stage2Compile(_) => js_err("stage2/error", error),
+    })?;
     if stage1_pipeline || stage1_gate {
         *forms = outcome.optimized_forms;
     }

@@ -406,9 +406,12 @@ pub(super) fn cmd_selfhost_artifact(
     } else {
         policy_min_stage2_validated_modules
     };
-    let reuse_seed_results = stage2_seed_index.as_ref().is_some_and(|idx| {
-        idx.generated_by.as_deref() == Some(&format!("genesis {}", env!("CARGO_PKG_VERSION")))
-    });
+    let mem_limits = resolved_mem_limits(cli);
+    // Seed summaries do not attest the memory profile of their evaluations.
+    let reuse_seed_results = mem_limits == MemLimits::default()
+        && stage2_seed_index.as_ref().is_some_and(|idx| {
+            idx.generated_by.as_deref() == Some(&format!("genesis {}", env!("CARGO_PKG_VERSION")))
+        });
     let full_seed_reuse = reuse_seed_results
         && stage2_seed_index.as_ref().is_some_and(|idx| {
             toolchain_sources.iter().all(|(path, src)| {
@@ -540,7 +543,6 @@ pub(super) fn cmd_selfhost_artifact(
     } else {
         // Artifact rebuild uses trusted bundled sources; do not charge user step limits here.
         let step_limit = StepLimit::Unlimited;
-        let mem_limits = resolved_mem_limits(cli);
         let mut ctx = EvalCtx::with_step_limit(None);
         ctx.set_mem_limits(mem_limits);
         let prelude = build_prelude(&mut ctx);
@@ -596,9 +598,10 @@ pub(super) fn cmd_selfhost_artifact(
                     })?)
                     .map_err(|e| cli_err(EX_PARSE, "selfhost/canon", format!("{path}: {e}")))?;
                 let module_h = hash_module(&forms);
-                let stage1 = gc_opt::stage1_pipeline(&forms)
+                let stage1 = gc_opt::stage1_pipeline_with_limits(&forms, step_limit, mem_limits)
                     .map_err(|e| cli_err(EX_INTERNAL, "selfhost/stage1", format!("{path}: {e}")))?;
                 stage2_computed = stage2_computed.saturating_add(1);
+                require_stage1_budget(path, &stage1.gate_report)?;
                 let report = gc_opt::stage2_validation_report(&stage1.transformed_forms);
                 (
                     forms,
@@ -643,8 +646,14 @@ pub(super) fn cmd_selfhost_artifact(
                             format!("{path}: {}", e.json.message),
                         )
                     })?;
-                let gate_report = gc_opt::stage1_validation_report(&forms, &stage1_forms);
+                let gate_report = gc_opt::stage1_validation_report_with_limits(
+                    &forms,
+                    &stage1_forms,
+                    step_limit,
+                    mem_limits,
+                );
                 stage2_computed = stage2_computed.saturating_add(1);
+                require_stage1_budget(path, &gate_report)?;
                 let report = gc_opt::stage2_validation_report(&stage1_forms);
                 (
                     forms,
@@ -881,4 +890,19 @@ pub(super) fn cmd_selfhost_artifact(
         },
         json: json_envelope_value(env)?,
     })
+}
+
+fn require_stage1_budget(path: &str, report: &gc_opt::Stage1GateReport) -> Result<(), CliError> {
+    if report.resource_exhaustion.is_empty() {
+        return Ok(());
+    }
+    Err(cli_err_with_context(
+        EX_OBLIGATIONS,
+        "selfhost/stage1",
+        format!("{path}: Stage 1 validation exhausted its budget"),
+        structured_failures::FailureContext::new("build", "stage1-gate", "build/selfhost-artifact")
+            .fact("module", path.to_owned())
+            .fact("resource_exhaustion", report.resource_exhaustion_json())
+            .into_value(),
+    ))
 }

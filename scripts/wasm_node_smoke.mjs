@@ -79,6 +79,23 @@ const mhSelf = wasm.hash_coreform_module_selfhost_with_artifact(
 assert.ok(isHex32(mhRust), "hash_coreform_module should be 64-hex");
 assert.equal(mhSelf, mhRust, "selfhost module hash must match rust module hash");
 
+// The original takes more than one step, even though it folds to one literal.
+const fold = "(prim int/add 20 22)";
+const limited = new wasm.Runtime(1);
+const stage1Exhausted = /obligation\/stage1-validation.*original module.*step limit exceeded/;
+assert.throws(() => wasm.eval_coreform_module_with_gates(fold, 1, true, false, false), stage1Exhausted);
+assert.throws(() => limited.eval_module_with_gates(fold, true, false, false), stage1Exhausted);
+assert.throws(
+  () => wasm.eval_coreform_module_selfhost_with_artifact_and_gates(fold, artifactSrc, 1, true, false, false),
+  stage1Exhausted,
+);
+assert.throws(
+  () => limited.eval_module_selfhost_with_artifact_and_gates(fold, artifactSrc, true, false, false),
+  stage1Exhausted,
+);
+limited.free();
+assert.equal(wasm.eval_coreform_module_with_gates(fold, 0, true, false, false).trim(), "42");
+
 // Effectful stepping smoke test (host denies, kernel constructs sealed ERROR).
 const src = `
   (core/effect::perform
