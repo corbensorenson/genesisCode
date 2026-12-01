@@ -16,7 +16,6 @@ const COMMAND_LIMIT: usize = 64;
 const TASK_ARG_LIMIT: usize = 64;
 const TASK_STRING_LIMIT: usize = 4096;
 
-#[allow(clippy::too_many_arguments)]
 pub(crate) fn resolve(
     cli: &crate::Cli,
     workspace_file: &Path,
@@ -393,7 +392,6 @@ fn decode_action(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 fn require_absent_action_fields(
     contract_hash: Option<&str>,
     emit_wasm: Option<&PathBuf>,

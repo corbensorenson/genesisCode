@@ -17,7 +17,7 @@
   "caseId": "generation-small",
   "conditionId": "condition-generation-001-retrieval",
   "conditionIdentitySha256": "c5b84328cc05af0db7e176e1986955e51e4c5e42505fb9ab40ca54079d839d41",
-  "contentIdentitySha256": "51d04b9b7d80b2ea01d108fcbb880a51ee68ca2ba10aebf8c83786876be46c42",
+  "contentIdentitySha256": "a62670b49e4540c54ec76170cd76cbcb26c8fcdfddb9a87b8a4e5a74da75dab4",
   "context": {
     "algorithm": "genesisbench-integer-lexical-retrieval-v0.1",
     "configIdentitySha256": "7c51dac0513d3b1d45ff0dde13621f7ca78cf15a577a18b3a6d6503c821a5e3a",
@@ -167,14 +167,14 @@
   "lineageId": "lineage-generation-001",
   "lineageIdentitySha256": "6867cdd950394cd2a7f0b03872c0f15ce4cbcecd3fc2707592cd2b0adec795ce",
   "oracleAccessed": false,
-  "profileIdentitySha256": "b3992e2b1ece4348d6c2a3f5fd1fda373bdf6f5166ddd8937654e19ad72ebfe9",
+  "profileIdentitySha256": "2e6345ccedb49278f93b1467687263c7bec7618e95d8f3c1d6dcb394ffd5e867",
   "promptSegments": [
     {
       "identitySha256": "da637405bebc9bd518d2f0525b21a4e5d45dc883630cc1c1b35ffa18aed0af65",
       "role": "system-policy"
     },
     {
-      "identitySha256": "b3992e2b1ece4348d6c2a3f5fd1fda373bdf6f5166ddd8937654e19ad72ebfe9",
+      "identitySha256": "2e6345ccedb49278f93b1467687263c7bec7618e95d8f3c1d6dcb394ffd5e867",
       "role": "agent-profile"
     },
     {

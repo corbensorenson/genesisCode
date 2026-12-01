@@ -211,7 +211,6 @@ fn validate_transparency_entry(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 fn decode_dsse_artifact(
     term: Term,
     payload_type: &str,

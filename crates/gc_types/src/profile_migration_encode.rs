@@ -125,7 +125,10 @@ pub(super) fn patch_term(
     ]))
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Encode the canonical report from the validated migration identifiers and analysis results"
+)]
 pub(super) fn report_payload_term(
     plan: &MigrationPlan,
     plan_identity: [u8; 32],

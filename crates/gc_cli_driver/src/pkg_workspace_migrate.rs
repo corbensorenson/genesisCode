@@ -112,7 +112,6 @@ pub(super) fn handle_migrate(
     })
 }
 
-#[allow(clippy::too_many_arguments)]
 fn migration_request(
     manifest: &PackageManifest,
     package_path: &Path,
@@ -166,7 +165,10 @@ fn migration_request(
     ])
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Verify the authority result against the original manifest, paths, and request options"
+)]
 fn decode_authorized(
     value: Value,
     request_hash: &str,
@@ -375,7 +377,6 @@ fn require_empty_map(term: &Term, label: &str) -> Result<(), String> {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 fn validate_documents(
     lock: &GenesisLock,
     workspace: &WorkspaceConfig,
