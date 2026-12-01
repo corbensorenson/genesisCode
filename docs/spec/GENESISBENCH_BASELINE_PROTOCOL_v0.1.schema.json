@@ -24,16 +24,16 @@
     },
     "authorities": {
       "const": {
-        "analysisPlanIdentitySha256": "eb4a4419798dfa57ded9d73d1d6fb8e79500de680d5e5a0c09409f7380ebc948",
-        "constructValidityIdentitySha256": "679645cb12e9f4e3f74d64eb29a1bbe514ac9cb9a3047501e064e49d612de33d",
-        "protocolIdentitySha256": "16bbbd3a78efce310d3d493a1889fe60d8aa03f25c6e4d5771633221ca7776cb",
-        "referenceAgentIdentitySha256": "dacc8ab74cecb793afc9881edbd0ffb4ac9df1774763a61337f9753540339a6a",
-        "scoringIdentitySha256": "4823660db0a2f085549d1397cdd2298ec0793864081adcef2536da29e195d43f",
-        "suiteIdentitySha256": "aa9bcd866288a626f5ad85c8bfe32601c441a11d3c91d470da4b72ae354c9587"
+        "analysisPlanIdentitySha256": "a6a08dfc18b4189932379b37868f68893361b3005cfad4feb2af79f69cd2f422",
+        "constructValidityIdentitySha256": "020637c978718fd410277a5a28863761d7b9aee9ea2894a9782f9ba06f99950a",
+        "protocolIdentitySha256": "1a0bd26419e0b9a54844890df33b261652cb0de56746b8487faa170880e5753b",
+        "referenceAgentIdentitySha256": "c6a233c4d3e5ede09f54784f1fed834f96c3b4055cdaf712f89bb90ac2b2198c",
+        "scoringIdentitySha256": "62a756f8873f1007fa150029d7548c300b6c7e04be3bd161127ca2df52edc9eb",
+        "suiteIdentitySha256": "c2a29acdb04abf549546a6d1b21ff594159b705715fd5d7bf82de9b1cae46598"
       }
     },
     "contentIdentitySha256": {
-      "const": "f478db88009b199f8867ffc4e60e8846a878fe425a3dec327f463c4821cb6277"
+      "const": "05302087ed7b4e722b6195934e47a2903c26c732b0baf01c090774f3836607e7"
     },
     "custody": {
       "const": {

@@ -415,8 +415,11 @@ pub(crate) fn resolve_requirement(
             })
         }
         PkgResolutionSelector::Ref(rn) => {
-            let local_h = RefsAuthority::consumer_get(refs_authority.as_deref_mut(), refs, &rn)
-                .map_err(|e| mk_error(error_tok, "core/refs/io-error", e.to_string(), Some(op)))?;
+            let local_h =
+                RefsAuthority::consumer_get(policy, refs_authority.as_deref_mut(), refs, &rn)
+                    .map_err(|e| {
+                        mk_error(error_tok, "core/refs/io-error", e.to_string(), Some(op))
+                    })?;
             let commit_hex = if let Some(h) = local_h {
                 h
             } else {
@@ -518,9 +521,10 @@ pub(crate) fn resolve_requirement(
                 ));
             };
             let local_refs_list =
-                RefsAuthority::consumer_list(refs_authority, refs, Some("refs/tags/")).map_err(
-                    |e| mk_error(error_tok, "core/refs/io-error", e.to_string(), Some(op)),
-                )?;
+                RefsAuthority::consumer_list(policy, refs_authority, refs, Some("refs/tags/"))
+                    .map_err(|e| {
+                        mk_error(error_tok, "core/refs/io-error", e.to_string(), Some(op))
+                    })?;
             let local_candidates = collect_semver_candidates(&local_refs_list, &req_range);
             let mut resolved = select_semver_tag_ref(
                 identity_authority.as_deref_mut(),

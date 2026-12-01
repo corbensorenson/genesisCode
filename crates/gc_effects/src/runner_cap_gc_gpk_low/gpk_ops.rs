@@ -110,6 +110,7 @@ pub(super) fn handle_gpk_export(
     };
 
     let resolved_root = match resolve_gpk_root_for_export(
+        ctx.policy,
         store,
         refs.as_ref().ok().copied(),
         ctx.refs_authority.as_deref_mut(),
@@ -249,18 +250,22 @@ pub(super) fn handle_gpk_export(
             }
         };
         for name in &embed_refnames {
-            let cur =
-                match RefsAuthority::consumer_get(ctx.refs_authority.as_deref_mut(), refs, name) {
-                    Ok(h) => h,
-                    Err(e) => {
-                        return Ok(mk_error(
-                            error_tok,
-                            "core/gpk/refs-io-error",
-                            e.to_string(),
-                            Some(op),
-                        ));
-                    }
-                };
+            let cur = match RefsAuthority::consumer_get(
+                ctx.policy,
+                ctx.refs_authority.as_deref_mut(),
+                refs,
+                name,
+            ) {
+                Ok(h) => h,
+                Err(e) => {
+                    return Ok(mk_error(
+                        error_tok,
+                        "core/gpk/refs-io-error",
+                        e.to_string(),
+                        Some(op),
+                    ));
+                }
+            };
             let Some(h) = cur else {
                 return Ok(mk_error(
                     error_tok,

@@ -1,4 +1,9 @@
+#[expect(
+    clippy::too_many_arguments,
+    reason = "export root resolution keeps the policy, store, and authority explicit"
+)]
 pub(super) fn resolve_gpk_root_for_export(
+    policy: &CapsPolicy,
     store: &ArtifactStore,
     refs: Option<&RefsDb>,
     refs_authority: Option<&mut RefsAuthority>,
@@ -33,7 +38,7 @@ pub(super) fn resolve_gpk_root_for_export(
             Some(op),
         )
     })?;
-    let resolved = RefsAuthority::consumer_get(refs_authority, refs, &root)
+    let resolved = RefsAuthority::consumer_get(policy, refs_authority, refs, &root)
         .map_err(|e| mk_error(error_tok, "core/gpk/refs-io-error", e.to_string(), Some(op)))?;
     let Some(hash) = resolved else {
         return Err(mk_error(

@@ -5,7 +5,7 @@ use gc_kernel::{Apply, EvalCtx, MemLimits, Value};
 use gc_prelude::{build_prelude, load_selfhost_coreform_toolchain_v1_with_mode};
 
 use crate::EffectsError;
-use crate::policy::SelfhostAuthorityConfig;
+use crate::policy::{CapsPolicy, SelfhostAuthorityConfig};
 use crate::refs::{RefEntry, RefsDb, SetResult};
 
 #[path = "refs_authority_bulk.rs"]
@@ -120,6 +120,7 @@ impl RefsAuthority {
     }
 
     pub(crate) fn consumer_get(
+        policy: &CapsPolicy,
         authority: Option<&mut Self>,
         refs: &RefsDb,
         name: &str,
@@ -128,18 +129,18 @@ impl RefsAuthority {
             return authority.get(refs, name);
         }
         #[cfg(feature = "parity-oracle")]
-        {
+        if policy.parity_oracle {
             return refs.get(name);
         }
         #[cfg(not(feature = "parity-oracle"))]
-        {
-            Err(authority_error(
-                "local ref lookup requires the artifact-loaded GenesisCode refs authority",
-            ))
-        }
+        let _ = policy;
+        Err(authority_error(
+            "local ref lookup requires the artifact-loaded GenesisCode refs authority",
+        ))
     }
 
     pub(crate) fn consumer_list(
+        policy: &CapsPolicy,
         authority: Option<&mut Self>,
         refs: &RefsDb,
         prefix: Option<&str>,
@@ -148,15 +149,14 @@ impl RefsAuthority {
             return authority.list(refs, prefix);
         }
         #[cfg(feature = "parity-oracle")]
-        {
+        if policy.parity_oracle {
             return refs.list(prefix);
         }
         #[cfg(not(feature = "parity-oracle"))]
-        {
-            Err(authority_error(
-                "local ref listing requires the artifact-loaded GenesisCode refs authority",
-            ))
-        }
+        let _ = policy;
+        Err(authority_error(
+            "local ref listing requires the artifact-loaded GenesisCode refs authority",
+        ))
     }
 
     pub(crate) fn set(

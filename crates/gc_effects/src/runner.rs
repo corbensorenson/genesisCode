@@ -309,7 +309,7 @@ pub fn run(
                     {
                         store_authority = match policy.selfhost_authority_config() {
                             Some(config) => Some(run_try!(StoreAuthority::load(config))),
-                            None if policy.store_parity_oracle => None,
+                            None if policy.parity_oracle => None,
                             None => run_try!(Err(EffectsError::Log(format!(
                                 "{} requires the artifact-loaded GenesisCode store authority",
                                 req.op

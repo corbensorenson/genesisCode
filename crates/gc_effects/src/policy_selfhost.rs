@@ -15,7 +15,7 @@ impl CapsPolicy {
     /// Merely compiling the oracle does not select it for other policies.
     pub fn load_for_parity_oracle(path: &Path) -> Result<Self, EffectsError> {
         let mut policy = Self::load(path)?;
-        policy.store_parity_oracle = cfg!(feature = "parity-oracle");
+        policy.parity_oracle = cfg!(feature = "parity-oracle");
         Ok(policy)
     }
 

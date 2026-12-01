@@ -49,6 +49,7 @@ pub(super) fn dispatch_meta(
                     ));
                 };
                 let cur = match RefsAuthority::consumer_get(
+                    policy,
                     refs_authority.as_deref_mut(),
                     rdb,
                     &root_commit,
@@ -244,6 +245,7 @@ pub(super) fn dispatch_meta(
                     ));
                 };
                 let found = match vcs_find_commit_for_snapshot(
+                    policy,
                     store,
                     rdb,
                     refs_authority.as_deref_mut(),
@@ -422,6 +424,7 @@ pub(super) fn dispatch_meta(
                     ));
                 };
                 let found = match vcs_find_commit_for_snapshot(
+                    policy,
                     store,
                     rdb,
                     refs_authority,

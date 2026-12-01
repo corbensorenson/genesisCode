@@ -63,25 +63,28 @@ pub(super) fn handle_publish(
 
     let commit_hash = match commit_override {
         Some(hash) => hash,
-        None => match RefsAuthority::consumer_get(refs_authority.as_deref_mut(), refs, &refname) {
-            Ok(Some(hash)) => hash,
-            Ok(None) => {
-                return Ok(mk_error(
-                    error_tok,
-                    "core/pkg/ref-not-found",
-                    format!("local ref is unset: {refname}"),
-                    Some(op),
-                ));
+        None => {
+            match RefsAuthority::consumer_get(policy, refs_authority.as_deref_mut(), refs, &refname)
+            {
+                Ok(Some(hash)) => hash,
+                Ok(None) => {
+                    return Ok(mk_error(
+                        error_tok,
+                        "core/pkg/ref-not-found",
+                        format!("local ref is unset: {refname}"),
+                        Some(op),
+                    ));
+                }
+                Err(error) => {
+                    return Ok(mk_error(
+                        error_tok,
+                        "core/refs/io-error",
+                        error.to_string(),
+                        Some(op),
+                    ));
+                }
             }
-            Err(error) => {
-                return Ok(mk_error(
-                    error_tok,
-                    "core/refs/io-error",
-                    error.to_string(),
-                    Some(op),
-                ));
-            }
-        },
+        }
     };
     for (name, hash) in [("commit", &commit_hash), ("policy", &policy_hash)] {
         if !lowercase_hash(hash) {
