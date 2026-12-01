@@ -2,7 +2,7 @@
 
 use std::io::{Read, Write};
 use std::net::TcpStream;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
@@ -20,6 +20,10 @@ struct Fixture {
 }
 impl Fixture {
     fn new(limits: HttpRegistryServerLimits) -> Self {
+        Self::with_root_setup(limits, |_| {})
+    }
+
+    fn with_root_setup(limits: HttpRegistryServerLimits, setup_root: impl FnOnce(&Path)) -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
             "gc-registry-limits-{}-{}",
@@ -27,6 +31,7 @@ impl Fixture {
             NEXT.fetch_add(1, Ordering::SeqCst)
         ));
         std::fs::create_dir(&root).unwrap();
+        setup_root(&root);
         let server = spawn_http_file_registry_server_with_limits(
             HttpRegistryServerConfig {
                 root: root.clone(),
@@ -388,9 +393,13 @@ fn hash_array_count_is_admitted_during_decode() {
 
 #[test]
 fn bounded_get_refuses_preexisting_oversize_object() {
-    let fixture = Fixture::standard();
-    let identity = hash(b"123456789");
-    std::fs::write(fixture.root.join("v1/store").join(&identity), b"123456789").unwrap();
+    let bytes = b"123456789";
+    let identity = hash(bytes);
+    let fixture = Fixture::with_root_setup(limits(), |root| {
+        let store = root.join("v1/store");
+        std::fs::create_dir_all(&store).unwrap();
+        std::fs::write(store.join(&identity), bytes).unwrap();
+    });
     assert_eq!(
         fixture
             .http
@@ -402,6 +411,6 @@ fn bounded_get_refuses_preexisting_oversize_object() {
     );
     assert_eq!(
         std::fs::read(fixture.root.join("v1/store").join(identity)).unwrap(),
-        b"123456789"
+        bytes
     );
 }
