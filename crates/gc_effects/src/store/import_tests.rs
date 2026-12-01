@@ -152,8 +152,8 @@ fn publication_io_failure_charges_earlier_completed_writes_without_deleting_them
         !entry
             .unwrap()
             .file_name()
-            .to_string_lossy()
-            .starts_with(".genesis-import")
+            .as_encoded_bytes()
+            .starts_with(b".genesis-import")
     }));
 }
 
