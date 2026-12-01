@@ -33,18 +33,19 @@ pub(super) fn execute_workflow(
     error_tok: SealId,
     op: &str,
 ) -> Result<ExecutedWorkflow, Value> {
+    let encode_model = || {
+        crate::pkg_lock_write_authority::lock_model_payload(lock_path, model).map_err(|error| {
+            mk_error(
+                error_tok,
+                "core/pkg/authority-error",
+                error.to_string(),
+                Some(op),
+            )
+        })
+    };
     let plan = if let Some(workflow_authority) = authority.as_deref_mut() {
-        let model_term = crate::pkg_lock_write_authority::lock_model_payload(lock_path, model)
-            .map_err(|error| {
-                mk_error(
-                    error_tok,
-                    "core/pkg/authority-error",
-                    error.to_string(),
-                    Some(op),
-                )
-            })?;
         match workflow_authority
-            .plan_workflow(model_term, workflow, only)
+            .plan_workflow(encode_model()?, workflow, only)
             .map_err(|error| {
                 mk_error(
                     error_tok,
@@ -61,7 +62,7 @@ pub(super) fn execute_workflow(
     } else {
         #[cfg(any(test, feature = "parity-oracle"))]
         {
-            plan_workflow_parity(model, workflow, only)
+            plan_workflow_parity(model, encode_model()?, workflow, only)
         }
         #[cfg(not(any(test, feature = "parity-oracle")))]
         {

@@ -5,6 +5,7 @@ use crate::pkg_resolution_identity_authority::PkgWorkflowObject;
 #[cfg(any(test, feature = "parity-oracle"))]
 pub(super) fn plan_workflow_parity(
     model: &gc_pkg::GenesisLock,
+    model_payload: Term,
     workflow: PkgResolutionWorkflow,
     only: &[String],
 ) -> PkgWorkflowPlan {
@@ -63,8 +64,7 @@ pub(super) fn plan_workflow_parity(
     ]);
     PkgWorkflowPlan {
         hash: hash_term_hex(&term),
-        model: crate::pkg_lock_write_authority::lock_model_payload("", model)
-            .expect("parity lock model transport"),
+        model: model_payload,
         steps: steps.into_iter().map(|(step, _)| step).collect(),
         term,
     }
