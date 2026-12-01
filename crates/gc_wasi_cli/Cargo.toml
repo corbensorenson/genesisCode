@@ -34,3 +34,43 @@ gc_coreform = { path = "../gc_coreform" }
 gc_effects = { path = "../gc_effects" }
 gc_vcs = { path = "../gc_vcs" }
 gc_registry = { path = "../gc_registry" }
+
+[[test]]
+name = "cli_apply_patch_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_explain_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_fmt_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_pack_test_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_pkg_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_pkg_publish"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_refs_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_run_replay_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_store_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_sync_gc_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_typecheck_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_vcs_engine"
+required-features = ["parity-harness"]
+[[test]]
+name = "cli_vcs_hash"
+required-features = ["parity-harness"]

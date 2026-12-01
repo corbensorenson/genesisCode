@@ -8,6 +8,7 @@ fn build_selfhost_artifact(dir: &std::path::Path) -> std::path::PathBuf {
     common::copy_repo_selfhost_toolchain_artifact(dir)
 }
 
+#[cfg(feature = "parity-harness")]
 #[test]
 fn optimize_selfhost_engine_matches_rust_engine_output() {
     let dir = tempdir().unwrap();
@@ -50,6 +51,7 @@ fn optimize_selfhost_engine_matches_rust_engine_output() {
     assert_eq!(rust_s, selfhost_s);
 }
 
+#[cfg(feature = "parity-harness")]
 #[test]
 fn optimize_json_reports_coreform_frontend_for_ai_drivers() {
     let dir = tempdir().unwrap();
@@ -107,6 +109,7 @@ fn optimize_json_reports_coreform_frontend_for_ai_drivers() {
     );
 }
 
+#[cfg(feature = "parity-harness")]
 #[test]
 fn optimize_stage1_gate_fails_for_effect_program() {
     let td = tempdir().unwrap();
@@ -135,6 +138,7 @@ fn optimize_stage1_gate_fails_for_effect_program() {
         .code(30);
 }
 
+#[cfg(feature = "parity-harness")]
 #[test]
 fn optimize_stage2_gate_and_emit_wasm_succeeds_for_scalar_pure_module() {
     let dir = tempdir().unwrap();

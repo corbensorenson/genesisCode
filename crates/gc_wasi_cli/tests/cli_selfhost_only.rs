@@ -669,6 +669,7 @@ fn rust_engine_requires_compat_flag_and_can_override_when_enabled() {
         ))
         .stderr(predicate::str::contains("expected `selfhost`"));
 
+    #[cfg(feature = "parity-harness")]
     cargo_bin_cmd!("genesis_wasi_parity")
         .args([
             "--selfhost-artifact",

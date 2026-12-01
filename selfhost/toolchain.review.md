@@ -5,10 +5,10 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 ## Artifact Identity
 
 - Artifact path: `selfhost/toolchain.gc`
-- Artifact sha256: `f19104575f2696da243c38fd8023689eceac4ba21bde43ba4e2e979b7e5c8ab9`
-- Freshness artifact hash: `f19104575f2696da243c38fd8023689eceac4ba21bde43ba4e2e979b7e5c8ab9`
-- Freshness source hash: `a0dbc78ddc3045ad0dcc63b44981d1d2b0ac36bd94fd1da20c7e080a95b2bd42`
-- Source aggregate hash (module path + module sha256): `7bd536390078b10a707ba214dd0e096399d9471f8c3d8dc87089d7b7557c4942`
+- Artifact sha256: `1b4f7454b931711e735b46cb51733eebd523bf5e11006024ceb99c4bc528b985`
+- Freshness artifact hash: `1b4f7454b931711e735b46cb51733eebd523bf5e11006024ceb99c4bc528b985`
+- Freshness source hash: `c5bbcd4ac4e6db8512c1b05d87a6afdc2d390e7e89413019c34abf783f371f86`
+- Source aggregate hash (module path + module sha256): `5c9ef7222cf1c701b19291afab41e8daa0f4490ebfe5fd89171603d5819ec1ee`
 - Manifest path: `selfhost/toolchain_manifest.gc`
 - Module count: `142`
 
@@ -32,7 +32,7 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 | `selfhost/cli_pkg_runtime_v1.gc` | 249 | 13706 | 13 | `e70665938b7131fe` |
 | `selfhost/cli_pkg_runtime_updates_v1.gc` | 201 | 10219 | 8 | `d872ba3597eda520` |
 | `selfhost/cli_pkg_runtime_verify_v1.gc` | 243 | 11706 | 14 | `5267629fe45699a5` |
-| `selfhost/cli_pkg_ops_v1.gc` | 421 | 21222 | 21 | `7bd3d718d554a167` |
+| `selfhost/cli_pkg_ops_v1.gc` | 392 | 19935 | 18 | `4ce2e3431062de4a` |
 | `selfhost/cli_reachability_v1.gc` | 398 | 14168 | 24 | `2dae442240dbd8b8` |
 | `selfhost/cli_reachability_rules_v1.gc` | 230 | 9632 | 17 | `18003a768c902a7d` |
 | `selfhost/cli_reachability_closure_v1.gc` | 297 | 13959 | 21 | `0c82e8d660c258b3` |

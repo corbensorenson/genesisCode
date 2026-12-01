@@ -298,35 +298,6 @@
       ((core/error::make2 "core/type-error")
         "core/cli::pkg-resolve-publish-commit-program expects map"))))
 
-(def core/cli::vec-normalize-strs
-  (fn (xs)
-    (if (core/cli::vec? xs) ((((core/cli::vec-normalize-strs2 xs) (core/vec::len xs)) 0) []) [])))
-
-(def core/cli::vec-normalize-strs2
-  (fn (xs)
-    (fn (n)
-      (fn (i)
-        (fn (out)
-          (if ((core/int::eq? i) n)
-            out
-            (let ((next (((core/cli::vec-normalize-strs2 xs) n) ((core/int::add i) 1))))
-              (let ((x ((core/vec::get xs) i)))
-                (let ((s (core/cli::sym-or-str->str x)))
-                  (if (core/cli::str? s) (next ((core/vec::push out) s)) (next out)))))))))))
-
-(def core/cli::pkg-commit-provenance
-  (fn (commit)
-    (if (core/cli::map? commit)
-      {
-        :attestations (core/cli::vec-normalize-strs ((core/map::get commit) (quote :attestations)))
-        :base ((core/map::get commit) (quote :base))
-        :evidence (core/cli::vec-normalize-strs ((core/map::get commit) (quote :evidence)))
-        :obligations (core/cli::vec-normalize-strs ((core/map::get commit) (quote :obligations)))
-        :parents (core/cli::vec-normalize-strs ((core/map::get commit) (quote :parents)))
-        :patch ((core/map::get commit) (quote :patch))
-        :result ((core/map::get commit) (quote :result))}
-      ((core/error::make2 "core/type-error") "core/cli::pkg-commit-provenance expects map"))))
-
 (def core/cli::pkg-publish-program
   (fn (req)
     (if (core/cli::map? req)
@@ -357,7 +328,7 @@
                                     "invalid commit artifact"))
                                 (let
                                   ((snapshot-h ((core/map::get commit1) (quote :result)))
-                                    (provenance (core/cli::pkg-commit-provenance commit1)))
+                                    (provenance (selfhost/pkg-publish-authority::publication-provenance commit1)))
                                   (if (core/cli::is-error provenance)
                                     (core/effect::pure provenance)
                                     ((core/effect::bind (((core/cli::pkg-validate-commit-closure-program ref) snapshot-h) commit-h))

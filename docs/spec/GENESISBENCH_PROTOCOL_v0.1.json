@@ -38,7 +38,7 @@
       "bytes": 122581,
       "id": "agent-task-benchmark",
       "path": "benchmarks/agent_tasks/v0.1/suite.json",
-      "sha256": "d82938ac93c3794a0058696668305bba34096c6ace326dfd681bab55e15435de"
+      "sha256": "0f3ef2d621f1f996a77c4a23e7c8895056e675dcfac0b825ea9f8db854f57f84"
     },
     {
       "bytes": 8507,
@@ -56,7 +56,7 @@
       "bytes": 12919,
       "id": "agent-task-cards",
       "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.json",
-      "sha256": "76f08fdf6102f7f8b0886257d88ad443d3653c5c6448e916fc2f997f208bec58"
+      "sha256": "f1e8c43a837c549cf30084452cd8c5bd609bc41b8a898b3755830a87dc8bae1c"
     },
     {
       "bytes": 8116,
@@ -86,7 +86,7 @@
       "bytes": 4109,
       "id": "benchmark-scoring",
       "path": "docs/spec/GC_AGENT_BENCHMARK_SCORING_v0.1.json",
-      "sha256": "49771347e03c0dcf81d3af9df59dc3157c3f544a12995aa05496dd54487a3d8c"
+      "sha256": "b053448fd734a73b6c5a0400bbb97c91129ee824fc6460cd44651270c9a6efb8"
     },
     {
       "bytes": 7019,
@@ -200,7 +200,7 @@
       "bytes": 2423,
       "id": "genesisbench-analysis-plan",
       "path": "docs/spec/GENESISBENCH_ANALYSIS_PLAN_v0.1.json",
-      "sha256": "76a6a460347c2dd3d5d4e38896aae7d730322986eaaf41ecf4e83f57fd9b60b6"
+      "sha256": "f4160d2c8a5943758400097e8358033bb39cbec365aaf1e39b98633664cd791f"
     },
     {
       "bytes": 4614,
@@ -236,7 +236,7 @@
       "bytes": 16571,
       "id": "genesisbench-construct-report",
       "path": "benchmarks/genesisbench/v0.1/construct-validity/report.json",
-      "sha256": "ea689bc2137973d407671247aa781c34b982108ef7df0e6361956d0b73d86e80"
+      "sha256": "7e974a0020e317d03db257fec04e24129c34beaacfd6243ae4645c646fceb217"
     },
     {
       "bytes": 7614,
@@ -344,13 +344,13 @@
       "bytes": 8730,
       "id": "genesisbench-reference-agent",
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_v0.1.json",
-      "sha256": "36c626fd8210513a57923c6479e5615c38ccb0580bafc99393fc884904450353"
+      "sha256": "04e2521a4a0e858784dd8bf1fce85bbe48db5ea1275ed64664144a85312375a9"
     },
     {
       "bytes": 47673,
       "id": "genesisbench-reference-agent-ablations",
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_ABLATIONS_v0.1.json",
-      "sha256": "cedf9f6760dc890ca377d76e84d2328a9078743710885641f5927ac9e6aaabee"
+      "sha256": "335b84174d5e6fa8a796cb4b443716161a0070e146e23273c5c4e40ba75b3f79"
     },
     {
       "bytes": 4871,
@@ -362,7 +362,7 @@
       "bytes": 5733,
       "id": "genesisbench-reference-agent-plan-fixture",
       "path": "benchmarks/genesisbench/v0.1/reference-agent/plan.fixture.json",
-      "sha256": "688c65ba42a8dfb0067cd0cedeea34d435258315752a9878e5df41fd05aa6404"
+      "sha256": "a8243340971942d214b0dbc8ef2557067f5cab0e0a5e4b6ab44cec2950b66e85"
     },
     {
       "bytes": 1032,
@@ -386,7 +386,7 @@
       "bytes": 4427,
       "id": "genesisbench-reference-agent-trace-fixture",
       "path": "benchmarks/genesisbench/v0.1/reference-agent/trace.fixture.json",
-      "sha256": "50c7f04cd5b8640d286483132ba7fe7fccd5f6c5c4d0646415c02b6a668cd8e7"
+      "sha256": "4c8fb841312a0e7b12457c76be8b2dfe6f60b44c48a25de444759b58aecde76e"
     },
     {
       "bytes": 2212,
@@ -554,7 +554,7 @@
       "trainingCutoffRequired": true
     }
   },
-  "contentIdentitySha256": "ca135ce2c62a65d3bdd9c2867942099c9815efe6e2416e1ec8445412ceb75c33",
+  "contentIdentitySha256": "e57badee09493bd979155f920eab8a88952cfb63118f18c0dd16b7756da13475",
   "contextPolicy": {
     "assemblyAlgorithm": "sha256-domain-separated-ordered-artifacts-v0.1",
     "authorityOrder": [

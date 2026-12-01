@@ -450,17 +450,19 @@ import sys
 
 source = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 job_start = source.find("  local_workspace_test_contract:\n")
+wasi_start = source.find("  wasi_cli_parity_test_contract:\n", job_start)
 aggregate_start = source.find("  test:\n", job_start)
 aggregate_end = source.find("  pr_strict_equivalence_gate:\n", aggregate_start)
-if min(job_start, aggregate_start, aggregate_end) < 0:
+if not 0 <= job_start < wasi_start < aggregate_start < aggregate_end:
     raise SystemExit(
-        "test-execution-profile-matrix: isolated local-workspace or required aggregate job is missing"
+        "test-execution-profile-matrix: workspace, WASI parity, or required aggregate job is missing"
     )
 if source.count("- name: Local Workspace Test Contract (CI unset)") != 1:
     raise SystemExit(
         "test-execution-profile-matrix: CI-unset workspace contract must have one authoritative lane"
     )
-local = source[job_start:aggregate_start]
+local = source[job_start:wasi_start]
+wasi = source[wasi_start:aggregate_start]
 aggregate = source[aggregate_start:aggregate_end]
 for required in (
     "runs-on: ubuntu-latest",
@@ -478,13 +480,24 @@ if "Playwright" in local or "test_perf_gates.sh" in local:
     raise SystemExit(
         "test-execution-profile-matrix: isolated local-workspace job accumulates unrelated heavy artifacts"
     )
+if (
+    wasi.splitlines()[1] != local.splitlines()[1]
+    or "WASI CLI Parity Test Contract (CI unset)" not in wasi
+    or "env -u CI cargo test -p gc_wasi_cli --features parity-harness --profile selfhost-strict --locked --offline" not in wasi
+):
+    raise SystemExit(
+        "test-execution-profile-matrix: WASI CLI parity requires the explicit harness in the same events as the workspace contract"
+    )
 for required in (
     "if: ${{ always() }}",
     "- test_suite",
     "- local_workspace_test_contract",
+    "- wasi_cli_parity_test_contract",
     "- release_full_measurement",
     "TEST_SUITE_RESULT: ${{ needs.test_suite.result }}",
     "LOCAL_WORKSPACE_RESULT: ${{ needs.local_workspace_test_contract.result }}",
+    "WASI_CLI_PARITY_RESULT: ${{ needs.wasi_cli_parity_test_contract.result }}",
+    '[[ "$WASI_CLI_PARITY_RESULT" == "success" ]]',
     "RELEASE_FULL_MEASUREMENT_RESULT: ${{ needs.release_full_measurement.result }}",
     "RELEASE_FULL_MEASUREMENT_REQUIRED:",
     "Required CI Aggregate",
@@ -1290,6 +1303,7 @@ for job, timeout in {
     "release_evidence_stress_worker": "timeout-minutes: 55",
     "release_full_measurement": "timeout-minutes: 5",
     "local_workspace_test_contract": "timeout-minutes: 45",
+    "wasi_cli_parity_test_contract": "timeout-minutes: 20",
     "test": "timeout-minutes: 5",
     "webxr_browser_conformance": "timeout-minutes: 20",
     "gpu_device_microbench": "timeout-minutes: 45",

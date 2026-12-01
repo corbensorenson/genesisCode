@@ -1144,11 +1144,38 @@ jobs:
       - name: Local Workspace Test Contract (CI unset)
         run: env -u CI cargo test --workspace --profile selfhost-strict --locked --offline
 
+  wasi_cli_parity_test_contract:
+    if: ${{ github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile != 'fast') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GENESIS_ALLOW_RUST_ENGINE: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.90.0
+
+      - name: Resolve Cargo Cache
+        shell: bash
+        run: python3 scripts/lib/cargo_cache.py --root . --scope root-host --format github-env >> "$GITHUB_ENV"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Fetch Locked Workspace Dependencies
+        run: cargo fetch --locked
+
+      - name: WASI CLI Parity Test Contract (CI unset)
+        run: env -u CI cargo test -p gc_wasi_cli --features parity-harness --profile selfhost-strict --locked --offline
+
   test:
     if: ${{ always() }}
     needs:
       - test_suite
       - local_workspace_test_contract
+      - wasi_cli_parity_test_contract
       - release_full_measurement
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1157,6 +1184,7 @@ jobs:
         env:
           TEST_SUITE_RESULT: ${{ needs.test_suite.result }}
           LOCAL_WORKSPACE_RESULT: ${{ needs.local_workspace_test_contract.result }}
+          WASI_CLI_PARITY_RESULT: ${{ needs.wasi_cli_parity_test_contract.result }}
           RELEASE_FULL_MEASUREMENT_RESULT: ${{ needs.release_full_measurement.result }}
           LOCAL_WORKSPACE_REQUIRED: ${{ (github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile != 'fast')) && '1' || '0' }}
           RELEASE_FULL_MEASUREMENT_REQUIRED: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.profile == 'full')) && '1' || '0' }}
@@ -1170,9 +1198,17 @@ jobs:
               echo "required local_workspace_test_contract result: $LOCAL_WORKSPACE_RESULT" >&2
               exit 1
             }
+            [[ "$WASI_CLI_PARITY_RESULT" == "success" ]] || {
+              echo "required wasi_cli_parity_test_contract result: $WASI_CLI_PARITY_RESULT" >&2
+              exit 1
+            }
           else
             [[ "$LOCAL_WORKSPACE_RESULT" == "skipped" || "$LOCAL_WORKSPACE_RESULT" == "success" ]] || {
               echo "optional local_workspace_test_contract result: $LOCAL_WORKSPACE_RESULT" >&2
+              exit 1
+            }
+            [[ "$WASI_CLI_PARITY_RESULT" == "skipped" || "$WASI_CLI_PARITY_RESULT" == "success" ]] || {
+              echo "optional wasi_cli_parity_test_contract result: $WASI_CLI_PARITY_RESULT" >&2
               exit 1
             }
           fi

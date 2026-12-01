@@ -47,6 +47,7 @@ fn wasi_agent_index_emits_expected_schema_and_sources() {
     );
 }
 
+#[cfg(feature = "parity-harness")]
 #[test]
 fn wasi_agent_index_parity_profile_reports_runtime_profile() {
     let out = cargo_bin_cmd!("genesis_wasi_parity")

@@ -155,8 +155,8 @@
     },
     {
       "byteCount": 787,
-      "cardSha256": "c0a52d0de6cb659f21a5edc74dfe38e5bac9f68877a57dc17ffb348cce99f6fc",
-      "content": "## Testing and obligations\n\nCard: testing | Profile: GC-AGENT-v0.3 | Source: sha256:1f15c5bdf26300001d504143e4f989e69a38883f0a5060d281c2fcb273b77067\n\n- Run focused parser/type/eval/obligation checks before broader deterministic profiles.\n- Checks are read-only; only explicit update commands may refresh retained artifacts.\n- Require unit, property, determinism, replay, capability, and resource coverage applicable to the change.\n- Report exact failures and preserve negative evidence; do not mark work complete from a narrow passing lane.\n\nCommands:\n- `genesis test --pkg package.toml`\n- `bash scripts/test_changed_fast.sh --budget-ms 120000`\n\nAuthorities: docs/spec/TESTING_BUNDLE_v0.1.md, docs/spec/TEST_EXECUTION_PROFILES_v0.1.md, crates/gc_obligations/src/obligations/types_api.rs\n",
+      "cardSha256": "4a04f8288ea042696f88d5939c91cad98ac295b4419b9c9f7a057534593b288d",
+      "content": "## Testing and obligations\n\nCard: testing | Profile: GC-AGENT-v0.3 | Source: sha256:476b59fd1c24a4cf0b791c53dac68a948bf05adffe23cb2a95b4870d947082c3\n\n- Run focused parser/type/eval/obligation checks before broader deterministic profiles.\n- Checks are read-only; only explicit update commands may refresh retained artifacts.\n- Require unit, property, determinism, replay, capability, and resource coverage applicable to the change.\n- Report exact failures and preserve negative evidence; do not mark work complete from a narrow passing lane.\n\nCommands:\n- `genesis test --pkg package.toml`\n- `bash scripts/test_changed_fast.sh --budget-ms 120000`\n\nAuthorities: docs/spec/TESTING_BUNDLE_v0.1.md, docs/spec/TEST_EXECUTION_PROFILES_v0.1.md, crates/gc_obligations/src/obligations/types_api.rs\n",
       "id": "testing",
       "maxAsciiBytes": 1400,
       "selectors": {
@@ -182,14 +182,14 @@
           "test"
         ]
       },
-      "sourceHashSha256": "1f15c5bdf26300001d504143e4f989e69a38883f0a5060d281c2fcb273b77067",
+      "sourceHashSha256": "476b59fd1c24a4cf0b791c53dac68a948bf05adffe23cb2a95b4870d947082c3",
       "title": "Testing and obligations",
       "tokenUpperBound": 787
     },
     {
       "byteCount": 738,
-      "cardSha256": "df2fa8d435264ca50c33e0d1c4b542992e3ca038b497fddcd583f077a357f4df",
-      "content": "## Build and deployment targets\n\nCard: deployment | Profile: GC-AGENT-v0.3 | Source: sha256:0490a2c6ff4b18fd0ec5fa3ac30f0713124972345a2f1b5fb9d193627176ce7b\n\n- Select an explicit web, desktop, service, ios, android, edge, or service-runtime target.\n- Build deterministic bundles with manifest, provenance, policy, and replay identities.\n- Release/full evidence must be non-synthetic for every selected target.\n- Verify package closure and target boot/smoke contracts before promotion.\n\nCommands:\n- `genesis gcpm build --pkg package.toml --target <target> --out-dir dist`\n- `bash scripts/check_gcpm_target_runtime_pipelines.sh`\n\nAuthorities: docs/spec/CLI.md, docs/spec/GCPM_JSON_SCHEMAS_v0.1.md, docs/spec/TEST_EXECUTION_PROFILES_v0.1.md\n",
+      "cardSha256": "16028cf4a79a7205c3a676e2c75221ba30865ca3051f142e27f56b3a0dccb507",
+      "content": "## Build and deployment targets\n\nCard: deployment | Profile: GC-AGENT-v0.3 | Source: sha256:37b550d5d47a2f5d370fa54ed12d70ee88535c8d7cf81e50b9b61364f4d61a73\n\n- Select an explicit web, desktop, service, ios, android, edge, or service-runtime target.\n- Build deterministic bundles with manifest, provenance, policy, and replay identities.\n- Release/full evidence must be non-synthetic for every selected target.\n- Verify package closure and target boot/smoke contracts before promotion.\n\nCommands:\n- `genesis gcpm build --pkg package.toml --target <target> --out-dir dist`\n- `bash scripts/check_gcpm_target_runtime_pipelines.sh`\n\nAuthorities: docs/spec/CLI.md, docs/spec/GCPM_JSON_SCHEMAS_v0.1.md, docs/spec/TEST_EXECUTION_PROFILES_v0.1.md\n",
       "id": "deployment",
       "maxAsciiBytes": 1400,
       "selectors": {
@@ -223,7 +223,7 @@
           "runtime"
         ]
       },
-      "sourceHashSha256": "0490a2c6ff4b18fd0ec5fa3ac30f0713124972345a2f1b5fb9d193627176ce7b",
+      "sourceHashSha256": "37b550d5d47a2f5d370fa54ed12d70ee88535c8d7cf81e50b9b61364f4d61a73",
       "title": "Build and deployment targets",
       "tokenUpperBound": 738
     },
@@ -260,13 +260,13 @@
       "tokenUpperBound": 834
     }
   ],
-  "compendiumSha256": "40ad33be64e465fd3d3744213a264957156d6d314f691f45b7f748a5d37c83d3",
+  "compendiumSha256": "7c16ea4860675d6181a5d7ddfc452a8392010015be177aeba2c5e87c03249f8f",
   "fallbackCard": "troubleshooting",
   "intentSchema": "genesis/agent-intent-v0.1",
   "kind": "genesis/gc-agent-task-cards-v0.3",
   "profileId": "GC-AGENT-v0.3",
   "profileIdentitySha256": "fe2771d5a7f8a9cc71e6a11a3eeca73e54ed24729b3518f07b438822e8ee120d",
-  "registryIdentitySha256": "f94920a27eb89181b7e8640fbaff09f30fccf4ed5ba8e818e937946462b463d5",
+  "registryIdentitySha256": "bf0fb7a2b56d49b944e264bd8b8021aa89bda231007b267dcd7891f4adf25f78",
   "sourceIdentities": {
     "docs/spec/GC_AGENT_PROFILE_v0.3.json": "e66b69383bab8f822729c160ba38db7ad4d80419828e4de4ae7a380b8a52ab9b",
     "policies/gc_agent_task_cards_v0.3.json": "bf9c623b7bea69f7ce66da63a720da34e106b720e0eb88bc774553b781df2794"

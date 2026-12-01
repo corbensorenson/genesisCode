@@ -70,7 +70,7 @@ Authorities: docs/spec/GCLOG.md, docs/spec/SEALS_DISPATCH_REPLAY.md, crates/gc_e
 
 ## Testing and obligations
 
-Card: testing | Profile: GC-AGENT-v0.3 | Source: sha256:1f15c5bdf26300001d504143e4f989e69a38883f0a5060d281c2fcb273b77067
+Card: testing | Profile: GC-AGENT-v0.3 | Source: sha256:476b59fd1c24a4cf0b791c53dac68a948bf05adffe23cb2a95b4870d947082c3
 
 - Run focused parser/type/eval/obligation checks before broader deterministic profiles.
 - Checks are read-only; only explicit update commands may refresh retained artifacts.
@@ -85,7 +85,7 @@ Authorities: docs/spec/TESTING_BUNDLE_v0.1.md, docs/spec/TEST_EXECUTION_PROFILES
 
 ## Build and deployment targets
 
-Card: deployment | Profile: GC-AGENT-v0.3 | Source: sha256:0490a2c6ff4b18fd0ec5fa3ac30f0713124972345a2f1b5fb9d193627176ce7b
+Card: deployment | Profile: GC-AGENT-v0.3 | Source: sha256:37b550d5d47a2f5d370fa54ed12d70ee88535c8d7cf81e50b9b61364f4d61a73
 
 - Select an explicit web, desktop, service, ios, android, edge, or service-runtime target.
 - Build deterministic bundles with manifest, provenance, policy, and replay identities.
