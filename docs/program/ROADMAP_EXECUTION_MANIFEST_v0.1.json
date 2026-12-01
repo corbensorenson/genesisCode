@@ -9,7 +9,7 @@
   },
   "input_identities": {
     "policy_sha256": "33ed65bf4b725f7359a923b15df27929dd1f28445d2469e982557b0a28fc5cee",
-    "roadmap_sha256": "f6b247948976ce0caa88ce045766f8ea573724cbb24ba282b3825a971b999312",
+    "roadmap_sha256": "7110218f8378af65fc52d35f15f3aa1d23895957479dcab4d03831cbd96008df",
     "schema_sha256": "89c0e0733837cdba5518fece3a6609af0a9ddb05d470a534c0d0baeb202a5b88"
   },
   "kind": "genesis/roadmap-execution-manifest-v0.1",
@@ -1647,7 +1647,7 @@
             "scripts/check_cargo_target_dir_policy.sh"
           ],
           "completed_date": "2026-07-10",
-          "input_identity": "cargo-cache-bundle-sha256:8999b971bf7c779f678e85042fe444f6b213e5ea2f8845f0e0d6fdba091f0b8b"
+          "input_identity": "cargo-cache-bundle-sha256:7dda231e994fb6ae7de79a0ebf9235c78754ae915bddd13c5323428da72f9ff7"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,

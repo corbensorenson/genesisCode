@@ -36,9 +36,15 @@ PY
 START_MS="$(now_ms)"
 
 BUILD_PROFILE=selfhost-strict
-cargo build --profile "$BUILD_PROFILE" -p gc_cli -p gc_wasi_cli >/dev/null
-cargo build --profile "$BUILD_PROFILE" -p gc_cli --features parity-harness --bin genesis_parity >/dev/null
-cargo build --profile "$BUILD_PROFILE" -p gc_wasi_cli --features parity-harness --bin genesis_wasi_parity >/dev/null
+build=(cargo build --locked --profile "$BUILD_PROFILE"
+  --config 'profile.selfhost-strict.codegen-units=8'
+  --config 'profile.selfhost-strict.debug="line-tables-only"'
+  --config 'profile.selfhost-strict.package.gc_cli_driver.opt-level=0')
+# Build the production CLIs without parity features, then share the parity dependency build.
+"${build[@]}" -p gc_cli -p gc_wasi_cli >/dev/null
+"${build[@]}" -p gc_cli -p gc_wasi_cli \
+  --features gc_cli/parity-harness,gc_wasi_cli/parity-harness \
+  --bin genesis_parity --bin genesis_wasi_parity >/dev/null
 
 BIN_DIR="$CARGO_TARGET_DIR/$BUILD_PROFILE"
 GEN="$BIN_DIR/genesis"
@@ -347,6 +353,6 @@ python3 "$ROOT_DIR/scripts/lib/profile_runtime_budget.py" \
   --elapsed-ms "$ELAPSED_MS" \
   --budget-ms "$STRICT_GOLDEN_BUDGET_MS" \
   --min-history "$STRICT_GOLDEN_MIN_HISTORY" \
-  --extra-json '{"command":"bash scripts/selfhost_strict_golden.sh"}'
+  --extra-json '{"command":"bash scripts/selfhost_strict_golden.sh","buildProfile":"selfhost-strict","codegenUnits":8,"debugInfo":"line-tables-only","driverOptLevel":0}'
 
 echo "selfhost-strict-golden: ok"
