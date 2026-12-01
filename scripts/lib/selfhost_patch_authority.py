@@ -3,6 +3,8 @@
 import argparse, copy, hashlib, json, os, re, shutil, subprocess, tempfile
 from pathlib import Path
 
+from rust_test_source import RustTestSourceError, mask_rust, read_test_source
+
 class Error(RuntimeError): pass
 def fail(s): raise Error(s)
 def pairs(xs):
@@ -43,50 +45,10 @@ def metadata(root):
  if r.returncode: fail(f"cargo metadata failed: {r.stderr.strip()}")
  try: return json.loads(r.stdout)
  except json.JSONDecodeError as e: fail(f"cargo metadata emitted invalid JSON: {e}")
-def mask_rust(source):
- out=list(source); i=0; state="code"; depth=0; raw_hashes=0
- while i<len(source):
-  if state=="code":
-   raw=re.match(r'(?:br|r)(#+)?"',source[i:]); char=re.match(r"'(?:\\.|[^\\'\n])'",source[i:])
-   if source.startswith("//",i): out[i]=out[i+1]=" "; i+=2; state="line"
-   elif source.startswith("/*",i): out[i]=out[i+1]=" "; i+=2; state="block"; depth=1
-   elif raw:
-    token=raw.group(0); raw_hashes=len(raw.group(1) or "")
-    for j in range(i,i+len(token)): out[j]=" "
-    i+=len(token); state="raw"
-   elif char:
-    for j in range(i,i+len(char.group(0))): out[j]=" "
-    i+=len(char.group(0))
-   elif source.startswith('b"',i) or source[i]=='"':
-    width=2 if source.startswith('b"',i) else 1
-    for j in range(i,i+width): out[j]=" "
-    i+=width; state="string"
-   else: i+=1
-  elif state=="line":
-   if source[i]=='\n': state="code"
-   else: out[i]=" "
-   i+=1
-  elif state=="block":
-   if source.startswith("/*",i): out[i]=out[i+1]=" "; i+=2; depth+=1
-   elif source.startswith("*/",i): out[i]=out[i+1]=" "; i+=2; depth-=1; state="code" if depth==0 else "block"
-   else: out[i]=" "; i+=1
-  elif state=="string":
-   out[i]=" "
-   if source[i]=='\\':
-    i+=1
-    if i<len(source): out[i]=" "; i+=1
-   elif source[i]=='"': i+=1; state="code"
-   else: i+=1
-  else:
-   end='"'+'#'*raw_hashes
-   if source.startswith(end,i):
-    for j in range(i,i+len(end)): out[j]=" "
-    i+=len(end); state="code"
-   else: out[i]=" "; i+=1
- if state not in ("code","line"): fail("unterminated Rust token while checking parity test custody")
- return "".join(out)
 def rust_functions(source):
- clean=mask_rust(source); found=[]
+ try: clean=mask_rust(source)
+ except RustTestSourceError as error: fail(str(error))
+ found=[]
  pattern=re.compile(r'(?m)^[ \t]*(?:pub(?:\([^\n)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)\b')
  for match in pattern.finditer(clean):
   opening=clean.find("{",match.end())
@@ -120,7 +82,8 @@ def analyze_parity_source(source,label):
 def verify_parity_test_custody(root):
  files=0; gates=0
  for path in sorted((root/"crates/gc_cli/tests").glob("*.rs")):
-  source=path.read_text()
+  try: source=read_test_source(root,path.relative_to(root).as_posix())
+  except RustTestSourceError as error: fail(str(error))
   if "genesis_parity" not in source: continue
   files+=1; gates+=analyze_parity_source(source,str(path.relative_to(root)))
  if (files,gates)!=(33,106): fail(f"parity test custody inventory drift: files={files} gates={gates}")
@@ -133,6 +96,30 @@ def parity_custody_self_tests():
   try: analyze_parity_source(bad,label)
   except Error: controls+=1; continue
   fail(f"parity custody self-test accepted {label}")
+ with tempfile.TemporaryDirectory(prefix="genesis-test-custody-") as temp:
+  root = Path(temp)
+  target = "crates/gc_cli/tests/fixture.rs"
+  child = "crates/gc_cli/tests/fixture/cases.rs"
+  (root / child).parent.mkdir(parents=True)
+  (root / target).write_text(
+   'const DECOY: &str = r#"\ninclude!("missing.rs");\n"#;\n'
+   'fn parity() { genesis_parity(); }\ninclude!("fixture/cases.rs");\n'
+  )
+  gated = '#[cfg(feature = "parity-harness")]\n#[test]\nfn uses_parity() { parity(); }\n'
+  (root / child).write_text(gated)
+  if analyze_parity_source(read_test_source(root, target), target) != 1:
+   fail("parity custody skipped the included test")
+  for label, overrides in (
+   ("included-ungated", {child: gated.split("\n", 1)[1]}),
+   ("conditional-include", {target: '#[cfg(any())]\ninclude!("fixture/cases.rs");\n'}),
+   ("outside-include", {target: 'include!("../fixture.rs");\n'}),
+  ):
+   try:
+    analyze_parity_source(read_test_source(root, target, overrides), label)
+   except (Error, RustTestSourceError):
+    controls += 1
+   else:
+    fail(f"parity custody self-test accepted {label}")
  return controls
 def verify_outer_manifests(root):
  packages={item["name"]:item for item in metadata(root).get("packages",[])}

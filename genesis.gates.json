@@ -1004,7 +1004,7 @@
       "executionIdentitySha256": "d96876cc218a7bde1706f0ebcac9d0ef41a4f1c8788113ff49a977c003f01a10",
       "expectedDurationSeconds": 900,
       "id": "gate/ai-iteration-slo",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -2087,6 +2087,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -2887,7 +2888,7 @@
       "executionIdentitySha256": "1745e51e3a54f49111bccb73c375d870014a88921d2cca982a6397084966f6e5",
       "expectedDurationSeconds": 15,
       "id": "gate/capability-evidence-ledger-contract",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -3970,6 +3971,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -4462,7 +4464,7 @@
       "executionIdentitySha256": "25ef32f5bca99f1363339aa96ab323b260b0b1c9b9e23ac90f73c30e071322cc",
       "expectedDurationSeconds": 600,
       "id": "gate/changed-impact",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -5545,6 +5547,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -5906,7 +5909,7 @@
       "executionIdentitySha256": "1e230c2ef01ff8120c3979715cc8896d61d66f880ac62747d5048e37067fd145",
       "expectedDurationSeconds": 555,
       "id": "gate/check-update-boundary",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -6989,6 +6992,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -7432,7 +7436,7 @@
       "executionIdentitySha256": "5e2b1ceb11cef9750a03446ae0a173c275509bb888314e915e69eaae340741b4",
       "expectedDurationSeconds": 600,
       "id": "gate/default-iteration-workflow",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -8515,6 +8519,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -9468,7 +9473,7 @@
       "executionIdentitySha256": "c817320e387b1ec8002b0fd78a4e5002538f6473da89297fc655dc0bcaf80691",
       "expectedDurationSeconds": 15,
       "id": "gate/engineering-gate-contract",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -10551,6 +10556,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -11286,7 +11292,7 @@
       "executionIdentitySha256": "3761df806061bdfee873be8acec17fddcce41ddf3e441e202df089765ad95dda",
       "expectedDurationSeconds": 1800,
       "id": "gate/full-selfhost-cutover-profile",
-      "inputIdentitySha256": "62d3e5575925d0d855408f2dc192ae58ea777a769147413adb4a34291aa818fa",
+      "inputIdentitySha256": "288f8e314c9593725523b9530c58b6df72e9895571ec852b474f5f0e3b940191",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -11734,6 +11740,7 @@
           "scripts/lib/profile_gate_timing.sh",
           "scripts/lib/profile_runtime_budget.py",
           "scripts/lib/release_bin.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/selfhost_closure_levels.py",
           "scripts/lib/selfhost_commit_authority.py",
           "scripts/lib/selfhost_effect_policy_composition.py",
@@ -12219,7 +12226,7 @@
       "executionIdentitySha256": "303530b24f96c457832fb24266018d226b9d537f7db1574c08b21dbe36683f12",
       "expectedDurationSeconds": 60,
       "id": "gate/gate-resource-telemetry",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -13302,6 +13309,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -15302,7 +15310,7 @@
       "executionIdentitySha256": "dcd7ac4d115f9c371997aacd153c442411e0281677cbbda102221e0ac8b9d5c5",
       "expectedDurationSeconds": 15,
       "id": "gate/generated-artifact-policy",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -16385,6 +16393,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -17406,7 +17415,7 @@
       "executionIdentitySha256": "76d21a90d7e95d468705171b07709ae4c77c20d22cb81650087f7fa28513f04a",
       "expectedDurationSeconds": 600,
       "id": "gate/gpu-stack-decoupling",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -18489,6 +18498,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -19042,7 +19052,7 @@
       "executionIdentitySha256": "4bdcf8ddef236ac27da09784311c4f258151057d54cdadb7a965c4053f6c8b66",
       "expectedDurationSeconds": 1800,
       "id": "gate/green-front-door",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -20125,6 +20135,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -21069,7 +21080,7 @@
       "executionIdentitySha256": "ac0c50fd8eb4a14b9cf362079c42cebab1f842023d718cd8861cb462acac5b0a",
       "expectedDurationSeconds": 15,
       "id": "gate/no-user-panics",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -22152,6 +22163,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -22800,7 +22812,7 @@
       "executionIdentitySha256": "5b143cfcf1449a0635d36469596994e7b31fbd1161547cdf39bce563e1ee3c23",
       "expectedDurationSeconds": 15,
       "id": "gate/prelude-capability-coverage",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -23883,6 +23895,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -25841,7 +25854,7 @@
       "executionIdentitySha256": "605aa59a4fc7df643fa1470e994534127f07bff8312bf30126bacfc3b5c26643",
       "expectedDurationSeconds": 600,
       "id": "gate/selfhost-boundary",
-      "inputIdentitySha256": "e8a063fddcd8e20219cafca81bc91c27c2a2ca44c303cd1eb164ff3619dcdfb8",
+      "inputIdentitySha256": "060b43bcab7f61208dd3ca349bbbd17dbcd201e1712da95d2e2d8cfd5c289e67",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -26236,6 +26249,7 @@
           "scripts/lib/generated_state.py",
           "scripts/lib/genesis_evidence_profile.py",
           "scripts/lib/genesis_evidence_verifier_vectors.py",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/selfhost_closure_levels.py",
           "scripts/lib/selfhost_commit_authority.py",
           "scripts/lib/selfhost_effect_policy_composition.py",
@@ -27423,7 +27437,7 @@
       "executionIdentitySha256": "1888cba939d96aad7946c85b0ea6df5d3ea02214fa5bf8fdf48386599eb33fb2",
       "expectedDurationSeconds": 600,
       "id": "gate/test-execution-profile-matrix",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -28506,6 +28520,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
@@ -28969,7 +28984,7 @@
       "executionIdentitySha256": "06bb1b108c6ae3ad34c9d24f41584d651c9df3f2bcccde29c34e7d6748b0b1e8",
       "expectedDurationSeconds": 600,
       "id": "gate/upgrade-plan-health",
-      "inputIdentitySha256": "8c95da4e0d5627c898160558004dcd100aa0684b9285a6acd72a8d75905e65a5",
+      "inputIdentitySha256": "9405bd0086b92337cec3378b3c7a7b9c4179481f0849075c5d5f14a5ec04db62",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -30052,6 +30067,7 @@
           "scripts/lib/roadmap_execution_manifest.py",
           "scripts/lib/roadmap_workloads.py",
           "scripts/lib/run_cached_health_gate.sh",
+          "scripts/lib/rust_test_source.py",
           "scripts/lib/rustsec_advisory_db.py",
           "scripts/lib/selfhost_artifact_cache.sh",
           "scripts/lib/selfhost_closure_levels.py",
