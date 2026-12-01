@@ -1,5 +1,4 @@
 use gc_coreform::{Term, TermOrdKey, hash_module, parse_module};
-use gc_effects::CapsPolicy;
 use gc_kernel::Value;
 
 pub(super) fn documented_host_abi_ops() -> Vec<String> {
@@ -33,14 +32,13 @@ pub(super) fn documented_host_abi_ops() -> Vec<String> {
     ops
 }
 
-pub(super) fn allow_policy_for(ops: &[String]) -> CapsPolicy {
+pub(super) fn allow_policy_source(ops: &[String]) -> String {
     let allow = ops
         .iter()
         .map(|op| format!("\"{op}\""))
         .collect::<Vec<_>>()
         .join(", ");
-    let toml = format!("allow = [{allow}]");
-    CapsPolicy::from_toml_str(&toml).expect("parse policy")
+    format!("allow = [{allow}]")
 }
 
 pub(super) fn mk_single_effect_program(op: &str) -> (Vec<Term>, [u8; 32]) {

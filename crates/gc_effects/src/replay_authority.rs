@@ -59,13 +59,19 @@ fn hash_hex(value: [u8; 32]) -> String {
     out
 }
 
-fn response_data(value: &Value) -> Term {
-    match value {
-        Value::Data(term) => term.as_ref().clone(),
-        // Scheduler metadata is derived only from unsealed response data. Sealed ERROR
-        // payloads remain opaque to that derivation, exactly as in the runtime boundary.
-        _ => Term::Nil,
-    }
+fn schedule_fields(term: &Term, fields: &[&str]) -> Term {
+    let Term::Map(values) = term else {
+        return Term::Nil;
+    };
+    Term::Map(
+        fields
+            .iter()
+            .filter_map(|name| {
+                let key = key(name);
+                values.get(&key).map(|value| (key, value.clone()))
+            })
+            .collect(),
+    )
 }
 
 fn logged_observation(entry: &EffectLogEntry) -> Term {
@@ -119,9 +125,16 @@ fn expected_observation(
     response: ResponseObservation<'_>,
 ) -> Term {
     let (status, response_term, response_hash, response_error) = match response {
-        ResponseObservation::Loaded { value, hash } => {
-            (":loaded", response_data(value), hash_bytes(hash), Term::Nil)
-        }
+        ResponseObservation::Loaded { value, hash } => (
+            ":loaded",
+            match value {
+                Value::Data(term) => schedule_fields(term, &[":task-id", ":channel-id"]),
+                // Scheduler observations do not open sealed responses.
+                _ => Term::Nil,
+            },
+            hash_bytes(hash),
+            Term::Nil,
+        ),
         ResponseObservation::LoadError(message) => (
             ":load-error",
             Term::Nil,
@@ -133,7 +146,13 @@ fn expected_observation(
     map([
         (":cont-h", hash_bytes(expected.continuation_hash)),
         (":op", Term::symbol(expected.op.to_string())),
-        (":payload", expected.payload.clone()),
+        (
+            ":payload",
+            schedule_fields(
+                expected.payload,
+                &[":task-id", ":channel-id", ":parent-task", ":scope"],
+            ),
+        ),
         (":payload-h", hash_bytes(expected.payload_hash)),
         (":req-h", hash_bytes(expected.request_hash)),
         (":resp-h", response_hash),

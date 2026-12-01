@@ -16,7 +16,7 @@ toc-depth: 2
 | [`AGENTS.md`](../AGENTS.md) | Genesis Program Working Agreement | md | `464c4ee4b34b` |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Changelog | md | `4651601f2821` |
 | [`README.md`](../README.md) | GenesisCode (v0.2) | md | `1e35a98061f7` |
-| [`ROADMAP.md`](../ROADMAP.md) | GenesisCode Roadmap: Agent-Native, Universal, Efficient, Self-Hosted, and Trustworthy | md | `32fbac98eaa1` |
+| [`ROADMAP.md`](../ROADMAP.md) | GenesisCode Roadmap: Agent-Native, Universal, Efficient, Self-Hosted, and Trustworthy | md | `94b109c27c95` |
 | [`feature_matrix.md`](../feature_matrix.md) | GenesisCode Feature Matrix (Audit Date: 2026-10-02) | md | `0048d74f4991` |
 | [`genesisCode.md`](../genesisCode.md) | Tab 1 | md | `49207fb2c47b` |
 | [`upgrade_plan.md`](../upgrade_plan.md) | GenesisCode active defects | md | `dce93664ec2b` |
@@ -61,7 +61,7 @@ toc-depth: 2
 | [`docs/program/EVIDENCE_FIXTURE_CLASSIFICATION_v0.1.json`](../docs/program/EVIDENCE_FIXTURE_CLASSIFICATION_v0.1.json) | genesis/evidence-fixture-classification-v0.1 | json | `d1aa20fa3652` |
 | [`docs/program/GENESISBENCH_TEMPORAL_EPOCH_AUDIT_v0.1.json`](../docs/program/GENESISBENCH_TEMPORAL_EPOCH_AUDIT_v0.1.json) | genesis/genesisbench-temporal-epoch-audit-v0.1 | json | `271f52604ade` |
 | [`docs/program/RELEASE_NOTES_v0.2.0.json`](../docs/program/RELEASE_NOTES_v0.2.0.json) | genesis/release-notes-v0.1 | json | `8a50719fe6f6` |
-| [`docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json`](../docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json) | genesis/roadmap-execution-manifest-v0.1 | json | `586b224ada16` |
+| [`docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json`](../docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json) | genesis/roadmap-execution-manifest-v0.1 | json | `93b74a96c2f7` |
 | [`docs/program/assurance_closures/do178c-a-org-independence-program.closure.json`](../docs/program/assurance_closures/do178c-a-org-independence-program.closure.json) | genesis/assurance-control-closure-bundle-v0.1 | json | `4d821d2aba34` |
 | [`docs/program/assurance_closures/do178c-b-authority-signoff.closure.json`](../docs/program/assurance_closures/do178c-b-authority-signoff.closure.json) | genesis/assurance-control-closure-bundle-v0.1 | json | `31533ffae41b` |
 | [`docs/program/assurance_closures/iec62304-c-qms-integration.closure.json`](../docs/program/assurance_closures/iec62304-c-qms-integration.closure.json) | genesis/assurance-control-closure-bundle-v0.1 | json | `68a9f4ee61ee` |
@@ -365,7 +365,7 @@ toc-depth: 2
 | [`docs/spec/SELFHOST_REFACTOR_PIPELINE_v0.1.md`](../docs/spec/SELFHOST_REFACTOR_PIPELINE_v0.1.md) | Selfhost Refactor Pipeline v0.1 | md | `62b53c440629` |
 | [`docs/spec/SELFHOST_REFS_AUTHORITY_v0.1.md`](../docs/spec/SELFHOST_REFS_AUTHORITY_v0.1.md) | Self-hosted reference authority v0.1 | md | `ed7c3e468c4d` |
 | [`docs/spec/SELFHOST_REFS_AUTHORITY_v0.1.schema.json`](../docs/spec/SELFHOST_REFS_AUTHORITY_v0.1.schema.json) | SELFHOST_REFS_AUTHORITY_v0.1.schema.json | schema | `57605f00a68c` |
-| [`docs/spec/SELFHOST_REPLAY_AUTHORITY_v0.1.md`](../docs/spec/SELFHOST_REPLAY_AUTHORITY_v0.1.md) | Self-host replay authority v0.1 | md | `89b3a999da62` |
+| [`docs/spec/SELFHOST_REPLAY_AUTHORITY_v0.1.md`](../docs/spec/SELFHOST_REPLAY_AUTHORITY_v0.1.md) | Self-host replay authority v0.1 | md | `2bef31ff4e04` |
 | [`docs/spec/SELFHOST_REPLAY_AUTHORITY_v0.1.schema.json`](../docs/spec/SELFHOST_REPLAY_AUTHORITY_v0.1.schema.json) | SELFHOST_REPLAY_AUTHORITY_v0.1.schema.json | schema | `11a2f6fa0e66` |
 | [`docs/spec/SELFHOST_SIGNING_AUTHORITY_v0.1.md`](../docs/spec/SELFHOST_SIGNING_AUTHORITY_v0.1.md) | Self-host signing authority v0.1 | md | `3b4241cb093b` |
 | [`docs/spec/SELFHOST_SIGNING_AUTHORITY_v0.1.schema.json`](../docs/spec/SELFHOST_SIGNING_AUTHORITY_v0.1.schema.json) | SELFHOST_SIGNING_AUTHORITY_v0.1.schema.json | schema | `b6846fc0d024` |

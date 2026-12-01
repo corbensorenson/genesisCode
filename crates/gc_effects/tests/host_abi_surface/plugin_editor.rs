@@ -1,9 +1,10 @@
-use super::common::{allow_policy_for, mk_single_effect_program, sealed_error_code};
+use super::common::{allow_policy_source, mk_single_effect_program, sealed_error_code};
 use crate::replay;
+use crate::replay_support::artifact;
 use gc_coreform::{hash_module, parse_module};
 use gc_effects::{CapsPolicy, Decision, EffectLog, run};
 use gc_kernel::{EvalCtx, eval_module, value_hash};
-use gc_prelude::build_prelude;
+use gc_prelude::{SelfhostBootstrapMode, build_prelude};
 
 #[test]
 fn editor_plugin_and_task_ops_are_replay_deterministic() {
@@ -15,7 +16,12 @@ fn editor_plugin_and_task_ops_are_replay_deterministic() {
         "editor/task::test-pkg".to_string(),
         "editor/task::typecheck-pkg".to_string(),
     ];
-    let policy = allow_policy_for(&ops);
+    let policy = CapsPolicy::from_toml_str_with_selfhost_authority(
+        &allow_policy_source(&ops),
+        SelfhostBootstrapMode::ArtifactOnly,
+        Some(artifact().as_path()),
+    )
+    .expect("parse artifact-backed policy");
 
     for op in ops {
         let (forms, h) = mk_single_effect_program(&op);

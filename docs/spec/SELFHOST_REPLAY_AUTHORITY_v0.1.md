@@ -46,6 +46,8 @@ Requests have kind `genesis/effect-replay-authority-request-v0.1`, version `1`, 
 - `:pure`: current index and entry count;
 - `:perform`: index, log version, closed expected observation, and either a closed logged observation or `nil`.
 
+For `:perform`, `:payload` supplies `:task-id`, `:channel-id`, `:parent-task`, and `:scope` when present. From an unsealed response map, `:response` supplies `:task-id` and `:channel-id` when present. The authority decides which fields apply to each operation. The payload and response hashes cover the complete values, and an accepted continuation receives the complete response.
+
 Results have kind `genesis/effect-replay-authority-result-v0.1`, version `1`, and exactly `:code`, `:kind`, `:message`, `:ok`, `:request-h`, and `:v`. `:request-h` is the lowercase canonical CoreForm hash of the exact request. Acceptance requires `:ok true` and nil code/message. Rejection requires `:ok false` and nonempty string code/message.
 
 ## Bounds and failure posture
