@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, List
@@ -332,11 +333,13 @@ def verify_pipeline(repo_root: Path, genesis_bin: Path, hash_bin: Path) -> tuple
     manifest_path = repo_root / MANIFEST_REL
     module_paths = parse_manifest_module_paths(manifest_path)
     assembled = assembled_module_text(repo_root, module_paths)
-    semantic_hash = vcs_hash_for_text(repo_root, hash_bin, assembled)
-
     with tempfile.TemporaryDirectory(prefix="selfhost-refactor-verify-") as td:
         artifact_path = Path(td) / "toolchain.gc"
-        build_selfhost_artifact(repo_root, genesis_bin, artifact_path)
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            semantic = executor.submit(vcs_hash_for_text, repo_root, hash_bin, assembled)
+            rebuild = executor.submit(build_selfhost_artifact, repo_root, genesis_bin, artifact_path)
+            semantic_hash = semantic.result()
+            rebuild.result()
         run_replay_smoke(repo_root, genesis_bin, artifact_path)
         artifact_hash = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
     return semantic_hash, artifact_hash

@@ -161,6 +161,9 @@ if not isinstance(ordinary_rc_expected_token_count, int) or ordinary_rc_expected
 resource_metering = policy.get("resource_metering")
 if not isinstance(resource_metering, dict):
     raise SystemExit("kernel-tcb-contract: resource_metering must be a table")
+resource_unit_test_file = resource_metering.get("unit_test_file")
+if not isinstance(resource_unit_test_file, str) or not resource_unit_test_file:
+    raise SystemExit("kernel-tcb-contract: resource_metering.unit_test_file must be a path")
 required_resource_source_markers = resource_metering.get("required_source_markers")
 required_resource_test_markers = resource_metering.get("required_test_markers")
 for label, values in {
@@ -293,7 +296,13 @@ missing_resource_source_markers = [
     marker for marker in required_resource_source_markers
     if marker not in combined_production_source
 ]
-resource_test_source = combined_production_source + "\n" + differential_text
+resource_unit_test_path = root / resource_unit_test_file
+if not resource_unit_test_path.is_file():
+    errors.append(f"missing-resource-unit-test-file:{resource_unit_test_file}")
+    resource_unit_test_text = ""
+else:
+    resource_unit_test_text = resource_unit_test_path.read_text(encoding="utf-8")
+resource_test_source = resource_unit_test_text + "\n" + differential_text
 missing_resource_test_markers = [
     marker for marker in required_resource_test_markers
     if marker not in resource_test_source
@@ -393,6 +402,7 @@ report = {
         "missing_safe_point_markers": missing_safe_point_markers,
     },
     "resource_metering": {
+        "unit_test_file": resource_unit_test_file,
         "required_source_markers": required_resource_source_markers,
         "required_test_markers": required_resource_test_markers,
         "missing_source_markers": missing_resource_source_markers,

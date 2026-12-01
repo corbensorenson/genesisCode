@@ -143,6 +143,7 @@ required_safe_point_markers = [
 ]
 
 [resource_metering]
+unit_test_file = "crates/gc_kernel/src/logical_heap/tests.rs"
 required_source_markers = [
   "max_alloc_units",
   "max_live_units",

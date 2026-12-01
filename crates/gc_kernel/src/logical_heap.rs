@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use gc_coreform::Term;
+use num_bigint::{BigInt, Sign};
 
 use crate::Shared;
 use crate::env::{Env, EnvFrame};
@@ -149,15 +150,25 @@ pub(crate) fn effect_request_allocation_units(op: &str, payload: &Term) -> u64 {
         .saturating_add(logical_term_units(payload))
 }
 
-pub(crate) fn logical_term_units(root: &Term) -> u64 {
+fn signed_integer_bytes(value: &BigInt) -> u64 {
+    let bits = value.bits();
+    // A negative power of two such as -128 fits in its magnitude byte width.
+    let fits_without_sign_byte = bits != 0
+        && bits.is_multiple_of(8)
+        && value.sign() == Sign::Minus
+        && value.trailing_zeros() == Some(bits - 1);
+    bits / 8 + u64::from(!fits_without_sign_byte)
+}
+
+pub(crate) fn logical_term_units(mut term: &Term) -> u64 {
     let mut units = 0u64;
-    let mut stack = vec![root];
-    while let Some(term) = stack.pop() {
+    let mut stack: Vec<&Term> = Vec::new();
+    loop {
         units = units.saturating_add(1);
         match term {
             Term::Nil | Term::Bool(_) => {}
             Term::Int(value) => {
-                units = units.saturating_add(value.to_signed_bytes_le().len() as u64);
+                units = units.saturating_add(signed_integer_bytes(value));
             }
             Term::Str(value) | Term::Symbol(value) => {
                 units = units.saturating_add(value.len() as u64);
@@ -167,8 +178,9 @@ pub(crate) fn logical_term_units(root: &Term) -> u64 {
             }
             Term::Pair(left, right) => {
                 units = units.saturating_add(2);
-                stack.push(left);
                 stack.push(right);
+                term = left;
+                continue;
             }
             Term::Vector(values) => {
                 units = units.saturating_add(values.len() as u64);
@@ -182,8 +194,11 @@ pub(crate) fn logical_term_units(root: &Term) -> u64 {
                 }
             }
         }
+        let Some(next) = stack.pop() else {
+            return units;
+        };
+        term = next;
     }
-    units
 }
 
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -368,58 +383,4 @@ pub(crate) fn logical_live_units(values: &[&Value], environments: &[&Env]) -> u6
 }
 
 #[cfg(test)]
-mod tests {
-    use std::sync::Arc;
-
-    use num_bigint::BigInt;
-
-    use super::*;
-    use crate::ValueVector;
-
-    #[test]
-    fn logical_term_and_constructor_units_are_exact() {
-        assert_eq!(logical_term_units(&Term::Nil), 1);
-        assert_eq!(logical_term_units(&Term::Int(BigInt::from(1))), 2);
-        assert_eq!(
-            logical_term_units(&Term::Pair(Box::new(Term::Nil), Box::new(Term::Bool(true)))),
-            5
-        );
-
-        let ledger = Arc::new(AllocationLedger::new());
-        ledger.set_limit(Some(u64::MAX));
-        assert_eq!(ledger.limit(), Some(u64::MAX));
-        {
-            let _guard = ActiveAllocationGuard::enter(ledger.clone());
-            let nil = Value::data(Term::Nil);
-            let _vector = Value::vector(ValueVector::from_iter([nil]));
-            let _integer = Value::int(1);
-        }
-        assert_eq!(ledger.observed(), 6);
-    }
-
-    #[test]
-    fn live_units_are_alias_representation_independent() {
-        let item = Value::data(Term::Nil);
-        let shared = Value::vector(ValueVector::from_iter([item.clone(), item]));
-        let copied = Value::vector(ValueVector::from_iter([
-            Value::data(Term::Nil),
-            Value::data(Term::Nil),
-        ]));
-        assert_eq!(logical_live_units(&[&shared], &[]), 10);
-        assert_eq!(
-            logical_live_units(&[&shared], &[]),
-            logical_live_units(&[&copied], &[])
-        );
-    }
-
-    #[test]
-    fn live_units_terminate_on_recursive_environment_cycles() {
-        let mut env = Env::empty();
-        let closure = Value::closure("x".to_string(), Term::symbol("x"), env.clone());
-        env.set_local("f", closure.clone());
-        assert_eq!(logical_live_units(&[&closure], &[]), 11);
-        drop(closure);
-        drop(env);
-        crate::cycle::collect_cycles();
-    }
-}
+mod tests;
