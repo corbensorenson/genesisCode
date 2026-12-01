@@ -66,7 +66,7 @@ fn eval_cexpr_runtime_inner(
                     ctx.coverage_statement_site_index(run_id, *statement_site)?;
                 }
                 if ctx.coverage_enabled() {
-                    ctx.coverage_hit(name, &value);
+                    ctx.coverage_hit(name, &value, cur_env.coverage_lookup(*resolution));
                 }
                 return Ok(value);
             }

@@ -1,15 +1,29 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::Env;
 use crate::error::{KernelError, KernelErrorKind};
 use crate::value::Value;
 use gc_coreform::Term;
 
 use super::EvalCtx;
 
+/// Check the owner of a resolved binding for execution observations.
+fn resolves_in(lookup: &Env, name: &str, expected: &Env) -> bool {
+    let mut current = Some(lookup.0.as_ref());
+    while let Some(frame) = current {
+        if frame.binds.borrow().contains_key(name) {
+            return std::ptr::eq(frame, expected.0.as_ref());
+        }
+        current = frame.parent.as_ref().map(|env| env.0.as_ref());
+    }
+    false
+}
+
 #[derive(Debug, Clone)]
 pub(super) struct CoverageState {
     tracked: BTreeSet<String>,
     hits: BTreeMap<String, u64>,
+    binding_scopes: Option<BTreeMap<String, Vec<Env>>>,
     decision_total: u64,
     decision_true: u64,
     decision_false: u64,
@@ -25,6 +39,7 @@ impl CoverageState {
         Self {
             tracked,
             hits: BTreeMap::new(),
+            binding_scopes: None,
             decision_total: 0,
             decision_true: 0,
             decision_false: 0,
@@ -100,6 +115,13 @@ impl EvalCtx {
         self.coverage = Some(CoverageState::new(tracked));
     }
 
+    /// Count reads of the selected binding owners, excluding lexical shadows.
+    pub fn enable_binding_coverage(&mut self, bindings: BTreeMap<String, Vec<Env>>) {
+        let mut coverage = CoverageState::new(bindings.keys().cloned().collect());
+        coverage.binding_scopes = Some(bindings);
+        self.coverage = Some(coverage);
+    }
+
     pub fn coverage_hits(&self) -> Option<&BTreeMap<String, u64>> {
         self.coverage.as_ref().map(|c| &c.hits)
     }
@@ -130,8 +152,17 @@ impl EvalCtx {
         self.coverage.is_some()
     }
 
-    pub(crate) fn coverage_hit(&mut self, sym: &str, value: &Value) {
+    pub(crate) fn coverage_hit(&mut self, sym: &str, value: &Value, lookup: Option<&Env>) {
         let Some(c) = &mut self.coverage else { return };
+        if let Some(bindings) = &c.binding_scopes {
+            if let Some(lookup) = lookup
+                && let Some(scopes) = bindings.get(sym)
+                && scopes.iter().any(|scope| resolves_in(lookup, sym, scope))
+            {
+                *c.hits.entry(sym.to_string()).or_insert(0) += 1;
+            }
+            return;
+        }
         if !c.tracked.contains(sym) {
             if let Some(frame) = c.decision_stack.last_mut()
                 && let Some(Term::Bool(b)) = value.as_data()

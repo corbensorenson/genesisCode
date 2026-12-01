@@ -10,6 +10,10 @@ use std::path::{Component, Path, PathBuf};
 #[path = "rooted_fs/scratch_native.rs"]
 mod scratch;
 
+#[path = "rooted_fs/workspace_documents.rs"]
+mod workspace_documents;
+pub use workspace_documents::WorkspaceDocuments;
+
 pub(crate) struct FsRoot {
     directory: Dir,
     base: PathBuf,

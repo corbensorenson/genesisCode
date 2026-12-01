@@ -275,6 +275,25 @@ fn run_one_test_with_frontend(
     limits: KernelLimits,
     frontend: &CoreformFrontend,
 ) -> Result<TestRun, ObligationError> {
+    let (run, _) =
+        observe_test_with_frontend(pkg_dir, manifest, modules, caps, id, limits, frontend, None)?;
+    Ok(run)
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "retain one isolated test execution path"
+)]
+fn observe_test_with_frontend(
+    pkg_dir: &Path,
+    manifest: &PackageManifest,
+    modules: &[LoadedModule],
+    caps: Option<&CapsPolicy>,
+    id: TestId,
+    limits: KernelLimits,
+    frontend: &CoreformFrontend,
+    tracked: Option<&BTreeSet<String>>,
+) -> Result<(TestRun, BTreeSet<String>), ObligationError> {
     let mut ctx = mk_eval_ctx(limits);
     let prelude = build_prelude(&mut ctx);
     let mut base = prelude.env;
@@ -293,7 +312,16 @@ fn run_one_test_with_frontend(
     let evals = eval_modules(&mut ctx, &base, modules)?;
     let pkg = PackageEval::from_modules(base, evals)?;
     ctx.reset_counters();
-    run_test_from_package(&mut ctx, &pkg, caps, id)
+    if let Some(symbols) = tracked {
+        ctx.enable_binding_coverage(pkg.binding_scopes(symbols));
+    }
+    let run = run_test_from_package(&mut ctx, &pkg, caps, id)?;
+    let hits = ctx
+        .coverage_hits()
+        .into_iter()
+        .flat_map(|hits| hits.keys().cloned())
+        .collect();
+    Ok((run, hits))
 }
 
 fn eval_package_once(

@@ -1,7 +1,8 @@
 use std::fs;
-use std::io;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
+use gc_kernel::{MemLimits, StepLimit};
 use gc_obligations::{CoreformFrontend, EvidenceStore};
 
 use crate::{CliError, EX_IO, cli_err};
@@ -52,13 +53,48 @@ fn outside_directory(path: &Path, package: &Path) -> Result<PathBuf, CliError> {
     Ok(resolved)
 }
 
+fn read_preview_input(path: &Path) -> io::Result<Vec<u8>> {
+    let path = gc_pkg::resolve_package_path(path)?;
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(libc::O_NONBLOCK);
+    }
+    let file = options.open(path)?;
+    let meta = file.metadata()?;
+    if !meta.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "preview input must be a regular file",
+        ));
+    }
+    let end = meta
+        .len()
+        .checked_add(1)
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "preview input is too large"))?;
+    let mut bytes = Vec::new();
+    file.take(end).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 != meta.len() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "preview input changed size during capture",
+        ));
+    }
+    Ok(bytes)
+}
+
 pub(crate) struct PackagePreview {
     scratch: PrivateDirectory,
     output: PrivateDirectory,
     pub(crate) evidence: EvidenceStore,
-    pub(crate) manifest: PathBuf,
+    pub(crate) snapshots: crate::agent_session::PackagePreviewSnapshots,
     pub(crate) log: PathBuf,
     pub(crate) caps_override: Option<PathBuf>,
+    pub(crate) frontend: CoreformFrontend,
+    toolchain_hash: Option<String>,
+    caps_hash: Option<String>,
 }
 
 impl PackagePreview {
@@ -110,33 +146,108 @@ impl PackagePreview {
             })
             .transpose()?;
         let scratch = PrivateDirectory::create(&temp_root, "genesis-candidate-")?;
-        let manifest =
-            crate::agent_session::materialize_package_preview(frontend, pkg, &scratch.path)?;
-        let caps_override = caps_override
-            .map(|policy| {
-                let input = gc_pkg::resolve_package_path(policy).map_err(preview_error)?;
-                if let Ok(relative) = input.strip_prefix(&package) {
-                    let captured = scratch.path.join("workspace").join(relative);
-                    if captured.is_file() {
-                        return Ok(captured);
-                    }
-                }
-                let captured = scratch.path.join("override.toml");
-                fs::copy(input, &captured).map_err(preview_error)?;
-                Ok(captured)
-            })
-            .transpose()?;
         let output = PrivateDirectory::create(&temp_root, "genesis-preview-")?;
         let evidence = EvidenceStore::open(&output.path).map_err(preview_error)?;
+
+        let mut frontend = frontend.clone();
+        let toolchain_hash = match &mut frontend {
+            CoreformFrontend::Selfhost(config) => match &mut config.artifact {
+                Some(path) => {
+                    let bytes = read_preview_input(path).map_err(preview_error)?;
+                    let captured = scratch.path.join("toolchain.gc");
+                    fs::write(&captured, &bytes).map_err(preview_error)?;
+                    *path = captured;
+                    Some(blake3::hash(&bytes).to_hex().to_string())
+                }
+                None => None,
+            },
+            CoreformFrontend::Rust => None,
+        };
+        let snapshots =
+            crate::agent_session::materialize_package_preview(&frontend, pkg, &scratch.path)?;
+        let (caps_override, caps_hash) = if let Some(policy) = caps_override {
+            let input = gc_pkg::resolve_package_path(policy).map_err(preview_error)?;
+            let source = input
+                .strip_prefix(&package)
+                .ok()
+                .map(|relative| parent(&snapshots.original).join(relative))
+                .filter(|captured| captured.is_file())
+                .unwrap_or(input);
+            let bytes = read_preview_input(&source).map_err(preview_error)?;
+            let captured = scratch.path.join("override.toml");
+            fs::write(&captured, &bytes).map_err(preview_error)?;
+            (
+                Some(captured),
+                Some(blake3::hash(&bytes).to_hex().to_string()),
+            )
+        } else {
+            (None, None)
+        };
         let log = external_log.unwrap_or_else(|| output.path.join("preview.gclog"));
         Ok(Self {
             scratch,
             output,
-            manifest,
+            snapshots,
             evidence,
             log,
             caps_override,
+            frontend,
+            toolchain_hash,
+            caps_hash,
         })
+    }
+
+    pub(crate) fn retain_execution_profile(
+        &self,
+        step_limit: StepLimit,
+        mem_limits: MemLimits,
+    ) -> Result<String, CliError> {
+        let retain =
+            |path: Option<&Path>, expected: Option<&str>| -> Result<Option<String>, CliError> {
+                match (path, expected) {
+                    (Some(path), Some(expected)) => {
+                        let bytes = read_preview_input(path).map_err(preview_error)?;
+                        let observed = self.evidence.put_bytes(&bytes).map_err(preview_error)?;
+                        if observed != expected {
+                            return Err(preview_error(
+                                "captured preview input changed before validation",
+                            ));
+                        }
+                        Ok(Some(observed))
+                    }
+                    (None, None) => Ok(None),
+                    _ => Err(preview_error("missing captured preview input")),
+                }
+            };
+        let frontend = match &self.frontend {
+            CoreformFrontend::Rust => serde_json::json!({"name": "rust-parity"}),
+            CoreformFrontend::Selfhost(config) => serde_json::json!({
+                "name": "selfhost",
+                "bootstrap_mode": crate::bootstrap_mode_label(config.bootstrap_mode),
+                "artifact": retain(config.artifact.as_deref(), self.toolchain_hash.as_deref())?,
+            }),
+        };
+        let profile = serde_json::json!({
+            "kind": "genesis/package-preview-profile-v0.1",
+            "version": env!("CARGO_PKG_VERSION"),
+            "frontend": frontend,
+            "backend": "compiled",
+            "host_observation": "pure",
+            "caps_override": retain(self.caps_override.as_deref(), self.caps_hash.as_deref())?,
+            "step_limit": step_limit.resolve(),
+            "memory": {
+                "alloc_units": mem_limits.max_alloc_units,
+                "live_units": mem_limits.max_live_units,
+                "pair_cells": mem_limits.max_pair_cells,
+                "vec_len": mem_limits.max_vec_len,
+                "map_len": mem_limits.max_map_len,
+                "bytes_len": mem_limits.max_bytes_len,
+                "string_len": mem_limits.max_string_len,
+            },
+        });
+        self.evidence
+            .put_bytes(crate::json_canonical_string(&profile).as_bytes())
+            .map_err(preview_error)
     }
 
     pub(crate) fn finish(mut self, log: &str) -> Result<(), CliError> {

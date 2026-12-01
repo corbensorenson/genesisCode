@@ -87,6 +87,10 @@ impl CompiledModuleCells {
         Self::new(&[], Env::empty())
     }
 
+    pub(crate) fn binding_env(&self) -> &Env {
+        &self.bindings
+    }
+
     pub(super) fn get(&self, slot: u32) -> Option<Value> {
         let slot = usize::try_from(slot).ok()?;
         self.bindings.get(self.names.get(slot)?)

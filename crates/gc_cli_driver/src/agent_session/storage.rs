@@ -193,7 +193,7 @@ fn validated_snapshot_input(
     Ok((relative, canonical))
 }
 
-fn blob_identity(bytes: &[u8]) -> String {
+pub(super) fn blob_identity(bytes: &[u8]) -> String {
     let mut hasher = blake3::Hasher::new();
     hasher.update(b"GCv0.2\0agent-session-blob-v0.1\0");
     hasher.update(bytes);
@@ -395,6 +395,12 @@ pub(super) fn capture_snapshot(
         package_manifest,
         session,
     )
+    .map(|closure| closure.snapshot)
+}
+
+pub(super) struct PackageClosure {
+    pub(super) snapshot: WorkspaceSnapshot,
+    pub(super) manifests: BTreeSet<String>,
 }
 
 pub(super) fn capture_package_closure(
@@ -403,7 +409,7 @@ pub(super) fn capture_package_closure(
     source_root: &Path,
     package_manifest: &str,
     session: &str,
-) -> Result<WorkspaceSnapshot, CliError> {
+) -> Result<PackageClosure, CliError> {
     let source_root = gc_pkg::resolve_package_path(source_root).map_err(|error| {
         session_error(
             "session/snapshot-read",
@@ -422,6 +428,7 @@ pub(super) fn capture_package_closure(
     // manifest once, and charge files shared by multiple packages only once.
     let mut manifests = BTreeSet::from([source_root.join(package_manifest)]);
     let mut visited = BTreeSet::new();
+    let mut manifest_paths = BTreeSet::new();
     while let Some(path) = manifests.pop_first() {
         if !visited.insert(path.clone()) {
             continue;
@@ -432,6 +439,7 @@ pub(super) fn capture_package_closure(
             &path, &bytes, frontend,
         )
         .map_err(|error| session_error("session/package-invalid", error.to_string(), session))?;
+        manifest_paths.insert(record.path);
         for module in &manifest.modules {
             capture.file(&package_root.join(&module.path), MAX_SNAPSHOT_BYTES)?;
         }
@@ -483,7 +491,10 @@ pub(super) fn capture_package_closure(
             session,
         )
     })?;
-    Ok(snapshot)
+    Ok(PackageClosure {
+        snapshot,
+        manifests: manifest_paths,
+    })
 }
 
 pub(super) fn load_snapshot(

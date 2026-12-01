@@ -173,6 +173,25 @@ fn agent_session_stages_tests_and_explicitly_applies_a_verified_snapshot() {
     .expect("read isolated module");
     assert!(isolated.contains("agent/session::value_v2"));
 
+    // Retain the durable state left by a writer that died after replacing
+    // one file. The next session command must reconcile it under the lock.
+    let journal = root.join(".genesis/agent-sessions/apply.journal.json");
+    fs::write(
+        &journal,
+        serde_json::to_vec(&serde_json::json!({
+            "schema": "genesis/agent-session-apply-journal-v0.1",
+            "base": base,
+            "candidate": stage["data"]["current_snapshot"],
+            "owner": "candidate-a",
+            "approval": null,
+            "committed": false
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(root.join("a.gc"), isolated.as_bytes()).unwrap();
+    fs::write(root.join("notes.txt"), "independent edit").unwrap();
+
     let test = json_command(
         root,
         &[
@@ -190,6 +209,13 @@ fn agent_session_stages_tests_and_explicitly_applies_a_verified_snapshot() {
             .and_then(serde_json::Value::as_bool),
         Some(true)
     );
+
+    assert_eq!(fs::read(root.join("a.gc")).unwrap(), original_a);
+    assert_eq!(
+        fs::read_to_string(root.join("notes.txt")).unwrap(),
+        "independent edit"
+    );
+    assert!(!journal.exists());
 
     let apply = json_command(
         root,
@@ -366,8 +392,10 @@ fn agent_session_rejects_stale_live_state_without_overwriting_it() {
         "(def user/concurrent-change 99)\n"
     );
     assert!(
-        !root.join(".genesis/agent-sessions/apply.lock").exists(),
-        "apply lock must be reaped after rejection"
+        !root
+            .join(".genesis/agent-sessions/apply.journal.json")
+            .exists(),
+        "a stale base must be rejected before starting a write journal"
     );
 }
 

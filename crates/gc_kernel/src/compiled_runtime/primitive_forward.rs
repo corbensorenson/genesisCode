@@ -141,7 +141,7 @@ fn replay_forwarded_var(
         ctx.coverage_statement_site_index(run_id, forwarded.statement_site)?;
     }
     if ctx.coverage_enabled() {
-        ctx.coverage_hit(&forwarded.name, &value);
+        ctx.coverage_hit(&forwarded.name, &value, None);
     }
     Ok(value)
 }

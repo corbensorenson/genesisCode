@@ -35,6 +35,7 @@ struct ModuleEval {
     env: Env,
     defined: BTreeMap<String, Value>,
     exports: Vec<String>,
+    export_scope: Option<Env>,
 }
 
 #[derive(Debug, Clone)]
@@ -285,7 +286,11 @@ pub fn test_package_with_step_limit_and_frontend(
 #[derive(Clone, Copy)]
 pub enum PackageTestExecution<'a> {
     Live,
-    Preview(&'a EvidenceStore),
+    Proposal {
+        store: &'a EvidenceStore,
+        original_manifest: &'a Path,
+        changed_modules: &'a BTreeMap<String, ([u8; 32], [u8; 32])>,
+    },
 }
 
 pub fn test_package_with_execution(
@@ -305,7 +310,7 @@ pub fn test_package_with_execution(
     };
     let store = match execution {
         PackageTestExecution::Live => EvidenceStore::open(&pkg_dir)?,
-        PackageTestExecution::Preview(store) => store.clone(),
+        PackageTestExecution::Proposal { store, .. } => store.clone(),
     };
 
     let policy_path = caps_override
@@ -351,7 +356,7 @@ pub fn test_package_with_execution(
             }
             (Some(&caps), Some(key))
         }
-        PackageTestExecution::Preview(_) => (None, None),
+        PackageTestExecution::Proposal { .. } => (None, None),
     };
     let test_runs =
         run_tests_with_frontend(&pkg_dir, &manifest, &modules, test_host, limits, &frontend)?;
@@ -445,9 +450,25 @@ pub fn test_package_with_execution(
             "core/obligation::stage1-validation" => {
                 obligation_stage1_validation(&store, &manifest, &modules, &frontend, limits)
             }
-            "core/obligation::translation-validation" => obligation_translation_validation(
-                &store, &pkg_dir, &manifest, &modules, test_host, &test_runs, limits, &frontend,
-            ),
+            "core/obligation::translation-validation" => match execution {
+                PackageTestExecution::Proposal {
+                    original_manifest,
+                    changed_modules,
+                    ..
+                } => crate::obligation_translation::validate_proposed_translation(
+                    &store,
+                    original_manifest,
+                    changed_modules,
+                    &manifest,
+                    &modules,
+                    &test_runs,
+                    limits,
+                    &frontend,
+                ),
+                PackageTestExecution::Live => obligation_translation_validation(
+                    &store, &pkg_dir, &manifest, &modules, test_host, &test_runs, limits, &frontend,
+                ),
+            },
             "core/obligation::gfx-golden-images" => obligation_gfx::obligation_gfx_golden_images(
                 &store, &pkg_dir, &manifest, &modules, &frontend, limits,
             ),

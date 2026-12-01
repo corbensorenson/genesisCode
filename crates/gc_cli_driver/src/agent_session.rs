@@ -1,7 +1,13 @@
+#[cfg(not(target_os = "wasi"))]
 #[path = "agent_session/apply.rs"]
+mod apply;
+#[cfg(target_os = "wasi")]
+#[path = "agent_session/apply_wasi.rs"]
 mod apply;
 #[path = "agent_session/model.rs"]
 mod model;
+#[path = "agent_session/proposal.rs"]
+mod proposal;
 #[path = "agent_session/storage.rs"]
 mod storage;
 
@@ -11,7 +17,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use super::*;
-use apply::{acquire_apply_lock, apply_snapshot};
+use apply::ApplyWorkspace;
 use model::{
     PatchRecord, SESSION_SCHEMA, SessionRecord, SessionStatus, VerificationRecord,
     WorkspaceSnapshot,
@@ -21,23 +27,17 @@ use storage::{
     resolve_paths, save_state, snapshot_contains,
 };
 
-/// Populate a fresh transaction workspace from a verified closure, including nested packages.
-pub(crate) fn materialize_package_preview(
-    frontend: &gc_obligations::CoreformFrontend,
-    pkg: &Path,
-    private_root: &Path,
-) -> Result<PathBuf, CliError> {
-    let name = package_manifest_name(pkg)?;
-    let parent = pkg
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    let store_root = private_root.join("snapshot");
-    let workspace = private_root.join("workspace");
-    let snapshot =
-        storage::capture_package_closure(frontend, &store_root, parent, &name, "self-optimize")?;
-    materialize_snapshot(&store_root, &snapshot, &workspace, "self-optimize")?;
-    Ok(workspace.join(name))
+pub(crate) use proposal::{
+    PackagePreviewSnapshots, materialize_package_preview, recover_package_apply,
+};
+
+#[cfg_attr(
+    target_os = "wasi",
+    allow(dead_code, reason = "WASI rejects workspace apply at lock acquisition")
+)]
+enum ApplyAuthority<'a> {
+    Session(&'a SessionRecord),
+    Proposal(&'a str),
 }
 
 pub(crate) use storage::write_atomic;
@@ -180,6 +180,12 @@ fn session_obligation_error(error: gc_obligations::ObligationError, session: &st
 
 fn begin(cli: &Cli, pkg: &Path, session: &str) -> Result<CmdOut, CliError> {
     let paths = resolve_paths(cli, pkg, session)?;
+    #[cfg(not(target_os = "wasi"))]
+    let _workspace = {
+        let workspace = ApplyWorkspace::acquire(&paths, session)?;
+        workspace.recover(&paths)?;
+        workspace
+    };
     if paths.state_path.exists() {
         return Err(session_error(
             "session/already-exists",
@@ -237,6 +243,12 @@ fn stage(
     caps: Option<&Path>,
 ) -> Result<CmdOut, CliError> {
     let paths = resolve_paths(cli, pkg, session)?;
+    #[cfg(not(target_os = "wasi"))]
+    let _workspace = {
+        let workspace = ApplyWorkspace::acquire(&paths, session)?;
+        workspace.recover(&paths)?;
+        workspace
+    };
     let mut state = load_state(&paths, session)?;
     require_open(&state)?;
     let before = load_snapshot(&paths, &state.current_snapshot, session)?;
@@ -342,6 +354,12 @@ fn test_session(
     caps: Option<&Path>,
 ) -> Result<CmdOut, CliError> {
     let paths = resolve_paths(cli, pkg, session)?;
+    #[cfg(not(target_os = "wasi"))]
+    let _workspace = {
+        let workspace = ApplyWorkspace::acquire(&paths, session)?;
+        workspace.recover(&paths)?;
+        workspace
+    };
     let mut state = load_state(&paths, session)?;
     require_open(&state)?;
     let current = load_snapshot(&paths, &state.current_snapshot, session)?;
@@ -395,43 +413,19 @@ fn test_session(
     )
 }
 
-fn rollback_to_base(
-    cli: &Cli,
-    paths: &storage::SessionPaths,
-    current: &WorkspaceSnapshot,
-    base: &WorkspaceSnapshot,
-    package_manifest: &str,
-    session: &str,
-) -> Result<(), CliError> {
-    apply_snapshot(paths, current, base, session).map_err(|_| {
-        session_error(
-            "session/rollback-failed",
-            "transaction rollback could not restore the captured base",
-            session,
-        )
-    })?;
-    let restored = capture_snapshot(cli, paths, &paths.live_root, package_manifest, session)
-        .map_err(|_| {
-            session_error(
-                "session/rollback-failed",
-                "transaction rollback result could not be verified",
-                session,
-            )
-        })?;
-    if restored.identity != base.identity {
-        return Err(session_error(
-            "session/rollback-failed",
-            "transaction rollback did not reproduce the captured base",
-            session,
-        ));
-    }
-    Ok(())
-}
-
 fn apply(cli: &Cli, pkg: &Path, session: &str) -> Result<CmdOut, CliError> {
     let paths = resolve_paths(cli, pkg, session)?;
-    let _lock = acquire_apply_lock(&paths, session)?;
-    let mut state = load_state(&paths, session)?;
+    let workspace = ApplyWorkspace::acquire(&paths, session)?;
+    let recovered = workspace.recover(&paths)?;
+    let state = load_state(&paths, session)?;
+    if recovered.as_deref() == Some(session) {
+        return output(
+            cli,
+            "genesis/agent-session-apply-v0.1",
+            EX_OK,
+            state_data(&state),
+        );
+    }
     require_open(&state)?;
     let verification = state.verification.as_ref().ok_or_else(|| {
         session_error(
@@ -477,64 +471,46 @@ fn apply(cli: &Cli, pkg: &Path, session: &str) -> Result<CmdOut, CliError> {
             session,
         ));
     }
-    apply_snapshot(&paths, &base, &current, session)?;
-    let applied = match capture_snapshot(
-        cli,
+    workspace.apply(
         &paths,
-        &paths.live_root,
-        &state.package_manifest,
-        session,
-    ) {
-        Ok(applied) => applied,
-        Err(error) => {
-            rollback_to_base(
+        &base,
+        &current,
+        ApplyAuthority::Session(&state),
+        || {
+            let applied = capture_snapshot(
                 cli,
                 &paths,
-                &current,
-                &base,
+                &paths.live_root,
                 &state.package_manifest,
                 session,
             )?;
-            return Err(error);
-        }
-    };
-    if applied.identity != current.identity {
-        rollback_to_base(
-            cli,
-            &paths,
-            &current,
-            &base,
-            &state.package_manifest,
-            session,
-        )?;
-        return Err(session_error(
-            "session/apply-mismatch",
-            "live package does not match the verified transaction snapshot after apply",
-            session,
-        ));
-    }
-    state.status = SessionStatus::Applied;
-    if let Err(error) = save_state(&paths, &state) {
-        rollback_to_base(
-            cli,
-            &paths,
-            &current,
-            &base,
-            &state.package_manifest,
-            session,
-        )?;
-        return Err(error);
-    }
+            if applied.identity != current.identity {
+                return Err(session_error(
+                    "session/apply-mismatch",
+                    "live package does not match the verified transaction snapshot after apply",
+                    session,
+                ));
+            }
+            Ok(())
+        },
+    )?;
+    let applied_state = load_state(&paths, session)?;
     output(
         cli,
         "genesis/agent-session-apply-v0.1",
         EX_OK,
-        state_data(&state),
+        state_data(&applied_state),
     )
 }
 
 fn abort(cli: &Cli, pkg: &Path, session: &str) -> Result<CmdOut, CliError> {
     let paths = resolve_paths(cli, pkg, session)?;
+    #[cfg(not(target_os = "wasi"))]
+    let _workspace = {
+        let workspace = ApplyWorkspace::acquire(&paths, session)?;
+        workspace.recover(&paths)?;
+        workspace
+    };
     let mut state = load_state(&paths, session)?;
     require_open(&state)?;
     state.status = SessionStatus::Aborted;

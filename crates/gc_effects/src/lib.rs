@@ -50,6 +50,8 @@ pub use crate::log::{
 };
 pub use crate::policy::{CapsPolicy, OpPolicy};
 pub use crate::refs::{RefEntry, RefsDb, SetResult};
+#[cfg(not(target_os = "wasi"))]
+pub use crate::rooted_fs::WorkspaceDocuments;
 pub use crate::runner::{RunResult, replay_with_selfhost_authority, run};
 #[cfg(any(test, feature = "parity-oracle"))]
 pub use crate::runner::{replay, replay_with_store};

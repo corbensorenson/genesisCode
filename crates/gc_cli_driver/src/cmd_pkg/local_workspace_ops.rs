@@ -118,50 +118,28 @@ pub(super) fn cmd_pkg_local_workspace_ops(
             caps: pcaps,
             dry_run,
         } => {
-            let preview = if *dry_run {
-                Some(crate::pkg_preview::PackagePreview::prepare(
-                    pkg,
-                    log,
-                    frontend,
-                    caps,
-                    pcaps.as_deref(),
-                )?)
-            } else {
-                None
-            };
-            let (manifest, validation_caps) = preview
-                .as_ref()
-                .map_or((pkg.as_path(), pcaps.as_deref()), |p| {
-                    (p.manifest.as_path(), p.caps_override.as_deref())
-                });
-            let local = pkg_self_opt::handle_self_optimize(
-                manifest,
+            if !dry_run {
+                crate::agent_session::recover_package_apply(pkg)?;
+            }
+            let preview = crate::pkg_preview::PackagePreview::prepare(
                 pkg,
-                validation_caps,
+                log,
                 frontend,
+                caps,
+                pcaps.as_deref(),
+            )?;
+            let local = pkg_self_opt::handle_self_optimize(
+                pkg,
+                *dry_run,
                 resolved_step_limit(cli),
                 resolved_mem_limits(cli),
-                preview.as_ref().map(|p| &p.evidence),
-            )
-            .map_err(|e| cli_err(EX_OBLIGATIONS, "pkg/self-optimize", e))?;
-            let preview_store = preview
-                .as_ref()
-                .map(|p| p.evidence.root_dir().to_path_buf());
+                &preview,
+            )?;
+            let preview_store = Some(preview.evidence.root_dir().to_path_buf());
             let log_obj = pkg_workspace_ops::empty_log(local.program_hash);
             let log_bytes = log_obj.to_string_canonical() + "\n";
-            let log_path = if let Some(p) = preview {
-                let log_path = p.log.clone();
-                p.finish(&log_bytes)?;
-                log_path
-            } else {
-                let log_path = log
-                    .map(PathBuf::from)
-                    .unwrap_or_else(|| default_log_path(local.log_op));
-                std::fs::write(&log_path, log_bytes)
-                    .with_context(|| format!("write {}", log_path.display()))
-                    .map_err(|e| cli_err(EX_IO, "io/write", format!("{e}")))?;
-                log_path
-            };
+            let log_path = preview.log.clone();
+            preview.finish(&log_bytes)?;
             let value_v = Value::data(local.value.clone());
             let ok = extract_pkg_ok_bool(&value_v).unwrap_or(true);
             let exit_code = if ok { EX_OK } else { EX_OBLIGATIONS };

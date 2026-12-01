@@ -153,6 +153,14 @@ impl RuntimeEnv {
         self
     }
 
+    fn coverage_lookup(&self, resolution: VarResolution) -> Option<&Env> {
+        match resolution {
+            VarResolution::Local { .. } => None,
+            VarResolution::Module { .. } => Some(self.module.binding_env()),
+            VarResolution::External => Some(&self.external),
+        }
+    }
+
     fn local_get(&self, depth: u16, slot: u16) -> Option<Value> {
         if slot != 0 {
             return None;

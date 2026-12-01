@@ -19,7 +19,8 @@ fn write_pkg(dir: &Path) {
 name = "mini"
 version = "0.1.0"
 dependencies = []
-obligations = []
+obligations = ["core/obligation::unit-tests"]
+tests = ["mini::tests"]
 
 [[modules]]
 path = "lib.gc"
@@ -30,7 +31,7 @@ path = "lib.gc"
         dir.join("lib.gc"),
         r#"
 (def mini::x (prim int/add 1 0))
-mini::x
+(def mini::tests {"value" {:body (fn (_) mini::x) :expect 1}})
 "#,
     )
     .unwrap();
