@@ -4,7 +4,7 @@
     "runtimeGateClaims": "requirements-only-unverified",
     "unqualifiedCapabilityRule": "L5 on every tier-1 platform with immutable E3 or E4 evidence"
   },
-  "contentIdentitySha256": "7aa42c112d81160910b6053c678d9f98c46399f91006ee6b0a5fae51c29a4662",
+  "contentIdentitySha256": "1d4856dc4883b3a21f0138c8a2dcf83f97e32cfd21b61d2054e35391c6e9195b",
   "kind": "genesis/release-notes-v0.1",
   "releaseTrain": "0.2.0",
   "sections": {
@@ -1775,11 +1775,11 @@
           "gitPackageRecords": 0,
           "path": "Cargo.lock",
           "pathOrWorkspacePackageRecords": 18,
-          "registryPackageRecords": 454,
+          "registryPackageRecords": 453,
           "schemaVersion": 4,
-          "sha256": "f4d89be9f5458382e35ce3d4f1ce5d783853e06f8afbdb78cf5e6d397c717535",
-          "totalPackageRecords": 472,
-          "uniquePackageIdentities": 472
+          "sha256": "a3133af93f5fa00056e65357ceffbd2ab92344f126048e63c4d216bda1988b8e",
+          "totalPackageRecords": 471,
+          "uniquePackageIdentities": 471
         },
         {
           "gitPackageRecords": 0,
@@ -2733,7 +2733,7 @@
     }
   },
   "sourceIdentities": {
-    "Cargo.lock": "f4d89be9f5458382e35ce3d4f1ce5d783853e06f8afbdb78cf5e6d397c717535",
+    "Cargo.lock": "a3133af93f5fa00056e65357ceffbd2ab92344f126048e63c4d216bda1988b8e",
     "Cargo.toml": "36566f84c9351572596298906707431245352296c7718aa1035087f61d83ab32",
     "deny.toml": "efdae31392b03f5228bd48e96eb14ef718520ae19b4d9de064ef9ed1c19978e5",
     "docs/program/EVIDENCE_FIXTURE_CLASSIFICATION_v0.1.json": "d1aa20fa3652cf7cc5a122bea2c8e7d212c52009aea716fe2ce790617d91e109",

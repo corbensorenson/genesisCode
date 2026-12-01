@@ -34,8 +34,8 @@ gc_registry = { path = "../gc_registry" }
 gc_opt = { path = "../gc_opt" }
 
 [target.'cfg(not(target_os = "wasi"))'.dependencies]
-cap-std = "=4.0.3"
-cap-fs-ext = "=4.0.3"
+cap-std = "=3.4.6"
+cap-fs-ext = "=3.4.6"
 fs2 = "0.4"
 crossterm = "0.28"
 notify = "6"

@@ -9,7 +9,7 @@
   },
   "input_identities": {
     "policy_sha256": "33ed65bf4b725f7359a923b15df27929dd1f28445d2469e982557b0a28fc5cee",
-    "roadmap_sha256": "94b109c27c95d95fbadb5f248f33cdb7038ccdafe5d333b65144654be14b99a2",
+    "roadmap_sha256": "9a126d36064c3eaee6893e860b196ac0902beebed73738ff7cc4ada380dd70dd",
     "schema_sha256": "89c0e0733837cdba5518fece3a6609af0a9ddb05d470a534c0d0baeb202a5b88"
   },
   "kind": "genesis/roadmap-execution-manifest-v0.1",
@@ -1416,7 +1416,7 @@
             "scripts/check_release_smoke.sh"
           ],
           "completed_date": "2026-07-10",
-          "input_identity": "version-surface-bundle-sha256:5318c2fd790e89cef12df3209c12e24435542332908e3d7d6487deb3e5636d6f"
+          "input_identity": "version-surface-bundle-sha256:85f763498d3ea10ccd38490bfe6154a75eed95a95f288d6720f68fe99eeb9f6d"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -2744,7 +2744,7 @@
             "scripts/check_release_notes.sh"
           ],
           "completed_date": "2026-07-11",
-          "input_identity": "release-notes-bundle-sha256:5690a274cf99b5cc0c43913202f8b662eab03d6aae046806946e6f0d57915177"
+          "input_identity": "release-notes-bundle-sha256:eac14a564298d7c3b0e4d59f09c495ff9f3d922031e79234b26eabe5b5693dc9"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -2820,7 +2820,7 @@
             "scripts/check_gc_agent_profile.sh"
           ],
           "completed_date": "2026-07-11",
-          "input_identity": "gc-agent-profile-bundle-sha256:fdc1f510b6980c692e179c0e46cedc6663117cc42830a5965339f69eb6314571"
+          "input_identity": "gc-agent-profile-bundle-sha256:be3f10830f577a4a6d5254098c47503ebc3520133cff90f3d2e2ff0d1f3332d9"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3798,7 +3798,7 @@
             "scripts/check_cli_diagnostics_contract.sh"
           ],
           "completed_date": "2026-07-14",
-          "input_identity": "mcp-interface-bundle-sha256:aff1e25a7f3ca9505a9b8ed825807271cbd93bfff2715f6213975f6deb1b4a0e"
+          "input_identity": "mcp-interface-bundle-sha256:aeda671153f6d7e48c16aa572f04ed4586817ec1bbb25384dd6ce6e66ec67636"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
@@ -3951,7 +3951,7 @@
             "scripts/check_cli_diagnostics_contract.sh"
           ],
           "completed_date": "2026-07-14",
-          "input_identity": "agent-session-resources-bundle-sha256:3da2cb1773e9142d0f501324346def181cb79918e788d23ae1cb715b8709f11e"
+          "input_identity": "agent-session-resources-bundle-sha256:254cd181a808f97bfd3f1493279775f4dd2997bf9b69a52ee63d5716ddac6e8d"
         },
         "independent_verification_required": true,
         "manifest_can_authorize_completion": false,
