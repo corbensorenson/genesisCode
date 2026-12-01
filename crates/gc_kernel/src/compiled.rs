@@ -207,6 +207,26 @@ impl RuntimeEnv {
     fn external_for_capture(&self, plan: &ClosureCapturePlan) -> Env {
         self.external.capture(&plan.external_names)
     }
+
+    fn capture_closure(
+        &self,
+        param: &str,
+        body_term: &Term,
+        body: &Arc<CExpr>,
+        plan: &ClosureCapturePlan,
+        primitive_forward_plan: Option<Arc<compiled_runtime::PrimitiveForwardPlan>>,
+    ) -> Result<Value, KernelError> {
+        Ok(Value::compiled_closure(crate::value::CompiledClosureData {
+            param: param.into(),
+            body: body_term.clone(),
+            body_c: crate::value::CompiledExpr::new(body.clone(), self.coverage_sites.clone()),
+            env: self.external_for_capture(plan),
+            compiled_env: Some(self.lexical_for_capture(plan)?),
+            module_env: Some(self.module.clone()),
+            free_names: plan.free_names.clone(),
+            primitive_forward_plan,
+        }))
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -259,6 +279,7 @@ pub(crate) struct ClosureCapturePlan {
     lexical_depths: BTreeSet<usize>,
     lexical_names: Arc<BTreeMap<String, usize>>,
     external_names: BTreeSet<String>,
+    free_names: Arc<BTreeSet<String>>,
 }
 
 impl ClosureCapturePlan {
@@ -279,12 +300,16 @@ fn collect_compiled_captures(expr: &Arc<CExpr>, introduced: usize, plan: &mut Cl
                 if depth >= introduced {
                     plan.lexical_depths.insert(depth - introduced);
                     Arc::make_mut(&mut plan.lexical_names).insert(name.clone(), depth - introduced);
+                    Arc::make_mut(&mut plan.free_names).insert(name.clone());
                 }
             }
             VarResolution::External => {
                 plan.external_names.insert(name.clone());
+                Arc::make_mut(&mut plan.free_names).insert(name.clone());
             }
-            VarResolution::Module { .. } => {}
+            VarResolution::Module { .. } => {
+                Arc::make_mut(&mut plan.free_names).insert(name.clone());
+            }
         },
         CExpr::Map(entries) => {
             for (_, value) in entries {

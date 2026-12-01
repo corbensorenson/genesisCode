@@ -1,5 +1,5 @@
 {
-  "contentIdentitySha256": "dbb827bbd524d71b62224a42860a99e54d850e7a6b40aca6949745134a14be4a",
+  "contentIdentitySha256": "6fcb834479df993b4a2e37e3d6f44fc9cfd2a31e0f91d3883105714540c01169",
   "corpusId": "GC-AGENT-CORPUS-v0.1",
   "entries": [
     {
@@ -49,7 +49,7 @@
         {
           "path": "examples/agent_benchmark_reproducibility/invocation/request.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "4e7deea7a9152048ad585396a4a1137d884217b212a22470a26d5790a79f1038",
+          "sha256": "169da3dc7f34e78f1b30a97ef3a700476660f4b1df6450c3385d973c1804a98a",
           "spdx": "Apache-2.0"
         },
         {
@@ -61,13 +61,13 @@
         {
           "path": "examples/agent_benchmark_reproducibility/model-effect.gclog",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "7ea67730ed42a5a6cecee8de9db33d1d44f9424fbe092e4e3ee5eb3eb57f8a23",
+          "sha256": "52b987fc618700262458ec2db6a0ce367c7f43581a9f9da4eab29cc46beda0c0",
           "spdx": "Apache-2.0"
         },
         {
           "path": "examples/agent_benchmark_reproducibility/model_effect.gc",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "8c1712b60abcd8468be607317f94106bb2a009f5145a2a3506db5ff584d59a11",
+          "sha256": "212b64b6e99b1cd970c55652fbe5008374e1a6a87008955b3d7d7ade0aa23873",
           "spdx": "Apache-2.0"
         },
         {
@@ -97,19 +97,19 @@
         {
           "path": "examples/agent_benchmark_reproducibility/run.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "74f8f980e10030caec421f919682a7422ccd27d0fb17d3ef033d4bd18409a077",
+          "sha256": "9e0978ae7cbcd5e26fa39804fdcdc69dc7779d132c86fbbab4bd9df589a4ec25",
           "spdx": "Apache-2.0"
         },
         {
           "path": "examples/agent_benchmark_reproducibility/score.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "5fba202ef625a37b73c1ac417e2b499d228c51ae94c24a4dd86b0eda94815d95",
+          "sha256": "023a6563f2fea147327bbe32a13e6d43c804fe037af3590779da766a99fdaab5",
           "spdx": "Apache-2.0"
         },
         {
           "path": "examples/agent_benchmark_reproducibility/tool-transcript.jsonl",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "b7f599596b84dd447393a533ed2abe84c857a4356bdd1a6fda42d2ecd2e6580f",
+          "sha256": "457939492e04a2eb3dac1935885fcab76ce12f8289bfcf5bbce9ccc7fb0a182b",
           "spdx": "Apache-2.0"
         },
         {
@@ -143,7 +143,7 @@
           "replay",
           "reproducibility"
         ],
-        "contextBytes": 103081,
+        "contextBytes": 103103,
         "level": "adversarial"
       },
       "generator": {
@@ -183,7 +183,7 @@
         {
           "path": "docs/spec/GC_AGENT_BENCHMARK_SCORING_v0.1.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "b053448fd734a73b6c5a0400bbb97c91129ee824fc6460cd44651270c9a6efb8",
+          "sha256": "a9a54665b933a09e990b5b0d037e263a01d8ceb8d54c9cc1b2ae759121776ba5",
           "spdx": "Apache-2.0"
         },
         {
@@ -475,7 +475,7 @@
         {
           "path": "benchmarks/agent_tasks/v0.1/suite.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "0f3ef2d621f1f996a77c4a23e7c8895056e675dcfac0b825ea9f8db854f57f84",
+          "sha256": "b950d25819caa1480415459f538fdb8d1153282b4e037d44909c4ff71933de17",
           "spdx": "Apache-2.0"
         },
         {
@@ -804,7 +804,7 @@
         {
           "path": "examples/canonical_language/v0.1/suite.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "4e0496fcb76de0c15a45101d0553b639e3c7634c315f0210193c9af61fb3f190",
+          "sha256": "abf8d7f23cd3a8e0aab448f306fd3b3ca4d6e074be1dc019af95348f9e797670",
           "spdx": "Apache-2.0"
         }
       ],
@@ -1000,7 +1000,7 @@
         {
           "path": "benchmarks/genesisbench/v0.1/construct-validity/report.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "9ca9075a4bbf97fa58b18cff984872737223ab0baacbfdd1a84eab282fa8d90a",
+          "sha256": "ae952da8bf71c11c3b052c948a77288c0447818ce24bb95f3504e15480462b79",
           "spdx": "Apache-2.0"
         },
         {
@@ -1113,19 +1113,19 @@
         {
           "path": "benchmarks/genesisbench/v0.1/contamination.fixture.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "b2549df71d9787d4660ea3ce339df0f332014f5a5550f1df76a8b93e698e96d6",
+          "sha256": "ae252ad77de2a6b2389c2af71b4f7b5062359c2964fa15a1e491a0c924472543",
           "spdx": "Apache-2.0"
         },
         {
           "path": "benchmarks/genesisbench/v0.1/eligibility.fixture.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "906c27a80a30bbe8f2d2c0b508924129fe2a37820d502775b98adecc54ba15aa",
+          "sha256": "3d027dae5e3b82169b31b9045d83bfb3f48a57195956b9dffa853fd0927abbe5",
           "spdx": "Apache-2.0"
         },
         {
           "path": "benchmarks/genesisbench/v0.1/reference-agent/plan.fixture.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "4a70be0adb849d341b72026526835f229def172033966adbe5a021d2010c819e",
+          "sha256": "bfda20bbe802bfbee6ae61b3abd3f8c61722fc2b6473dad17fe157d8254a5913",
           "spdx": "Apache-2.0"
         },
         {
@@ -1143,7 +1143,7 @@
         {
           "path": "benchmarks/genesisbench/v0.1/reference-agent/trace.fixture.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "75610fd018c3a50b2c420017f62a19a6b03aed6feeb86f954bf10be649416413",
+          "sha256": "bb4f448be1b327dd0028cad03ee7c1048c6734e953cc7e8244d9ad68d50d9614",
           "spdx": "Apache-2.0"
         },
         {
@@ -1239,7 +1239,7 @@
         {
           "path": "docs/spec/GENESISBENCH_PROTOCOL_v0.1.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "b5e21fadde45dc3d902d50db39e85455d53a02225f5439d8c3ad1abf3362fe71",
+          "sha256": "ba709eed0a5abc539b21d24555eeb37829e0e38791199ad6bc5732b3da56c55d",
           "spdx": "Apache-2.0"
         },
         {
@@ -1251,7 +1251,7 @@
         {
           "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_ABLATIONS_v0.1.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "1065533573aa0b40611101dbf4ed2b819f9a39c6058e58beb0f74755e1ce5665",
+          "sha256": "f7c7fce3c7d30a5cd28e9a664f1d177ca9fdacff357ea3a9d61952c56ecbd54f",
           "spdx": "Apache-2.0"
         },
         {
@@ -1269,7 +1269,7 @@
         {
           "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_v0.1.json",
           "provenance": "genesiscode-repository-authored",
-          "sha256": "049f6e0e1b6426ae5dfaa2ce2b062cca380e3b988006d2cad6d157046d47908d",
+          "sha256": "5c9a67bef31be664dc85291e0bbb21bb9673ab25370ac6ec7a1ad77be2adb3f9",
           "spdx": "Apache-2.0"
         },
         {
@@ -1566,7 +1566,7 @@
   "profile": {
     "id": "GC-AGENT-v0.3",
     "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-    "sha256": "e66b69383bab8f822729c160ba38db7ad4d80419828e4de4ae7a380b8a52ab9b"
+    "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
   },
   "sourcePolicy": {
     "provenanceKinds": [

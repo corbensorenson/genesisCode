@@ -518,3 +518,61 @@ limits, large scalar preflight, a 20,000-pair traversal on a small host stack,
 wide containers under a constant frame ceiling, and semantic mutation
 rejection. These local controls do not establish full value-graph identity,
 log migration, cross-host qualification, or independent release acceptance.
+
+## Staged Runtime-Value Identity v0.3
+
+The explicit library profile `genesis/runtime-value-hash/v0.3` uses
+`gc_kernel::runtime_value_hash`. It binds runtime values, closure captures,
+and effect continuations. Log version 3 continues to use the legacy profile.
+Reader selection, archived-log migration, and the production writer change
+remain part of the log-profile transaction.
+
+The input to BLAKE3 begins with `GCvalue-v0.3\0value\0`. A string field is its
+UTF-8 byte length followed by its exact bytes. Counts, lengths, seal IDs and
+back-reference ordinals are unsigned 64-bit little-endian integers. A term
+field is the 32-byte digest under the lossless runtime-term profile above.
+The following tags are one octet each.
+
+| Tag | Value | Fields in wire order |
+| --- | --- | --- |
+| 0 | Data or inline integer | Term digest. Inline and term integers use the same term encoding. |
+| 1 | Vector | Count, then values in index order. |
+| 2 | Map | Count, then key term digest and value for each entry in canonical CoreForm key order. |
+| 3 | Closure in either tier | Parameter string, body term digest, and ordered capture records. |
+| 4 | Seal token | Seal ID. |
+| 5 | Sealed value | Seal ID and payload value. |
+| 6 | Native function | Primitive ABI name, arity, collected-argument count, and collected arguments in order. |
+| 7 | Contract | Prototype-presence octet, shape and contract IDs, override count, handler, metadata, optional prototype, then ordered override names and values. |
+| 8 | Pure effect program | Result value. |
+| 9 | Perform effect program | Sealed request value. |
+| 10 | Effect request | Operation symbol text, payload term digest, and continuation value. |
+
+The closure capture count and names come from the free variables of its body.
+The reference evaluator records its existing scope-aware free-variable set.
+The compiler records free names from validated lexical, external, and module
+resolutions. Unreferenced bindings therefore contribute no bytes. Capture
+records are ordered by name and each starts with that name as a string.
+
+- A mode octet of 0 records an unbound name.
+- A mode octet of 1 is followed by the value of a frozen lexical capture.
+- A mode octet of 2 records a live cell. A following octet of 1 introduces its
+  current value. A following octet of 0 and an ordinal refer to the same live
+  cell already on the active path. Ordinals start at zero at the shallowest
+  active live cell. The traversal drops the cell from that path when its value
+  finishes, so repeated acyclic aliases expand independently of physical sharing.
+
+The implementation uses cell addresses solely to recognize an active path.
+Address, allocation order, and compiler slot depth contribute no digest bytes.
+The contract record binds the actual handler, metadata, prototype and overrides
+in addition to its existing IDs. Contracts whose legacy IDs differ across
+tiers still need the corresponding ID migration before the new log writer
+can claim exact cross-tier parity.
+
+`RuntimeValueHashLimits` supplies node, encoded-byte and pending-frame ceilings
+for the complete operation. The value and nested term encodings share the node
+and byte counters, including the bytes used to compute each term digest. The
+frame ceiling bounds queued value actions and term work and also limits
+environment-parent lookup. Boxed wrappers are traversed without recursively
+cloning or hashing their payloads. A limit excess returns the same explicit
+typed resource error as the runtime-term codec. Exhaustion neither publishes a
+partial digest nor selects another profile.

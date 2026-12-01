@@ -50,6 +50,10 @@ impl CompiledLexicalEnv {
         self.names.contains_key(name)
     }
 
+    pub(crate) fn named_binding(&self, name: &str) -> Option<&Value> {
+        self.value_at(*self.names.get(name)?)
+    }
+
     pub(crate) fn has_captures(&self) -> bool {
         !self.names.is_empty()
     }

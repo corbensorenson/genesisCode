@@ -112,6 +112,19 @@ pub fn runtime_term_hash(
     term: &Term,
     limits: RuntimeTermHashLimits,
 ) -> Result<[u8; 32], KernelError> {
+    Ok(measure_runtime_term_hash(term, limits)?.digest)
+}
+
+pub(crate) struct MeasuredTermHash {
+    pub digest: [u8; 32],
+    pub nodes: u64,
+    pub bytes: u64,
+}
+
+pub(crate) fn measure_runtime_term_hash(
+    term: &Term,
+    limits: RuntimeTermHashLimits,
+) -> Result<MeasuredTermHash, KernelError> {
     let mut encoder = Encoder {
         hasher: Hasher::new(),
         limits,
@@ -200,7 +213,11 @@ pub fn runtime_term_hash(
             }
         }
     }
-    Ok(*encoder.hasher.finalize().as_bytes())
+    Ok(MeasuredTermHash {
+        digest: *encoder.hasher.finalize().as_bytes(),
+        nodes: encoder.nodes,
+        bytes: encoder.bytes,
+    })
 }
 
 #[cfg(test)]

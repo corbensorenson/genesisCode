@@ -157,15 +157,13 @@ fn eval_cexpr_runtime_inner(
                 let primitive_forward_plan = primitive_forward_plan
                     .get_or_init(|| PrimitiveForwardPlan::derive(body).map(Arc::new))
                     .clone();
-                return Ok(Value::compiled_closure(
-                    param.clone(),
-                    body_term.clone(),
-                    crate::value::CompiledExpr::new(body.clone(), cur_env.coverage_sites.clone()),
-                    cur_env.external_for_capture(plan),
-                    Some(cur_env.lexical_for_capture(plan)?),
-                    Some(cur_env.module.clone()),
+                return cur_env.capture_closure(
+                    param,
+                    body_term,
+                    body,
+                    plan,
                     primitive_forward_plan,
-                ));
+                );
             }
             CExpr::Prim { op, args } => {
                 if args.len() == 2 {

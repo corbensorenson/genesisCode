@@ -7,6 +7,7 @@ mod fallible_alloc;
 mod free_vars;
 mod logical_heap;
 mod runtime_term_hash;
+mod runtime_value_hash;
 pub mod text_profile;
 mod value;
 
@@ -25,6 +26,9 @@ pub use eval::{
 };
 pub use runtime_term_hash::{
     RUNTIME_TERM_HASH_PROFILE_ID, RuntimeTermHashLimits, runtime_term_hash,
+};
+pub use runtime_value_hash::{
+    RUNTIME_VALUE_HASH_PROFILE_ID, RuntimeValueHashLimits, runtime_value_hash,
 };
 pub use value::{
     Apply, Contract, EffectProgram, EffectRequest, NativeFn, SealId, Sym,

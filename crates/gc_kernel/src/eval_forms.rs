@@ -189,7 +189,12 @@ pub(super) fn eval_fn(
     };
     let body = items2[2].clone();
     let free = crate::free_vars::closure_free_vars(param, &body);
-    Ok(Value::closure(param.clone(), body, env.capture(&free)))
+    Ok(Value::closure_with_free_names(
+        param.clone(),
+        body,
+        env.capture(&free),
+        free,
+    ))
 }
 
 pub(super) fn eval_seal(

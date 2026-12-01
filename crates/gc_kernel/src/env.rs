@@ -58,6 +58,10 @@ impl Env {
         self.0.module_scope.set(true);
     }
 
+    pub(crate) fn is_module_scope(&self) -> bool {
+        self.0.module_scope.get()
+    }
+
     pub fn get(&self, name: &str) -> Option<Value> {
         let mut cur: Option<&EnvFrame> = Some(self.0.as_ref());
         while let Some(frame) = cur {
