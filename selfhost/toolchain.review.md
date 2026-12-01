@@ -5,10 +5,10 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 ## Artifact Identity
 
 - Artifact path: `selfhost/toolchain.gc`
-- Artifact sha256: `3d7a8d1d5c0319458b444aa9f7798fbe252f66627fa570ff751ee5e288644980`
-- Freshness artifact hash: `3d7a8d1d5c0319458b444aa9f7798fbe252f66627fa570ff751ee5e288644980`
-- Freshness source hash: `5261da422fa60e2bface3c8247421994b7bc0df0ead33dde2d6b14462dbe3099`
-- Source aggregate hash (module path + module sha256): `673300d89b0d92688c85e5ec25dfb96fe2d0c3152db6567e2dce57f491cdd67f`
+- Artifact sha256: `f19104575f2696da243c38fd8023689eceac4ba21bde43ba4e2e979b7e5c8ab9`
+- Freshness artifact hash: `f19104575f2696da243c38fd8023689eceac4ba21bde43ba4e2e979b7e5c8ab9`
+- Freshness source hash: `a0dbc78ddc3045ad0dcc63b44981d1d2b0ac36bd94fd1da20c7e080a95b2bd42`
+- Source aggregate hash (module path + module sha256): `7bd536390078b10a707ba214dd0e096399d9471f8c3d8dc87089d7b7557c4942`
 - Manifest path: `selfhost/toolchain_manifest.gc`
 - Module count: `142`
 
@@ -19,10 +19,10 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 | `selfhost/parse.gc` | 389 | 17882 | 32 | `c703e7343f2d871a` |
 | `selfhost/parse_core_v1.gc` | 184 | 8297 | 9 | `043012c45aa0e0f3` |
 | `selfhost/canon.gc` | 496 | 20780 | 59 | `b15225e443e83bbb` |
-| `selfhost/printer/00_core_single_line.gc` | 209 | 7961 | 23 | `0d370d8fd85de8fc` |
+| `selfhost/printer/00_core_single_line.gc` | 198 | 7571 | 20 | `49067513b103a227` |
 | `selfhost/printer/01_single_line_list.gc` | 38 | 1452 | 3 | `5f1d744a14a38286` |
-| `selfhost/printer/02_fmt_structured.gc` | 131 | 6260 | 8 | `bbe116ae8dc10b8b` |
-| `selfhost/printer/03_fmt_list_module.gc` | 133 | 5622 | 10 | `112a47d61d463d6b` |
+| `selfhost/printer/02_fmt_structured.gc` | 103 | 4640 | 8 | `094e640932b4595c` |
+| `selfhost/printer/03_fmt_list_module.gc` | 90 | 3695 | 7 | `4950e702eb0d1153` |
 | `selfhost/hash.gc` | 28 | 1055 | 5 | `54f123181935d454` |
 | `selfhost/tool_coreform_v1.gc` | 28 | 1101 | 4 | `cc8247e0a315fff3` |
 | `selfhost/cli_coreform_v1.gc` | 453 | 19245 | 43 | `8c7e539dd64a35b5` |
@@ -164,10 +164,10 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 - `selfhost/parse.gc`: `selfhost/parse::error`, `selfhost/parse::is-error`, `selfhost/parse::SYM_QUOTE`, `selfhost/parse::byte`, `selfhost/parse::is-ws?`, `selfhost/parse::is-delim?`, `selfhost/parse::skip-ws-and-comments`, `selfhost/parse::skip-comment`
 - `selfhost/parse_core_v1.gc`: `selfhost/parse::parse-symbol-or-int`, `selfhost/parse::parse-symbol`, `selfhost/parse::parse-list`, `selfhost/parse::parse-list2`, `selfhost/parse::parse-vector`, `selfhost/parse::parse-map`, `selfhost/parse::parse-term`, `selfhost/parse::parse-module`
 - `selfhost/canon.gc`: `selfhost/canon::is-error`, `selfhost/canon::bad-form`, `selfhost/canon::type-error`, `selfhost/canon::tag`, `selfhost/canon::SYM_QUOTE`, `selfhost/canon::SYM_DEF`, `selfhost/canon::SYM_FN`, `selfhost/canon::SYM_IF`
-- `selfhost/printer/00_core_single_line.gc`: `selfhost/printer::is-error`, `selfhost/printer::tag`, `selfhost/printer::INDENT`, `selfhost/printer::MAX_WIDTH`, `selfhost/printer::spaces`, `selfhost/printer::list-rev`, `selfhost/printer::list-rev2`, `selfhost/printer::append-lines-to-rev`
+- `selfhost/printer/00_core_single_line.gc`: `selfhost/printer::is-error`, `selfhost/printer::tag`, `selfhost/printer::INDENT`, `selfhost/printer::MAX_WIDTH`, `selfhost/printer::spaces`, `selfhost/printer::close-last-line`, `selfhost/printer::atom-repr`, `selfhost/printer::is-atom?`
 - `selfhost/printer/01_single_line_list.gc`: `selfhost/printer::single-line-list`, `selfhost/printer::vec-single-lines`, `selfhost/printer::vec-single-lines2`
-- `selfhost/printer/02_fmt_structured.gc`: `selfhost/printer::fmt-term`, `selfhost/printer::fmt-term2`, `selfhost/printer::fmt-vector`, `selfhost/printer::fmt-vector2`, `selfhost/printer::fmt-map`, `selfhost/printer::fmt-map2`, `selfhost/printer::fmt-map-entry`, `selfhost/printer::fmt-map-entry-multiline`
-- `selfhost/printer/03_fmt_list_module.gc`: `selfhost/printer::fmt-list`, `selfhost/printer::fmt-list-items`, `selfhost/printer::fmt-list-headless`, `selfhost/printer::fmt-list-headed`, `selfhost/printer::list-head-count`, `selfhost/printer::list-first-line`, `selfhost/printer::fmt-list-tail`, `selfhost/printer::print-term`
+- `selfhost/printer/02_fmt_structured.gc`: `selfhost/printer::fmt-term`, `selfhost/printer::fmt-term2`, `selfhost/printer::fmt-vector`, `selfhost/printer::fmt-items`, `selfhost/printer::fmt-map`, `selfhost/printer::fmt-map-entries`, `selfhost/printer::fmt-map-entry`, `selfhost/printer::fmt-map-entry-multiline`
+- `selfhost/printer/03_fmt_list_module.gc`: `selfhost/printer::fmt-list`, `selfhost/printer::fmt-list-headed`, `selfhost/printer::list-head-count`, `selfhost/printer::list-first-line`, `selfhost/printer::print-term`, `selfhost/printer::print-module`, `selfhost/printer::print-module2`
 - `selfhost/hash.gc`: `selfhost/hash::is-error`, `selfhost/hash::PREFIX_TERM`, `selfhost/hash::PREFIX_MODULE`, `selfhost/hash::hash-term`, `selfhost/hash::hash-module`
 - `selfhost/tool_coreform_v1.gc`: `selfhost/tool::is-error`, `selfhost/tool::fmt-module`, `selfhost/tool::hash-module-src`, `selfhost/tool::hash-src-with-kind`
 - `selfhost/cli_coreform_v1.gc`: `core/cli::is-error`, `core/cli::sym?`, `core/cli::vec?`, `core/cli::map?`, `core/cli::pair?`, `core/cli::str?`, `core/cli::bool?`, `core/cli::int?`

@@ -16,27 +16,16 @@
 
 (def selfhost/printer::spaces (fn (n) ((core/str::repeat " ") n)))
 
-(def selfhost/printer::list-rev (fn (xs) ((selfhost/printer::list-rev2 xs) nil)))
-(def selfhost/printer::list-rev2
-  (fn (xs)
-    (fn (acc)
-      (if (core/list::is-nil? xs)
-        acc
-        (((selfhost/printer::list-rev2 (core/pair::cdr xs)) ((core/pair::cons (core/pair::car xs)) acc)))))))
-
-; out_rev is reverse(output_so_far). Appending lines (forward order) is done by consing them onto out_rev.
-(def selfhost/printer::append-lines-to-rev
-  (fn (out_rev)
-    (fn (lines)
-      (if (core/list::is-nil? lines)
-        out_rev
-        (((selfhost/printer::append-lines-to-rev ((core/pair::cons (core/pair::car lines)) out_rev))
-          (core/pair::cdr lines)))))))
-
-(def selfhost/printer::join-lines
+; Thread one persistent vector through the formatter. Extending or closing a
+; line does not copy the bytes of the lines already rendered.
+(def selfhost/printer::close-last-line
   (fn (lines)
-    (let ((v (core/pair::as-proper-list lines)))
-      (if (selfhost/printer::is-error v) v ((core/str::join v) "\n")))))
+    (fn (delimiter)
+      (if (selfhost/printer::is-error lines)
+        lines
+        (let ((last ((core/int::sub (core/vec::len lines)) 1)))
+          (((core/vec::set lines) last)
+            ((core/str::concat ((core/vec::get lines) last)) delimiter)))))))
 
 (def selfhost/printer::atom-repr
   (fn (t)

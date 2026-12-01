@@ -21,7 +21,7 @@
     "transport/invalid",
     "unknown/failure"
   ],
-  "contentIdentitySha256": "f5382bd89466c95964d7e30afc3d302d33676023f12c2a65c6c16d3386d4aae7",
+  "contentIdentitySha256": "6acb62699e4b6223f6f243e13bfeed699114b7ccc9f49d45258b99ed834ceff8",
   "groups": {
     "adapter": [
       "adapter/cancelled",
@@ -79,7 +79,7 @@
     ]
   },
   "kind": "genesis/genesisbench-failure-taxonomy-v0.1",
-  "protocolIdentitySha256": "05302087ed7b4e722b6195934e47a2903c26c732b0baf01c090774f3836607e7",
+  "protocolIdentitySha256": "a76688d836cbeaa76e7453da5be4c08477d1201e80feda679c78e8b3f820bd52",
   "rules": {
     "nonSolvedHasAtLeastOneFailureCode": true,
     "solvedHasNoFailureCodes": true,

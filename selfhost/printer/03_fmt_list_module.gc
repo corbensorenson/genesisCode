@@ -1,58 +1,30 @@
 (def selfhost/printer::fmt-list
   (fn (t)
     (fn (indent)
-      (let ((items (core/pair::as-proper-list t)))
-        (if (core/list::is-nil? items)
-          ((core/error::make2 "core/type-error") "improper pair has no canonical CoreForm v0.2 serialization")
-          (selfhost/printer::fmt-list-items items indent))))))
-
-(def selfhost/printer::fmt-list-items
-  (fn (items)
-    (fn (indent)
-      (let ((n (core/vec::len items)))
-        (let ((head0 (selfhost/printer::single-line ((core/vec::get items) 0))))
-          (if (selfhost/printer::is-error head0)
-            head0
-            (if (core/list::is-nil? head0)
-              (selfhost/printer::fmt-list-headless items indent n)
-              (selfhost/printer::fmt-list-headed items indent n head0))))))))
-
-(def selfhost/printer::fmt-list-headless
-  (fn (items)
-    (fn (indent)
-      (fn (n)
-        (let ((open ((core/str::concat (selfhost/printer::spaces indent)) "(")))
-          (let ((out_rev ((core/pair::cons open) nil)))
-            (let ((out_rev2 (((((selfhost/printer::fmt-list-tail items) indent) 0) out_rev))))
-              (if (selfhost/printer::is-error out_rev2)
-                out_rev2
-                (let ((last (core/pair::car out_rev2)))
-                  (let ((rest (core/pair::cdr out_rev2)))
-                    (selfhost/printer::list-rev
-                      ((core/pair::cons ((core/str::concat last) ")")) rest))))))))))))
+      (fn (out)
+        (let ((items (core/pair::as-proper-list t)))
+          (if (core/list::is-nil? items)
+            ((core/error::make2 "core/type-error") "improper pair has no canonical CoreForm v0.2 serialization")
+            (let ((head (selfhost/printer::single-line ((core/vec::get items) 0))))
+              (if (selfhost/printer::is-error head)
+                head
+                (let ((open ((core/str::concat (selfhost/printer::spaces indent)) "(")))
+                  (if (core/list::is-nil? head)
+                    (let ((lines (selfhost/printer::fmt-items items indent 0 ((core/vec::push out) open))))
+                      (selfhost/printer::close-last-line lines ")"))
+                    (selfhost/printer::fmt-list-headed items indent ((core/str::concat open) head) out)))))))))))
 
 (def selfhost/printer::fmt-list-headed
   (fn (items)
     (fn (indent)
-      (fn (n)
-        (fn (head0)
-          (let ((first
-                 ((core/str::concat (selfhost/printer::spaces indent)) ((core/str::concat "(") head0))))
-            (let ((head_count (selfhost/printer::list-head-count items n first)))
-              (if (selfhost/printer::is-error head_count)
-                head_count
-                (let ((first2 (selfhost/printer::list-first-line items head_count first)))
-                  (let ((out_rev ((core/pair::cons first2) nil)))
-                    (if ((core/int::eq? head_count) n)
-                      (selfhost/printer::list-rev
-                        ((core/pair::cons ((core/str::concat (core/pair::car out_rev)) ")")) (core/pair::cdr out_rev)))
-                      (let ((out_rev2 (((((selfhost/printer::fmt-list-tail items) indent) head_count) out_rev))))
-                        (if (selfhost/printer::is-error out_rev2)
-                          out_rev2
-                          (let ((last (core/pair::car out_rev2)))
-                            (let ((rest (core/pair::cdr out_rev2)))
-                              (selfhost/printer::list-rev
-                                ((core/pair::cons ((core/str::concat last) ")")) rest)))))))))))))))))
+      (fn (first)
+        (fn (out)
+          (let ((head-count (selfhost/printer::list-head-count items (core/vec::len items) first)))
+            (if (selfhost/printer::is-error head-count)
+              head-count
+              (let ((line (selfhost/printer::list-first-line items head-count first)))
+                (let ((lines (selfhost/printer::fmt-items items indent head-count ((core/vec::push out) line))))
+                  (selfhost/printer::close-last-line lines ")"))))))))))
 
 (def selfhost/printer::list-head-count
   (fn (items)
@@ -80,27 +52,12 @@
             ((core/str::concat first) ((core/str::concat " ") h1)))
           first)))))
 
-(def selfhost/printer::fmt-list-tail
-  (fn (items)
-    (fn (indent)
-      (fn (i)
-        (fn (out_rev)
-          (let ((n (core/vec::len items)))
-            (if ((core/int::eq? i) n)
-              out_rev
-              (let ((x ((core/vec::get items) i)))
-                (let ((lines ((selfhost/printer::fmt-term x) ((core/int::add indent) selfhost/printer::INDENT))))
-                  (if (selfhost/printer::is-error lines)
-                    lines
-                    ((((selfhost/printer::fmt-list-tail items) indent) ((core/int::add i) 1))
-                      ((selfhost/printer::append-lines-to-rev out_rev) lines))))))))))))
-
 (def selfhost/printer::print-term
   (fn (t)
-    (let ((lines ((selfhost/printer::fmt-term t) 0)))
+    (let ((lines (selfhost/printer::fmt-term t 0 [])))
       (if (selfhost/printer::is-error lines)
         lines
-        (selfhost/printer::join-lines lines)))))
+        ((core/str::join lines) "\n")))))
 
 (def selfhost/printer::print-module
   (fn (forms)
