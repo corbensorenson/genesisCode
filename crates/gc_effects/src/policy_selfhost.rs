@@ -11,6 +11,14 @@ pub(crate) struct SelfhostAuthorityConfig {
 }
 
 impl CapsPolicy {
+    /// Load a policy for an explicitly selected Rust parity run.
+    /// Merely compiling the oracle does not select it for other policies.
+    pub fn load_for_parity_oracle(path: &Path) -> Result<Self, EffectsError> {
+        let mut policy = Self::load(path)?;
+        policy.store_parity_oracle = cfg!(feature = "parity-oracle");
+        Ok(policy)
+    }
+
     pub fn from_toml_str_with_selfhost_authority(
         source: &str,
         bootstrap_mode: SelfhostBootstrapMode,

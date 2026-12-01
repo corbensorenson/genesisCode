@@ -307,12 +307,14 @@ pub fn run(
                                 | "core/store::verify"
                         )
                     {
-                        store_authority = run_try!(
-                            policy
-                                .selfhost_authority_config()
-                                .map(StoreAuthority::load)
-                                .transpose()
-                        );
+                        store_authority = match policy.selfhost_authority_config() {
+                            Some(config) => Some(run_try!(StoreAuthority::load(config))),
+                            None if policy.store_parity_oracle => None,
+                            None => run_try!(Err(EffectsError::Log(format!(
+                                "{} requires the artifact-loaded GenesisCode store authority",
+                                req.op
+                            )))),
+                        };
                     }
                     if refs_authority.is_none() && RefsAuthority::required_for_request(&req.op) {
                         refs_authority = run_try!(

@@ -232,7 +232,7 @@ pub(super) fn evaluate_preflight_with_authority(
                 config.bootstrap_mode,
                 config.artifact.as_deref(),
             ),
-            CoreformFrontend::Rust => CapsPolicy::load(path),
+            CoreformFrontend::Rust => CapsPolicy::load_for_parity_oracle(path),
         } {
             Ok(caps) => match hash_optional_file(Some(path)) {
                 Ok(hash) => (caps, hash, None),

@@ -654,7 +654,7 @@ fn load_caps_policy(cli: &Cli, path: &Path) -> Result<CapsPolicy, CliError> {
             CapsPolicy::load_with_selfhost_authority(path, mode, artifact.as_deref())
         }
         #[cfg(feature = "parity-harness")]
-        gc_obligations::CoreformFrontend::Rust => CapsPolicy::load(path),
+        gc_obligations::CoreformFrontend::Rust => CapsPolicy::load_for_parity_oracle(path),
         #[cfg(not(feature = "parity-harness"))]
         gc_obligations::CoreformFrontend::Rust => Err(gc_effects::EffectsError::Log(
             "Rust effect-policy authority is not compiled into production".to_string(),
