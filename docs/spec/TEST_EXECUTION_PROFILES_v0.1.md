@@ -58,6 +58,7 @@ Strict/full profile runtime reports:
   - report: `.genesis/perf/strict_golden_profile_report.json`
   - history: `.genesis/perf/strict_golden_profile_history.jsonl`
   - enforced by `scripts/selfhost_strict_golden.sh` via measured elapsed + history p95 checks.
+  - The timed interval includes three builds using the workspace `selfhost-strict` Cargo profile, followed by the existing native and WASI CLI fixture checks. Production binaries and the dedicated parity binaries keep their separate feature selections.
 - `wasm-cross-host`
   - report: `.genesis/perf/wasm_cross_host_profile_report.json`
   - history: `.genesis/perf/wasm_cross_host_profile_history.jsonl`

@@ -35,15 +35,16 @@ PY
 
 START_MS="$(now_ms)"
 
-cargo build -p gc_cli -p gc_wasi_cli >/dev/null
-cargo build -p gc_cli --features parity-harness --bin genesis_parity >/dev/null
-cargo build -p gc_wasi_cli --features parity-harness --bin genesis_wasi_parity >/dev/null
+BUILD_PROFILE=selfhost-strict
+cargo build --profile "$BUILD_PROFILE" -p gc_cli -p gc_wasi_cli >/dev/null
+cargo build --profile "$BUILD_PROFILE" -p gc_cli --features parity-harness --bin genesis_parity >/dev/null
+cargo build --profile "$BUILD_PROFILE" -p gc_wasi_cli --features parity-harness --bin genesis_wasi_parity >/dev/null
 
-DEFAULT_DEBUG_DIR="$CARGO_TARGET_DIR/debug"
-GEN="$DEFAULT_DEBUG_DIR/genesis"
-GEN_PARITY="$DEFAULT_DEBUG_DIR/genesis_parity"
-GWASI="$DEFAULT_DEBUG_DIR/genesis_wasi"
-GWASI_PARITY="$DEFAULT_DEBUG_DIR/genesis_wasi_parity"
+BIN_DIR="$CARGO_TARGET_DIR/$BUILD_PROFILE"
+GEN="$BIN_DIR/genesis"
+GEN_PARITY="$BIN_DIR/genesis_parity"
+GWASI="$BIN_DIR/genesis_wasi"
+GWASI_PARITY="$BIN_DIR/genesis_wasi_parity"
 
 TMP_DIR="$(mktemp -d)"
 pids=()

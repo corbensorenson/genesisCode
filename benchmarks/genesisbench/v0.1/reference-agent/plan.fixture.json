@@ -17,11 +17,11 @@
   "caseId": "generation-small",
   "conditionId": "condition-generation-001-retrieval",
   "conditionIdentitySha256": "c5b84328cc05af0db7e176e1986955e51e4c5e42505fb9ab40ca54079d839d41",
-  "contentIdentitySha256": "370a74ac21fc5d5744a9f25a0326a0567a42efa9244db86e90ed4594a111abc6",
+  "contentIdentitySha256": "e43acc48bdb88c618ea52053f39e3d2c1fc012d5148fa4f3de52277705a73cad",
   "context": {
     "algorithm": "genesisbench-integer-lexical-retrieval-v0.1",
     "configIdentitySha256": "7c51dac0513d3b1d45ff0dde13621f7ca78cf15a577a18b3a6d6503c821a5e3a",
-    "contentIdentitySha256": "56af10f68a038690218449a22797a6b8612ff893e87966f183c02274b7741321",
+    "contentIdentitySha256": "4677a8f57aad0a82250d1d04ce576ea0e55ac6790685d0861e11fa5262aff382",
     "kind": "genesis/reference-agent-retrieval-transcript-v0.1",
     "queryIdentitySha256": "c92d765f410f0cf9c6a4596e2bf0e75d8d8f914a051355789b95e9ec102c93ae",
     "queryTokens": [
@@ -131,7 +131,7 @@
         ],
         "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
         "score": 280,
-        "sha256": "63f03e055aa9fe9ac65348b173953f4791755e1c857dcc0e8a1d778002b8e089"
+        "sha256": "0b7c9ee1353ba93291075dc53de9c2345754dada9c27abd603b4b5cf35e2e6fa"
       },
       {
         "bytes": 3960,
@@ -167,22 +167,22 @@
   "lineageId": "lineage-generation-001",
   "lineageIdentitySha256": "6867cdd950394cd2a7f0b03872c0f15ce4cbcecd3fc2707592cd2b0adec795ce",
   "oracleAccessed": false,
-  "profileIdentitySha256": "f397d437952b865afddbcd9ec6423f4eb3ec446fc5144b8b3f3246782f6961ed",
+  "profileIdentitySha256": "dacc8ab74cecb793afc9881edbd0ffb4ac9df1774763a61337f9753540339a6a",
   "promptSegments": [
     {
       "identitySha256": "da637405bebc9bd518d2f0525b21a4e5d45dc883630cc1c1b35ffa18aed0af65",
       "role": "system-policy"
     },
     {
-      "identitySha256": "f397d437952b865afddbcd9ec6423f4eb3ec446fc5144b8b3f3246782f6961ed",
+      "identitySha256": "dacc8ab74cecb793afc9881edbd0ffb4ac9df1774763a61337f9753540339a6a",
       "role": "agent-profile"
     },
     {
-      "identitySha256": "63f03e055aa9fe9ac65348b173953f4791755e1c857dcc0e8a1d778002b8e089",
+      "identitySha256": "0b7c9ee1353ba93291075dc53de9c2345754dada9c27abd603b4b5cf35e2e6fa",
       "role": "task-card"
     },
     {
-      "identitySha256": "56af10f68a038690218449a22797a6b8612ff893e87966f183c02274b7741321",
+      "identitySha256": "4677a8f57aad0a82250d1d04ce576ea0e55ac6790685d0861e11fa5262aff382",
       "role": "context-pack-or-retrieval-transcript"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "analysisPlanIdentitySha256": "8b927af8f5efb66cfa7f224ec5b1f11b04dcd517bf1c42eca1e4ca570c0c1a70",
+  "analysisPlanIdentitySha256": "eb4a4419798dfa57ded9d73d1d6fb8e79500de680d5e5a0c09409f7380ebc948",
   "cohortIdentitySha256": "f9fec6a4ecf409f42cb41ff1c640f2df150270548846022772c39dbdc3afe212",
   "comparisons": [
     {
@@ -251,7 +251,7 @@
       "verifiedSolvedLineages": 3
     }
   ],
-  "contentIdentitySha256": "633200c6c034eec42721f07ceafc2059955584b2e205aad083d4e8d0001a8dd3",
+  "contentIdentitySha256": "42e153358115b40f87d85c02578bee7e70dd308a6ef3939648ba0c49abaabe03",
   "independentLineages": 9,
   "kind": "genesis/genesisbench-analysis-report-v0.1",
   "latestEpochId": "public-anchor-epoch-001",
@@ -260,7 +260,7 @@
     "familySize": 3,
     "method": "holm-bonferroni-familywise-v0.1"
   },
-  "observationsIdentitySha256": "c454d38caa801beefe3ccaac19abd7ff3fa1b1b75f5e430b0594ce3089e3c04c",
+  "observationsIdentitySha256": "cdc1ea5bb0b5051fc47db787602cabf9270e9b265cdd7199319ad5258b0320c4",
   "primaryCondition": {
     "dimension": "contextTier",
     "value": "small"
@@ -334,6 +334,6 @@
       "verifiedSolvedLineages": 3
     }
   ],
-  "taskBenchmarkIdentitySha256": "f05ec36a487306a901503b855b64b966819f80ed76ef2798f0c8fe602bf866fa",
+  "taskBenchmarkIdentitySha256": "aa9bcd866288a626f5ad85c8bfe32601c441a11d3c91d470da4b72ae354c9587",
   "version": "0.1.0"
 }
