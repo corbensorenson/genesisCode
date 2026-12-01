@@ -385,7 +385,8 @@
           "selfhost/toolchain.freshness.json",
           "selfhost/toolchain.gc",
           "selfhost/toolchain.review.md",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "Cargo.lock"
       },
@@ -500,7 +501,8 @@
           "reference/generated/schema-catalog.mdinc",
           "reference/source-catalog.qmd",
           "reference/symbols.qmd",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "ROADMAP.md"
       },
@@ -615,7 +617,8 @@
           "reference/generated/schema-catalog.mdinc",
           "reference/source-catalog.qmd",
           "reference/symbols.qmd",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "benchmarks/agent_tasks/v0.1/suite.json"
       },
@@ -738,7 +741,8 @@
           "selfhost/toolchain.freshness.json",
           "selfhost/toolchain.gc",
           "selfhost/toolchain.review.md",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "crates/gc_cli/tests/cli_genesisbench_front_door.rs"
       },
@@ -853,7 +857,8 @@
           "reference/generated/schema-catalog.mdinc",
           "reference/source-catalog.qmd",
           "reference/symbols.qmd",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "docs/spec/CLI_JSON_SCHEMAS_v0.1.md"
       },
@@ -968,7 +973,8 @@
           "reference/generated/schema-catalog.mdinc",
           "reference/source-catalog.qmd",
           "reference/symbols.qmd",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "docs/spec/GENESISBENCH_MLX_CUSTODY_v0.1.schema.json"
       },
@@ -1084,7 +1090,8 @@
           "reference/generated/schema-catalog.mdinc",
           "reference/source-catalog.qmd",
           "reference/symbols.qmd",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ]
       },
       {
@@ -1198,7 +1205,8 @@
           "reference/generated/schema-catalog.mdinc",
           "reference/source-catalog.qmd",
           "reference/symbols.qmd",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "policies/gc_agent_profile_v0.3.json"
       },
@@ -1313,7 +1321,8 @@
           "reference/generated/schema-catalog.mdinc",
           "reference/source-catalog.qmd",
           "reference/symbols.qmd",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "policies/gc_diagnostic_catalog_v0.1.json"
       },
@@ -1428,7 +1437,8 @@
           "reference/generated/schema-catalog.mdinc",
           "reference/source-catalog.qmd",
           "reference/symbols.qmd",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "scripts/check_agent_authoring_bundle.sh"
       },
@@ -1543,7 +1553,8 @@
           "reference/generated/schema-catalog.mdinc",
           "reference/source-catalog.qmd",
           "reference/symbols.qmd",
-          "tests/diagnostics/goldens/v0.1/diagnostics.json"
+          "tests/diagnostics/goldens/v0.1/diagnostics.json",
+          "upgrade_plan.md"
         ],
         "path": "scripts/lib/genesisbench_mlx_responses.py"
       }
@@ -1606,7 +1617,8 @@
         "mode": "automatic",
         "outputs": [
           "docs/spec/CAPABILITY_COVERAGE_AUDIT_v0.1.json",
-          "docs/spec/CAPABILITY_COVERAGE_AUDIT_v0.1.md"
+          "docs/spec/CAPABILITY_COVERAGE_AUDIT_v0.1.md",
+          "upgrade_plan.md"
         ],
         "timeoutSeconds": 120
       },

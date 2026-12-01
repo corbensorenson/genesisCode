@@ -9,7 +9,7 @@
       "executionIdentitySha256": "540c489ae73378db61d81330911b96042db738727a8df437afaefc2e1d56faf7",
       "expectedDurationSeconds": 45,
       "id": "gate/agent-authoring-bundle",
-      "inputIdentitySha256": "3fee96b0a7fc0aa61acd665399011240cae4bbffe15a1689aa8edc7f33f8eece",
+      "inputIdentitySha256": "d3f8c33defb5f169619c4a973d2a3b8815a8445fb9741f6d81e92c5baae21616",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -1004,7 +1004,7 @@
       "executionIdentitySha256": "d96876cc218a7bde1706f0ebcac9d0ef41a4f1c8788113ff49a977c003f01a10",
       "expectedDurationSeconds": 900,
       "id": "gate/ai-iteration-slo",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -2757,12 +2757,13 @@
       "dependencies": [],
       "diskBudgetMiB": 64,
       "entrypoint": "scripts/check_capability_coverage_audit.sh",
-      "executionIdentitySha256": "8c2faa23a9176409c4626e605e292515c7f11c8eaf9777793b68b6a22f1fccba",
+      "executionIdentitySha256": "4b94e63c64057c411466422ba49b20f3608721c1854723db3d19ca3c3366fbb4",
       "expectedDurationSeconds": 15,
       "id": "gate/capability-coverage-audit",
-      "inputIdentitySha256": "cc2511671fe5820b6d2f83ffd5bdb7b8c7432ea7aa4e151e05192eb09300c6dc",
+      "inputIdentitySha256": "df0019628c8ab52b60fec9d5441c41af93328bfc4f77600f486ca7de4e99bcef",
       "inputs": {
         "paths": [
+          "ROADMAP.md",
           "docs/spec/CAPABILITY_COVERAGE_AUDIT_v0.1.json",
           "docs/spec/CAPABILITY_COVERAGE_AUDIT_v0.1.md",
           "docs/spec/CAPABILITY_COVERAGE_STATUS_v0.1.json",
@@ -2799,7 +2800,7 @@
         "maxShards": 0,
         "mode": "gate-level"
       },
-      "sourceSha256": "5b9fd330f192083d56d602585126c356ecade572653ca4d212f405a001c38286",
+      "sourceSha256": "0d9ebc479bea8a6990e6153d5a75b946f1f8c38c1cbf6b6aaec76a6a6af0c3ba",
       "tools": [
         "bash",
         "git",
@@ -2815,7 +2816,7 @@
       "executionIdentitySha256": "d368d86edc3ac9c640e631f0fafc9012460c8fb68f88949143d1f595760d87c8",
       "expectedDurationSeconds": 15,
       "id": "gate/capability-evidence-ledger",
-      "inputIdentitySha256": "e1ec9b42ac256a11c46accb825a6af7f073ffe2a727abb10784db41f5c49ea16",
+      "inputIdentitySha256": "0b3b9ce63b18ea5bffdd371df0b66324748a3f1f42c441b76a667d8134184096",
       "inputs": {
         "paths": [
           "ROADMAP.md",
@@ -2886,7 +2887,7 @@
       "executionIdentitySha256": "1745e51e3a54f49111bccb73c375d870014a88921d2cca982a6397084966f6e5",
       "expectedDurationSeconds": 15,
       "id": "gate/capability-evidence-ledger-contract",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -4375,7 +4376,7 @@
       "executionIdentitySha256": "b884b81aacb683ee3bf9674773abf9ae170c49c2a61b72e35c01359dfd9c3854",
       "expectedDurationSeconds": 15,
       "id": "gate/cargo-target-dir-policy",
-      "inputIdentitySha256": "e38d629c96c7b10ac659347eac1454b1ad90e7af1a958ac49967b10c6b51a651",
+      "inputIdentitySha256": "3c224ffeaf53b9774e2616bc48363d7a0246e26f92f8fcc60b9aa9ff4d62369d",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -4461,7 +4462,7 @@
       "executionIdentitySha256": "25ef32f5bca99f1363339aa96ab323b260b0b1c9b9e23ac90f73c30e071322cc",
       "expectedDurationSeconds": 600,
       "id": "gate/changed-impact",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -5905,7 +5906,7 @@
       "executionIdentitySha256": "1e230c2ef01ff8120c3979715cc8896d61d66f880ac62747d5048e37067fd145",
       "expectedDurationSeconds": 555,
       "id": "gate/check-update-boundary",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -7431,7 +7432,7 @@
       "executionIdentitySha256": "5e2b1ceb11cef9750a03446ae0a173c275509bb888314e915e69eaae340741b4",
       "expectedDurationSeconds": 600,
       "id": "gate/default-iteration-workflow",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -9178,7 +9179,7 @@
       "executionIdentitySha256": "2352db54072de81e7ea01ed3a42a8b330308c2314f9971e5c62b20247f808a4d",
       "expectedDurationSeconds": 15,
       "id": "gate/doc-topology-drift",
-      "inputIdentitySha256": "5d4be649de079cf64a8425b2cc8348de3d6d0939a5ffb63f83a61bd6bf562919",
+      "inputIdentitySha256": "d2a0f39c9d7266fee16bff06d5adc8e1b9f3a8e0618ac8a136ab7b035b2da429",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -9264,7 +9265,7 @@
       "executionIdentitySha256": "b76d99cec379d2550ae5c258f43bbe188f709a60e021c0e9f570ef041c128b4b",
       "expectedDurationSeconds": 600,
       "id": "gate/docs-quickstart",
-      "inputIdentitySha256": "d2d9f56dbc0e94df2d47dd0a7470a3d6154d0437e31725fcff63ff1343d8cbfc",
+      "inputIdentitySha256": "b62a9379f93b56360de6a87c2c8c60245d2dc89955834ef647578febd7b2752d",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -9467,7 +9468,7 @@
       "executionIdentitySha256": "c817320e387b1ec8002b0fd78a4e5002538f6473da89297fc655dc0bcaf80691",
       "expectedDurationSeconds": 15,
       "id": "gate/engineering-gate-contract",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -11062,7 +11063,7 @@
       "executionIdentitySha256": "a633534861b74b8d43cdd3226dbcfc79e1b417f9f151828002d3177a7e37eb79",
       "expectedDurationSeconds": 600,
       "id": "gate/feature-matrix-gap-hygiene",
-      "inputIdentitySha256": "fb7a0592cc342a6c5900ccde1a4cb114e987b93909ee95741ea5a3958f9cc6b4",
+      "inputIdentitySha256": "61a4cc1e599268a04867e86084878b9c3e9ba9b449003878579dc8e718b5fea5",
       "inputs": {
         "paths": [
           "ROADMAP.md",
@@ -11285,7 +11286,7 @@
       "executionIdentitySha256": "3761df806061bdfee873be8acec17fddcce41ddf3e441e202df089765ad95dda",
       "expectedDurationSeconds": 1800,
       "id": "gate/full-selfhost-cutover-profile",
-      "inputIdentitySha256": "c94e04e5ae7e372afd26f33dc2ccec1d1cd46de0721f68c8c73706f4480ba58a",
+      "inputIdentitySha256": "fd72df9ca4372d8d74935f7b50a5c69717fdb5ff86279414abb8b88d00cbdb5d",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -12031,7 +12032,7 @@
       "executionIdentitySha256": "76777bdf1e707e91b7d575f93b44e1cbeed5aa7a39b47da0e8db4f1bf96911ab",
       "expectedDurationSeconds": 15,
       "id": "gate/gate-manifest",
-      "inputIdentitySha256": "dbcd71a32115b1f5e6255e5cbd420f820b1de2fb10f13e2b7da2a93aba0192a7",
+      "inputIdentitySha256": "597a953095826fb6e6015fddbd53e22309628a7522cf5e46d0967e6eb02c11ab",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -12218,7 +12219,7 @@
       "executionIdentitySha256": "303530b24f96c457832fb24266018d226b9d537f7db1574c08b21dbe36683f12",
       "expectedDurationSeconds": 60,
       "id": "gate/gate-resource-telemetry",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -13646,7 +13647,7 @@
       "executionIdentitySha256": "e61c75f7395ae219a79aa14fb18498868c05d0891910e14480f7ca13697a614c",
       "expectedDurationSeconds": 600,
       "id": "gate/gc-agent-core-card",
-      "inputIdentitySha256": "3fee96b0a7fc0aa61acd665399011240cae4bbffe15a1689aa8edc7f33f8eece",
+      "inputIdentitySha256": "d3f8c33defb5f169619c4a973d2a3b8815a8445fb9741f6d81e92c5baae21616",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -14009,7 +14010,7 @@
       "executionIdentitySha256": "f2714bd81b1ac744dc1b8208c3f324bf9df196bb120cb80bf4f69799cad52257",
       "expectedDurationSeconds": 600,
       "id": "gate/gc-agent-profile",
-      "inputIdentitySha256": "3fee96b0a7fc0aa61acd665399011240cae4bbffe15a1689aa8edc7f33f8eece",
+      "inputIdentitySha256": "d3f8c33defb5f169619c4a973d2a3b8815a8445fb9741f6d81e92c5baae21616",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -14372,7 +14373,7 @@
       "executionIdentitySha256": "9a3b86c23c8a41461dd038e8cc2d01b82a76c1bab516ffb76a621dc9ddfaa62f",
       "expectedDurationSeconds": 600,
       "id": "gate/gc-agent-symbol-index",
-      "inputIdentitySha256": "3fee96b0a7fc0aa61acd665399011240cae4bbffe15a1689aa8edc7f33f8eece",
+      "inputIdentitySha256": "d3f8c33defb5f169619c4a973d2a3b8815a8445fb9741f6d81e92c5baae21616",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -14735,7 +14736,7 @@
       "executionIdentitySha256": "bafb51ac1b5c845c17495b4e7dfca28b3fd8e4003c819f0627a59c5f38902812",
       "expectedDurationSeconds": 600,
       "id": "gate/gc-agent-task-cards",
-      "inputIdentitySha256": "3fee96b0a7fc0aa61acd665399011240cae4bbffe15a1689aa8edc7f33f8eece",
+      "inputIdentitySha256": "d3f8c33defb5f169619c4a973d2a3b8815a8445fb9741f6d81e92c5baae21616",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -15301,7 +15302,7 @@
       "executionIdentitySha256": "dcd7ac4d115f9c371997aacd153c442411e0281677cbbda102221e0ac8b9d5c5",
       "expectedDurationSeconds": 15,
       "id": "gate/generated-artifact-policy",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -17405,7 +17406,7 @@
       "executionIdentitySha256": "76d21a90d7e95d468705171b07709ae4c77c20d22cb81650087f7fa28513f04a",
       "expectedDurationSeconds": 600,
       "id": "gate/gpu-stack-decoupling",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -19041,7 +19042,7 @@
       "executionIdentitySha256": "4bdcf8ddef236ac27da09784311c4f258151057d54cdadb7a965c4053f6c8b66",
       "expectedDurationSeconds": 1800,
       "id": "gate/green-front-door",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -21068,7 +21069,7 @@
       "executionIdentitySha256": "ac0c50fd8eb4a14b9cf362079c42cebab1f842023d718cd8861cb462acac5b0a",
       "expectedDurationSeconds": 15,
       "id": "gate/no-user-panics",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -22742,7 +22743,7 @@
       "executionIdentitySha256": "4f13742fb8c5256887c35c413e766cd8aaf9994d2abdacd92135a157d34e069e",
       "expectedDurationSeconds": 15,
       "id": "gate/planning-docs-fresh",
-      "inputIdentitySha256": "85e490b42fc944d7cafc1afb8b5765bd06e8fa42faac07a43c30f9c3f320120f",
+      "inputIdentitySha256": "dd51f808d9a5da50f12f3d2349e9809cd3507102dd1b442f046035df219d41ee",
       "inputs": {
         "paths": [
           "docs/AGENT_ONBOARDING_v0.1.md",
@@ -22799,7 +22800,7 @@
       "executionIdentitySha256": "5b143cfcf1449a0635d36469596994e7b31fbd1161547cdf39bce563e1ee3c23",
       "expectedDurationSeconds": 15,
       "id": "gate/prelude-capability-coverage",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -24431,7 +24432,7 @@
       "executionIdentitySha256": "40e0e760812ac402a0da62d9f43d62652d9bbe79f74df874a1bd7d528bb19c06",
       "expectedDurationSeconds": 600,
       "id": "gate/redteam-report",
-      "inputIdentitySha256": "c50224793f17db1a02ca60176fb58b03f70d19e0b1f6c6422b96d019ab8ac4d8",
+      "inputIdentitySha256": "ab99177a3c3e086ddd235cd6ae3a92abe5fd0ddb474316a09811dd21095b8b47",
       "inputs": {
         "paths": [
           "ROADMAP.md",
@@ -24567,7 +24568,7 @@
       "executionIdentitySha256": "d525e699cb622cd46ca6e8282770c29bcc7cf4833b828f9fc939dbf13673d1ec",
       "expectedDurationSeconds": 15,
       "id": "gate/release-notes",
-      "inputIdentitySha256": "daf558a71c534dc4be8ece5da6c2e6d1cafcfc983f5ee8ead40900b5693ba090",
+      "inputIdentitySha256": "1fa26cfb72fd633be71fbe5d6e7b5e19652c1958f5fc377f9f5becc80b573138",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -24768,7 +24769,7 @@
       "executionIdentitySha256": "2c4fbf1049c51685c50ab5892a6dcf111b89096950a96e1197bed6d9b5295b6e",
       "expectedDurationSeconds": 1800,
       "id": "gate/release-smoke",
-      "inputIdentitySha256": "b52d6c27da3bb21b2f174594c0d06ed5c053f93ca29261e08bf8f0943558d953",
+      "inputIdentitySha256": "427d7108a48723377bdd40290999ca78d950f6b8f871c18bc31e1cf80d4264db",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -25151,7 +25152,7 @@
       "executionIdentitySha256": "9b6a2ff9b7ca7a48d6759ac76e474ba6b2c2eb158fcd7ec16da891893b3bc235",
       "expectedDurationSeconds": 15,
       "id": "gate/roadmap-execution-manifest",
-      "inputIdentitySha256": "f1925629b7c6f97e3bce6e9d94f33c3b6f40aef59c1afc8e20388970cc55b262",
+      "inputIdentitySha256": "0b4765c5bd41e125b3a48fbf67d96399564c049e62a23ada73929fa53a295f18",
       "inputs": {
         "paths": [
           "ROADMAP.md",
@@ -25840,7 +25841,7 @@
       "executionIdentitySha256": "605aa59a4fc7df643fa1470e994534127f07bff8312bf30126bacfc3b5c26643",
       "expectedDurationSeconds": 600,
       "id": "gate/selfhost-boundary",
-      "inputIdentitySha256": "72c1aef15d23121a71f39826f039f634b25e1a7e5e30ed01866a50ffdb60e0f2",
+      "inputIdentitySha256": "3ba108b4a5675da24190ba26f9f96ee5d69b446801b7ab9fcf4da9574f1ff00f",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -27422,7 +27423,7 @@
       "executionIdentitySha256": "d79afd82822d8fee0909c2752f6be20fbdd3f3e6074ab4b2c1d286e5f156faee",
       "expectedDurationSeconds": 600,
       "id": "gate/test-execution-profile-matrix",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -28968,7 +28969,7 @@
       "executionIdentitySha256": "06bb1b108c6ae3ad34c9d24f41584d651c9df3f2bcccde29c34e7d6748b0b1e8",
       "expectedDurationSeconds": 600,
       "id": "gate/upgrade-plan-health",
-      "inputIdentitySha256": "100b92d9c87480cdb5809a4d7de5ec0f5740bfef234d05fddad67c56e63e8b92",
+      "inputIdentitySha256": "7a3ce2f66a143e23f963883227068ab0f332917ad4a3e18ddc222609b84a1723",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -30597,7 +30598,7 @@
       "executionIdentitySha256": "01c8cd92ab8a5a23ca01057291b6e4422011aad714627a46819aaa99eb26b9ee",
       "expectedDurationSeconds": 1800,
       "id": "gate/versioning-release-hygiene",
-      "inputIdentitySha256": "f8c1d6255f49afd050c56a2d83cecee5525391bacc69fd780394cfab29e726dd",
+      "inputIdentitySha256": "bd3936b9f275e9c6d58e22597763829e06410606c62fd2c598aa4b25736ce516",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -31358,7 +31359,7 @@
       "executionIdentitySha256": "caee314389a77784b0c3c074c9eff14a366f994fe9917d18d3200987629a8342",
       "expectedDurationSeconds": 15,
       "id": "gate/write-genesiscode-skill-pack",
-      "inputIdentitySha256": "2b1011276d2989b55751d5ab27c0031bbe22b3d64f9da702b99f5a9bf45821ea",
+      "inputIdentitySha256": "ac2a89cfcc84c735aba2c9397787763afa898904760ecf2b817a1f9181dc471a",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -31450,7 +31451,7 @@
     "generatedFrom": [
       {
         "path": "docs/spec/CHECK_UPDATE_BOUNDARY_AUDIT_v0.1.json",
-        "sha256": "4f4395dc907bf71f0cd4e41d2bd5ac53eec9cd0bfd0769812ace347afe1bbf8f"
+        "sha256": "97edf800e5f6788dbe05a1c87944654a5e4e76fd7d458da9ecf1076cea75941e"
       },
       {
         "path": "genesis.prerequisites.json",

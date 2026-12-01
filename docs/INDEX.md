@@ -26,7 +26,7 @@ in this index and `docs/spec/DOC_TOPOLOGY_v0.1.md`.
 
 ## Live Status and Planning
 
-- `ROADMAP.md` - canonical v0.2-to-v1 roadmap (phases R0-R9 plus post-v1 frontier work): independent GenesisCode, GenesisBench, and Genesis Model release lanes; truthful evidence; agent-ready authoring; bounded/validated execution; semantic selfhost authority; platform delivery; and reproducible trust releases; strategic plan, not release evidence.
+- [ROADMAP.md](../ROADMAP.md) - sole project planning file, including the [Core repairs](../ROADMAP.md#core-repair-plan), [active defects](../ROADMAP.md#active-defect-register) and the v0.2-to-v1 roadmap (phases R0-R9 plus post-v1 frontier work): independent GenesisCode, GenesisBench, and Genesis Model release lanes; truthful evidence; agent-ready authoring; bounded/validated execution; semantic selfhost authority; platform delivery; and reproducible trust releases; strategic plan, not release evidence.
 - `docs/spec/ROADMAP_EXECUTION_MANIFEST_v0.1.schema.json` - machine-readable roadmap execution manifest schema.
 - `docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json` - generated, deterministic execution graph covering every roadmap task; scheduling aid, not completion authority.
 - `docs/spec/CHECK_UPDATE_BOUNDARY_v0.1.md#roadmap-execution-manifest` - normative authority, dependency, readiness, evidence, rollback, and check/update contract for the generated roadmap graph.
@@ -161,7 +161,7 @@ in this index and `docs/spec/DOC_TOPOLOGY_v0.1.md`.
 - `policies/changed_impact_v0.1.json` - conservative crate, gate, generated-authority, and profile-fallback selection policy.
 - `docs/spec/GENERATED_AUTHORITY_GRAPH_v0.1.schema.json` - closed schema for the canonical generated-authority dependency graph, exact owners/read-write sets, resource bounds, protected evidence, and mutation routes embedded in `policies/check_update_boundary_v0.1.json`.
 - `scripts/update_generated_authority.sh` - sole tracked-publication orchestrator; stages the affected DAG outside the checkout, validates it, and transactionally promotes or rolls back the complete closure.
-- `upgrade_plan.md` - unresolved red-team backlog only.
+- `upgrade_plan.md` - generated compatibility view of the roadmap’s active defect register.
 - `docs/status/REDTEAM_REPORT.md` - active P0/P1 risk summary.
 - `docs/status/SELFHOST_CUTOVER.md` - generated selfhost command-routing dashboard; routing is not semantic authority.
 - `docs/status/SELFHOST_AUTHORITY_v0.1.md` - generated H0-H4 semantic selfhost authority view.

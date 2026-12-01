@@ -63,7 +63,7 @@ Prefer `--json` in automation. The CLI writes exactly one structured object to s
 ## 5. Run a packaged example
 
 ```bash
-./target/debug/genesis test examples/hello_pkg/package.toml --engine selfhost
+./target/debug/genesis --json test --pkg examples/hello_pkg/package.toml
 ```
 
 A package binds module hashes, dependencies, capability policy, limits, and obligations. A passing process exit alone is not equivalent to an accepted package; inspect the returned obligation evidence.

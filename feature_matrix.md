@@ -390,4 +390,4 @@ Primary evidence paths:
 - Overall maturity cannot exceed the weakest required tier-1 platform.
 - Selfhost levels describe semantic authority, not the existence of a `.gc` wrapper.
 - Aggregate foundation claims report shared plumbing only. They cannot authorize any product or target listed in the product/target matrix.
-- `upgrade_plan.md` is the active P0/P1 defect queue; `ROADMAP.md` contains strategic maturity gaps.
+- `upgrade_plan.md` is the generated P0/P1 view of the active defect register in `ROADMAP.md`.

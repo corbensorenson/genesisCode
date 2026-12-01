@@ -5,7 +5,7 @@ This walkthrough uses the real toolchain and a small example package in `example
 ## 1) Build
 
 ```sh
-cargo build --workspace
+cargo build --locked -p gc_cli --bin genesis
 ```
 
 The preferred test runner is `cargo nextest` when installed; local scripts auto-fallback to `cargo test` when it is absent. Install `cargo-nextest` before long local sessions if you want the same runner CI uses.

@@ -16,7 +16,7 @@
   "sources": [
     {
       "path": "AGENTS.md",
-      "sha256": "3162c6e64a6e3613e6ace570686a158396b72f8b143c8f1bada88f5f9e40ded2"
+      "sha256": "464c4ee4b34b9beb819b419828cbc52d6870ba4861a207d29a0e7cac14fbd674"
     },
     {
       "path": "CHANGELOG.md",
@@ -24,15 +24,15 @@
     },
     {
       "path": "README.md",
-      "sha256": "0dd915fba7295a5e87bb7d37046e031f8593f5c2ed98803f4ab3bbd5cb46688a"
+      "sha256": "1e35a98061f7b375974c2ef4e3c46843433124800a19a951595c942a8670e68b"
     },
     {
       "path": "ROADMAP.md",
-      "sha256": "ce2b4a71e9d65fcebef630c9948ae98dbac0710cf92eb764d61fea1e256f2e35"
+      "sha256": "867a9d49aca64eba8c53c4820d5c4ed451edf368f7b65ddef0b1ba467911a763"
     },
     {
       "path": "docs/AGENT_ONBOARDING_v0.1.md",
-      "sha256": "64a48088f6299d7ca69a9b0838879bc8f7c9f63ea60fd91eaee5ba8cbbfb3b9b"
+      "sha256": "601db5d710bf4411dd365b9acc339243c85a19821cf6c007125f647ae4c41718"
     },
     {
       "path": "docs/DEPRECATION_MAP_v0.1.md",
@@ -44,11 +44,11 @@
     },
     {
       "path": "docs/GETTING_STARTED.md",
-      "sha256": "a603057137bda7ec42acb433bb019f995bb8d0567ec928b4418ce5db543ca04f"
+      "sha256": "34ac3e9602e8834e70e1baf30e1d0bb5443abfef51ca21ce6e81faa67bf4655d"
     },
     {
       "path": "docs/INDEX.md",
-      "sha256": "66918b2c6e6aa92481f207ce8bdb5113aa56baa322490948eea9b55dfe18827b"
+      "sha256": "c096f2281e336e145c3cd6a0f5099e8d9b217c00115cd3dc2b307829e68f67c4"
     },
     {
       "path": "docs/PAPER_v0.2.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "docs/TECH_HANDOFF.md",
-      "sha256": "e3e5f4499205386ff4e55e85a05c8d61a82c087f62533ada992e0f293b33435e"
+      "sha256": "0a540ec30b91f4636808162b7942fd584f05bc2bc9c75fe9154a31f540cbb347"
     },
     {
       "path": "docs/policies/README.md",
@@ -132,7 +132,7 @@
     },
     {
       "path": "docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json",
-      "sha256": "cfd5903571de9ba27f773249d3f624c7558c838b8712df6e812d001a8804ec2a"
+      "sha256": "2850af681c1a682c39dad3d64ab222cda0319d53f735deab630d388c9ba2231e"
     },
     {
       "path": "docs/program/assurance_closures/do178c-a-org-independence-program.closure.json",
@@ -268,11 +268,11 @@
     },
     {
       "path": "docs/spec/CAPABILITY_COVERAGE_AUDIT_v0.1.json",
-      "sha256": "b1263e60750ffc032036ebbb3f3ef9f2fbff8c22ba94f7f2f2dc08ed70966e5c"
+      "sha256": "16f18d5bcbed560abf25182567b53152b7da3ead6543af8828e1715f29d8ac95"
     },
     {
       "path": "docs/spec/CAPABILITY_COVERAGE_AUDIT_v0.1.md",
-      "sha256": "765dcf81841f00d11b087566ad703b780722077748b60c99886b15952c215c10"
+      "sha256": "278ee5051cbb0d06e2cb5a6c543d59650185b984ff1ecc0623e0706c60b59569"
     },
     {
       "path": "docs/spec/CAPABILITY_COVERAGE_STATUS_v0.1.json",
@@ -300,7 +300,7 @@
     },
     {
       "path": "docs/spec/CHECK_UPDATE_BOUNDARY_AUDIT_v0.1.json",
-      "sha256": "4f4395dc907bf71f0cd4e41d2bd5ac53eec9cd0bfd0769812ace347afe1bbf8f"
+      "sha256": "97edf800e5f6788dbe05a1c87944654a5e4e76fd7d458da9ecf1076cea75941e"
     },
     {
       "path": "docs/spec/CHECK_UPDATE_BOUNDARY_v0.1.md",
@@ -384,7 +384,7 @@
     },
     {
       "path": "docs/spec/DOC_TOPOLOGY_v0.1.md",
-      "sha256": "6c2818db8669cf9f5b1b660c5531383b38a6ed54f561f1df80ce812d9e9748a0"
+      "sha256": "4a6903697243b6609ffa4e99086defe8b6ddc8b5a2381cc087b8e72cf6ed814a"
     },
     {
       "path": "docs/spec/DOMAIN_KITS_v0.1.md",
@@ -1532,15 +1532,15 @@
     },
     {
       "path": "feature_matrix.md",
-      "sha256": "24027ae8e78db9bec0259c4bd2278f47319d2cb0271aa5808dc30a7aac43f021"
+      "sha256": "0048d74f499131a2fcf782853a917c24e6fbdfe667b866c44bd2c165de5e82cd"
     },
     {
       "path": "genesisCode.md",
-      "sha256": "9564337ad0552fccd2120b9113997319b491b7d00b683ce302a49b1fdf916ef8"
+      "sha256": "49207fb2c47beaddda0289994150bdd85081f3df72e5bb0f15b293ceb0e74d6b"
     },
     {
       "path": "upgrade_plan.md",
-      "sha256": "259b6602e2b353d3e4492b33aabba3f135ea95773e47a47e16c0a8f868c9df5a"
+      "sha256": "dce93664ec2ba9419e2434aee2bdf7a192866b766634fa07b5abff2a94532db0"
     }
   ],
   "version": 1

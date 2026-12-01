@@ -1,11 +1,13 @@
-# GenesisCode Upgrade Plan - Red-Team Backlog (Unresolved Only)
+# GenesisCode active defects
+
+Generated from the [canonical roadmap](ROADMAP.md#active-defect-register). Edit the register there.
 
 Last updated: 2026-10-02
 
 Scope:
 - Track only unresolved upgrades required for AI-first authoring reliability, selfhost closure, and production runtime trust.
-- This file is the canonical active P0/P1 defect-ID source. The capability ledger mirrors the exact IDs, and generated status views must match it.
-- Keep completed work out of this file. Durable source history and E1-E4 evidence establish closure; mutable `.genesis/perf/` observations do not.
+- This register is the canonical active P0/P1 defect-ID source. The capability ledger mirrors the exact IDs, and generated status views must match it.
+- Keep completed work out of the active register. Durable source history and E1-E4 evidence establish closure; mutable `.genesis/perf/` observations do not.
 
 Open checklist items: 8
 
@@ -23,7 +25,7 @@ The 2026-10-01 review restores seven open P1 records under the current R4.2.e tr
 
 - [ ] P1.16 (F08) Reject registry redirects before contacting a destination outside the authorized remote. Owner: R4.2.e baseline, R4.5.b/R7.3.b. Fresh pre-repair loopback control on `9b900acd` observed one forbidden listener contact after HTTP 301; the shared client repair and 301/302/303/307/308, chain/loop, get/put controls have local E0 observations in ROADMAP.md section 3.29. Independent acceptance and complete entrypoint/error-log audit remain required.
 
-Source-only candidate F09 (server admission/cancellation) requires fresh negative-control reproduction before adding a P0/P1 ID. F10 (bounded file reads) and F11 (transport integrity before store mutation) are tracked P2 corrections in the same roadmap matrix. All eleven are required by the recovery goal; queue membership does not exclude the remaining four. Keep completed defects in Git history and dated evidence; do not remove any new record on a source edit or E0 success alone.
+Source-only candidate F09 (server admission/cancellation) requires fresh negative-control reproduction before adding a P0/P1 ID. F10 (bounded file reads) and F11 (transport integrity before store mutation) are tracked P2 corrections in the same roadmap matrix. All eleven are required by the recovery goal; queue membership does not exclude the remaining three. Keep completed defects in Git history and dated evidence; do not remove any new record on a source edit or E0 success alone.
 
 ## Evidence Anchors
 
