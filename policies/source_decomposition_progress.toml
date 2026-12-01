@@ -202,18 +202,6 @@ status = "route-present"
 # Explicit closure-plan tracking for currently over-budget production Rust modules that
 # are not yet fully decomposed into GC-first boundaries.
 [[tracked_over_budget_rows]]
-module_path = "crates/gc_cli_driver/src/cmd_debug.rs"
-target_gc_modules = ["selfhost/cli_coreform_v1.gc", "prelude/modules/36_semantic_workspace.gc"]
-parity_gate = "cargo test -p gc_cli --test cli_smoke --quiet"
-phase = "phase-1"
-status = "waived"
-notes = "Split debug command orchestration into shared CLI dispatch + diagnostics adapters."
-waiver_owner = "gc-cli-runtime"
-waiver_scope = "Bounded to debug-command orchestration; no expansion to pkg/build or host bridge surfaces."
-waiver_rationale = "File remains over budget to preserve deterministic CLI diagnostics behavior during active selfhost cutover; parity gate remains mandatory."
-waiver_review_by = "2026-10-31"
-
-[[tracked_over_budget_rows]]
 module_path = "crates/gc_cli_driver/src/cmd_selfhost_artifact.rs"
 target_gc_modules = ["selfhost/toolchain.gc", "selfhost/toolchain_manifest.gc"]
 parity_gate = "bash scripts/check_selfhost_artifact_fresh.sh"
@@ -223,18 +211,6 @@ notes = "Decompose artifact emit/verify/refresh flows into distinct module handl
 waiver_owner = "selfhost-toolchain"
 waiver_scope = "Bounded to selfhost artifact refresh/verify orchestration only."
 waiver_rationale = "Cutover-critical artifact semantics are stabilized first; structural split is tracked but deferred behind reproducibility gate stability."
-waiver_review_by = "2026-10-31"
-
-[[tracked_over_budget_rows]]
-module_path = "crates/gc_cli_driver/src/host_bridge_runtime.rs"
-target_gc_modules = ["prelude/modules/10_browser_host.gc", "prelude/modules/10_xr_host.gc", "prelude/modules/32_network_workflow.gc"]
-parity_gate = "bash scripts/check_host_bridge_fault_injection.sh"
-phase = "phase-1"
-status = "waived"
-notes = "Split runtime bridge dispatch into domain-scoped routers and policy envelopes."
-waiver_owner = "host-bridge-runtime"
-waiver_scope = "Bounded to runtime bridge dispatch fan-out and policy envelopes; transport/domain handlers continue moving out."
-waiver_rationale = "Single-file orchestration is temporarily retained to keep fault-injection lane deterministic while dispatch boundaries are finalized."
 waiver_review_by = "2026-10-31"
 
 [[tracked_over_budget_rows]]
@@ -283,16 +259,4 @@ notes = "Split planner/executor/reporting into separate lowering pipeline compon
 waiver_owner = "gc-opt-wasm"
 waiver_scope = "Bounded to stage2 pipeline execution orchestration and reporting glue."
 waiver_rationale = "Optimizer pipeline sequencing is currently stabilized under one orchestrator; waiver keeps lowering parity while final planner/report split lands."
-waiver_review_by = "2026-10-31"
-
-[[tracked_over_budget_rows]]
-module_path = "crates/gc_effects/src/runner_gpu_device_backend.rs"
-target_gc_modules = ["prelude/modules/10_gpu_compute.gc", "prelude/modules/33_game_loop.gc"]
-parity_gate = "GENESIS_PERF_DISK_STRICT_MODE=0 bash scripts/check_gpu_compute_runtime_profile.sh"
-phase = "phase-1"
-status = "waived"
-notes = "Separate queue setup, kernel dispatch, buffer lifecycle, and telemetry reporting paths."
-waiver_owner = "gpu-runtime"
-waiver_scope = "Bounded to device-runtime queue/dispatch lifecycle orchestration."
-waiver_rationale = "Device backend determinism and telemetry contracts are locked first; waiver prevents churn regression while extracting queue/buffer submodules."
 waiver_review_by = "2026-10-31"
