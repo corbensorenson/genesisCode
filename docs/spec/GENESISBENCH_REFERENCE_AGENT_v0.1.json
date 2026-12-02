@@ -36,28 +36,28 @@
       "id": "gc-agent-core-card",
       "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
       "role": "card",
-      "sha256": "614677f0dae76e654064fb53a0f6a3323b07a5e2f0bb1fef8f3146d13ad287b3"
+      "sha256": "3d72f761c99ff68d9e7d2ef248204f33d888a007ea5ecac2274cec9cddb2be71"
     },
     {
       "bytes": 44128,
       "id": "gc-agent-profile",
       "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
       "role": "grammar",
-      "sha256": "61eda6e08ba4eff2e41e56bdc742cf0e7caef594998b2b3afe930a7096b383d5"
+      "sha256": "084ced36c60e424cb6ff7412a80afce188d4a974e15db13fc9b5988601d3e79d"
     },
     {
       "bytes": 346113,
       "id": "gc-agent-symbol-index",
       "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
       "role": "profile",
-      "sha256": "63d88a4df0cd56fccb7e7722333d4b7c3a5c7243bc00b25e1dbc0b81f1c7dba7"
+      "sha256": "099ba0622989786f062fccd4b0c0b97716ef6e8ff584f19eb539dbe752576a32"
     },
     {
       "bytes": 5939,
       "id": "gc-agent-task-cards",
       "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
       "role": "card",
-      "sha256": "09c67f964af2813e1b2c6ca859cc4a46993ef3efc518eddd1d618763f9d9c606"
+      "sha256": "9aa26959cbc3224fe1ee80541d40f1efba3a4d5a29c86c62f15bd89b0cfe9f68"
     },
     {
       "bytes": 371341,
@@ -145,7 +145,7 @@
     "providerMutableFactsTreatment": "recorded-but-not-semantic-input",
     "scaffoldChangePolicy": "new-profile-and-cohort-required"
   },
-  "contentIdentitySha256": "7c2711ff7a3918c6f8e113bbe05fbcd612fb35de0926035fc091787878cdba98",
+  "contentIdentitySha256": "800563ef7b5accc5973512f250526c409951bd71f93a71948dcc2e70bca96f9c",
   "grammar": {
     "acceptanceAuthority": "production-parser-and-obligations",
     "authorityArtifactId": "gc-agent-profile",

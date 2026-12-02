@@ -48,7 +48,7 @@
       "path": "invocation/request.json",
       "role": "request",
       "scope": "bundle",
-      "sha256": "7480971e538e19ce9ddc7b5f00e56b508f14f6060ad6bc239f32b2fce0a21105"
+      "sha256": "7a882a9d8550077c0c73515685ffb77284a77001a191cd616613538db4ea2a35"
     },
     {
       "bytes": 284,
@@ -61,14 +61,14 @@
       "sha256": "97495e4e06e5b4fa0083fb23e37255cce75a5bc3901b1f1575b87242916727fa"
     },
     {
-      "bytes": 1281,
+      "bytes": 1262,
       "key": "bundle:model-effect.gclog",
       "mediaType": "text/plain",
       "mode": "0644",
       "path": "model-effect.gclog",
       "role": "effect-log",
       "scope": "bundle",
-      "sha256": "6c3cc8438e25f1004cf9ec6c9d242048287a837d00397382150f6d9625dfdd3a"
+      "sha256": "cfc9b72981c0c674673b9a2c80788c39165f406bf0d1ccde9ed225616bf35c2c"
     },
     {
       "bytes": 686,
@@ -78,7 +78,7 @@
       "path": "model_effect.gc",
       "role": "context",
       "scope": "bundle",
-      "sha256": "d63b10f21d48f1694b5db05f277c94dc7b035bc8ba9a8cfc8d26928f12e88919"
+      "sha256": "39608daa0b7528a00d9405491159c59bbb8c441783917b10666c756ac95850a0"
     },
     {
       "bytes": 87,
@@ -138,7 +138,7 @@
       "path": "score.json",
       "role": "score",
       "scope": "bundle",
-      "sha256": "d2fa5611aae94195599bec33a98a340218fa51cdda08cab7eb167fa05ea38b79"
+      "sha256": "d669c4826c64ed40d9e61d57312de12ddf131404bbf62c8bd8763a63369019a1"
     },
     {
       "bytes": 296,
@@ -148,7 +148,7 @@
       "path": "tool-transcript.jsonl",
       "role": "tool-transcript",
       "scope": "bundle",
-      "sha256": "f3afd0ebeafc78d78d815b8ea8ea9935da5b79f4c617fd1de503e259722fced1"
+      "sha256": "a55ffdb19f7360347b9cec08b8b1569444e90f397d80a2b3a0e7d40ca4a50598"
     },
     {
       "bytes": 156,
@@ -178,7 +178,7 @@
       "path": "benchmarks/agent_tasks/v0.1/suite.json",
       "role": "authority",
       "scope": "repository",
-      "sha256": "d74b6739a2d3da77f36176f7ddd9a8383f1a48c3dc446dc96f702361e60e288c"
+      "sha256": "9ecdf539bff26758840d1633e984e1397756205bc3c2aed5db6adba14f81bfe5"
     },
     {
       "bytes": 8116,
@@ -208,7 +208,7 @@
       "path": "docs/spec/GC_AGENT_BENCHMARK_SCORING_v0.1.json",
       "role": "authority",
       "scope": "repository",
-      "sha256": "b55de0d0af974f53b24360a2a92a71d609bf20c0441f18f7ae0d1d8c047ee9b8"
+      "sha256": "dbdf60b7f528f66fa1713a0bff03b0fd9583c7f2320de94bed4ecd7cf063d198"
     },
     {
       "bytes": 13889,
@@ -218,7 +218,7 @@
       "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.json",
       "role": "card",
       "scope": "repository",
-      "sha256": "22b97adbd78253612201037f386a612f2e1b1dc7ebae2cbd0e8ba19bf6ca9339"
+      "sha256": "152b047e546cd85bc5d6087f73599ad3471c7f683ea8bb9a6e3398cc48057a1f"
     },
     {
       "bytes": 3962,
@@ -228,7 +228,7 @@
       "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
       "role": "context",
       "scope": "repository",
-      "sha256": "614677f0dae76e654064fb53a0f6a3323b07a5e2f0bb1fef8f3146d13ad287b3"
+      "sha256": "3d72f761c99ff68d9e7d2ef248204f33d888a007ea5ecac2274cec9cddb2be71"
     },
     {
       "bytes": 2325,
@@ -248,7 +248,7 @@
       "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
       "role": "authority",
       "scope": "repository",
-      "sha256": "61eda6e08ba4eff2e41e56bdc742cf0e7caef594998b2b3afe930a7096b383d5"
+      "sha256": "084ced36c60e424cb6ff7412a80afce188d4a974e15db13fc9b5988601d3e79d"
     },
     {
       "bytes": 12972,
@@ -258,7 +258,7 @@
       "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.json",
       "role": "card",
       "scope": "repository",
-      "sha256": "8c53656e99fbc33a443f418395ae8501d07f3f66d04819c9b7922ff4adac4bc8"
+      "sha256": "b5926a2cb083efb4f281dc46733c9fcc2b543efc755b2ca307b941d291cfb342"
     },
     {
       "bytes": 1566,
@@ -354,9 +354,9 @@
   "benchmark": {
     "benchmarkId": "GC-AGENT-TASK-BENCHMARK-v0.1",
     "caseId": "generation-small",
-    "caseIdentitySha256": "3a3991a73d400c38c88b9d00a749a9ee85937d983f6dd6e4c0720d8dee53d906",
+    "caseIdentitySha256": "451af055b86f84593eafe098602549b5bdf9eeaaf23639c8b0c6ef2bcd4e454a",
     "conditionId": "condition-generation-context-small-001",
-    "conditionIdentitySha256": "9b62216f72fb03062cfbe5808ea86e9f8a6d59e9796b2c5fad6170dfc21e0a14",
+    "conditionIdentitySha256": "c97a3fde926f3a7dc66e3b6877776b89b2d4dc067f6ff0d149093b893145978b",
     "contamination": "declared-contaminated",
     "contextTier": "small",
     "heldOutEpochId": null,
@@ -375,7 +375,7 @@
     "selectedAttempt": 0,
     "treeIdentitySha256": "a913bd3ea6c63d39ec0343edcfaecd66ff043e10d03c906a90551a3ca5f22aef"
   },
-  "contentIdentitySha256": "16f879ddb2e7e7fae364e0590b57527f72d92c489ef693cac5437bc1a7c6e529",
+  "contentIdentitySha256": "7ce1680ee60840dd8d1b1d97a0d42dc9b8685d3a518fd3b02009faa3a159a5c1",
   "host": {
     "accelerator": {
       "driverVersion": "15.0",
@@ -473,7 +473,7 @@
         "repository:docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
         "bundle:candidate/requirements.md"
       ],
-      "identitySha256": "8eff8140c41e69366f7126e46204e303019745012f26a03e8e6a122d6feab7ea",
+      "identitySha256": "dd438ea88246d6efaf9c98fce0866d04bd1f584468cdcbeb55c18eedbcc9f923",
       "messages": [
         {
           "artifact": "bundle:prompts/system.md",
@@ -530,7 +530,7 @@
     "artifact": "bundle:score.json",
     "includedModelMetrics": false,
     "qualityScoreBasisPoints": 10000,
-    "scoreIdentitySha256": "31e5a7c802b5fe53a822ee1fa054457fdb87a573f330f40e8574b7dc2707cfdd"
+    "scoreIdentitySha256": "aadf2939d52fa198f3cce6343e0d76f61c1270a94f04e064820de6eee198ef27"
   },
   "status": "complete",
   "toolProtocol": {

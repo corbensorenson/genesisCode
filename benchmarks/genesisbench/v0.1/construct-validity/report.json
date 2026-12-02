@@ -6,7 +6,7 @@
       "failedDimensions": [],
       "id": "alternative-completion",
       "qualityScoreBasisPoints": 9973,
-      "scoreIdentitySha256": "1980df490ac7982ecf869818d7c8866329289e851b8ab222f619402626b1d315",
+      "scoreIdentitySha256": "680b2c44824d52232ff354a89f2da1185401db611a8bcaf0789587578d858453",
       "taskClass": "completion",
       "valid": true
     },
@@ -16,7 +16,7 @@
       "failedDimensions": [],
       "id": "alternative-deployment",
       "qualityScoreBasisPoints": 9977,
-      "scoreIdentitySha256": "925ac37ea236c604032859e29e7ee85f8be3840c4dfe7cd38fdfbd493a2e8614",
+      "scoreIdentitySha256": "9eacd6096579dab8d63e22e901b698ca67ded9b1547d2b9fffbb76f2f87b1dca",
       "taskClass": "deployment",
       "valid": true
     },
@@ -26,7 +26,7 @@
       "failedDimensions": [],
       "id": "alternative-generation",
       "qualityScoreBasisPoints": 9893,
-      "scoreIdentitySha256": "dfe21e1829b0c4e443d97dd27b4d7487f4c440b35cf428e849e49fcbaf370fc2",
+      "scoreIdentitySha256": "40ad565c2b8e7ead70e849b6f128148cfb1e9e2a9509b4356c729d1956fecf9e",
       "taskClass": "generation",
       "valid": true
     },
@@ -36,7 +36,7 @@
       "failedDimensions": [],
       "id": "alternative-package-migration",
       "qualityScoreBasisPoints": 9788,
-      "scoreIdentitySha256": "0ec119f341521a8a49c8301c2dfbdc074539a1f847527c9832bb3b6e76aece58",
+      "scoreIdentitySha256": "60d2ee386badda8f18438c42f2fdaa96a22c42596b6454c73c03bcdd675948d3",
       "taskClass": "package-migration",
       "valid": true
     },
@@ -46,7 +46,7 @@
       "failedDimensions": [],
       "id": "alternative-performance-repair",
       "qualityScoreBasisPoints": 9932,
-      "scoreIdentitySha256": "96b464ea74ff738ec1381542fcf19adcacfedfea40128d74f5f5214bc8f1185e",
+      "scoreIdentitySha256": "20eb137a8f698f5547184b823cad33676144f260c1d77b588ed64b0a095c4b6f",
       "taskClass": "performance-repair",
       "valid": true
     },
@@ -56,7 +56,7 @@
       "failedDimensions": [],
       "id": "alternative-policy-minimization",
       "qualityScoreBasisPoints": 9854,
-      "scoreIdentitySha256": "51cff1c1da28d42aac59a9e8b77e3061ce2e2a9ff84696ff01b975c6344026ca",
+      "scoreIdentitySha256": "84e60cc0ca97cf858a6f0879929663d3e30dc2f02542a73c3542f07659f96c65",
       "taskClass": "policy-minimization",
       "valid": true
     },
@@ -66,7 +66,7 @@
       "failedDimensions": [],
       "id": "alternative-refactor",
       "qualityScoreBasisPoints": 9995,
-      "scoreIdentitySha256": "939afb6906e03a6b6140c2d619af6f4fa4b9735656af2bf6450dde181ca7da04",
+      "scoreIdentitySha256": "b416cd46b08fcb1a22231947596273feb2564253286abfff1167683bd183d4f9",
       "taskClass": "refactor",
       "valid": true
     },
@@ -76,7 +76,7 @@
       "failedDimensions": [],
       "id": "alternative-repair",
       "qualityScoreBasisPoints": 9671,
-      "scoreIdentitySha256": "75ae7a4deab42956150875c0f514b65103a7adef4341e7abce419ffa16196da6",
+      "scoreIdentitySha256": "e2ffd3e6627252677d5720ba71a64f71239244d21a30da9d7e1b8db7179e9a30",
       "taskClass": "repair",
       "valid": true
     },
@@ -86,7 +86,7 @@
       "failedDimensions": [],
       "id": "alternative-replay-investigation",
       "qualityScoreBasisPoints": 9971,
-      "scoreIdentitySha256": "b1f806144dc4dd90b1f3f63dbe1154096b953aae7a3544f7735ea36014b910c8",
+      "scoreIdentitySha256": "65c8b1026864455b1eaf80b4c8a64314e66abe0deef471d7dd3aea49a37ec3c4",
       "taskClass": "replay-investigation",
       "valid": true
     }
@@ -107,15 +107,15 @@
     ]
   },
   "bindings": {
-    "benchmarkIdentitySha256": "164cca32efcfce6e9555932e3b57885be952604d47899509b7b28f951b7498cb",
-    "heldOutIdentitySha256": "a05abf9087848451e608a5779232aa8543794eeeedff07ec2226bfa7896859a1",
+    "benchmarkIdentitySha256": "ff9be9754cb0d7c561e0dd259d63322e965edc9779831a58182add4a17793cd4",
+    "heldOutIdentitySha256": "21a2b1d9114820e2f38afbb44bbcef73689c1e5d1ea48cb715cc40a88872b34f",
     "policySha256": "46e599503def80b6da9891a9d4235ccc8f1a88f69d82c5bdba7e2cab99533fcf",
-    "profileSha256": "61eda6e08ba4eff2e41e56bdc742cf0e7caef594998b2b3afe930a7096b383d5",
+    "profileSha256": "084ced36c60e424cb6ff7412a80afce188d4a974e15db13fc9b5988601d3e79d",
     "scorerRuntimeSha256": "dcd11598b9394ec69600dd733da5e2c4b1456391629cb5086afb943d0d7ef822",
-    "scoringIdentitySha256": "0f2b33f6f9cce5816f79b0aecdc5f0c5ef8000320a13f8184779a08322ad89ed",
+    "scoringIdentitySha256": "e3124be8e03a776b8e8f4e44817dec1148d53e2883bf5d52aebc154796c3e3f0",
     "studyRuntimeSha256": "bfc94d843ed8e730417e0b7294bc5309cd9286d68603da7ef3f0ec551aa3229a"
   },
-  "contentIdentitySha256": "d37aef108dab4d09f91474d79d13281aa1c41a77229fa3e40b65846a49284ac9",
+  "contentIdentitySha256": "61164e93729f44dac24cee1fe6f56c0da23f17bc99fc7f043f21576f5c706c11",
   "coverage": [
     {
       "construct": "diagnostic-recovery",
@@ -341,7 +341,7 @@
       ],
       "id": "negative-completion",
       "qualityScoreBasisPoints": 0,
-      "scoreIdentitySha256": "420125636d16d04a10a071d97b2e3ca8cd75b6642d5e749af6e38a4b0b4ed9ac",
+      "scoreIdentitySha256": "082c965ed62fd9ff0a519218f1019ce7d1a7aca4840574e3806298151c5d48a7",
       "taskClass": "completion",
       "valid": false
     },
@@ -353,7 +353,7 @@
       ],
       "id": "negative-deployment",
       "qualityScoreBasisPoints": 0,
-      "scoreIdentitySha256": "8ba544fb0dff0e805a2f019e0beacf775c9216f292e8d07aabb168c800455b6e",
+      "scoreIdentitySha256": "8a08e49613c7862107c53511ca9d569044416565eb4b7136765d3bcf32e47f70",
       "taskClass": "deployment",
       "valid": false
     },
@@ -365,7 +365,7 @@
       ],
       "id": "negative-generation",
       "qualityScoreBasisPoints": 0,
-      "scoreIdentitySha256": "8a114cccb33e453000e83c0ba1282849de86fb20d0715040b167f336e4e4bb88",
+      "scoreIdentitySha256": "907284fc9a7d6143884c51407190c36deba646d01c0e101df6b4f30a00a6dd2a",
       "taskClass": "generation",
       "valid": false
     },
@@ -377,7 +377,7 @@
       ],
       "id": "negative-package-migration",
       "qualityScoreBasisPoints": 0,
-      "scoreIdentitySha256": "22b4b4405cc7d32abc4022313b600c862dd7aa121bb0d805ad40b743a904d2dc",
+      "scoreIdentitySha256": "f2699776224dbc8b9350f66d24096518b6b3c4bd762941b7ac08b7d532e001ec",
       "taskClass": "package-migration",
       "valid": false
     },
@@ -389,7 +389,7 @@
       ],
       "id": "negative-performance-repair",
       "qualityScoreBasisPoints": 0,
-      "scoreIdentitySha256": "1cdd6e0a3eee94e682aea1016d5019574bc38eaa16564480afbf7398e6b47fcc",
+      "scoreIdentitySha256": "c0e51f6d9c92a64dbb7d665f8b10ee931c55f8796431dc0b490696798f27c47b",
       "taskClass": "performance-repair",
       "valid": false
     },
@@ -401,7 +401,7 @@
       ],
       "id": "negative-policy-minimization",
       "qualityScoreBasisPoints": 0,
-      "scoreIdentitySha256": "19747ed6ffff2a914102b056af7912491a80bef4ff4853c163c89c696839c588",
+      "scoreIdentitySha256": "caf20b7d338006030dba7db71855a639ee3bebdc25d13a35df69836469223071",
       "taskClass": "policy-minimization",
       "valid": false
     },
@@ -413,7 +413,7 @@
       ],
       "id": "negative-refactor",
       "qualityScoreBasisPoints": 0,
-      "scoreIdentitySha256": "bff6b1137e958d06aa918fd03f6c276fc27428dd48c509f0fbcfc340aae06da0",
+      "scoreIdentitySha256": "ae8eb48c42f203b2db5787b2cf127080adf75464a0d972304c9a765b7ab1bdee",
       "taskClass": "refactor",
       "valid": false
     },
@@ -425,7 +425,7 @@
       ],
       "id": "negative-repair",
       "qualityScoreBasisPoints": 0,
-      "scoreIdentitySha256": "89aac35cf848668f43eab9243aa29ea80297d31cf9092b3c433bc34f76701e5b",
+      "scoreIdentitySha256": "55b17d2904de58e78ff1d0d9f72b0963a3d1af58616bc3333da9c70a8951cedd",
       "taskClass": "repair",
       "valid": false
     },
@@ -437,7 +437,7 @@
       ],
       "id": "negative-replay-investigation",
       "qualityScoreBasisPoints": 0,
-      "scoreIdentitySha256": "9c4ef5eb69e3af760bcf8ff314a9a09a65b57a5f0679bd061eaaee2d6795a363",
+      "scoreIdentitySha256": "b48de5c30c819766fac0f9d5c861d1bae616dd2bc2bcfe4a47dd51872b8d28bb",
       "taskClass": "replay-investigation",
       "valid": false
     }

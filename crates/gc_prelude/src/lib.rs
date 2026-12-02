@@ -128,11 +128,11 @@ mod tests {
 
     #[test]
     fn versioned_contract_identity_binds_captures_across_evaluators() {
-        let structural = RuntimeHashProfile::StructuralV03(RuntimeValueHashLimits {
+        let limits = RuntimeValueHashLimits {
             max_nodes: 10_000,
             max_encoded_bytes: 1_000_000,
             max_pending_frames: 256,
-        });
+        };
         let key = |name: &str| TermOrdKey(Term::symbol(name));
         let observe = |capture: i64, compiled, profile| {
             let source = format!(
@@ -167,12 +167,21 @@ mod tests {
             )
         };
 
-        let one = observe(1, false, structural);
-        let two = observe(2, false, structural);
-        assert_eq!(one, observe(1, true, structural));
-        assert_eq!(two, observe(2, true, structural));
-        assert_ne!(one.0, two.0);
-        assert_eq!(one.1, two.1);
+        let [archived, current] = [
+            RuntimeHashProfile::StructuralV03(limits),
+            RuntimeHashProfile::StructuralV04(limits),
+        ]
+        .map(|profile| {
+            let one = observe(1, false, profile);
+            let two = observe(2, false, profile);
+            assert_eq!(one, observe(1, true, profile));
+            assert_eq!(two, observe(2, true, profile));
+            assert_ne!(one.0, two.0);
+            assert_eq!(one.1, two.1);
+            one
+        });
+        assert_ne!(archived.0, current.0);
+        assert_eq!(archived.1, current.1);
 
         let legacy = RuntimeHashProfile::LegacyV02;
         let legacy_one = observe(1, true, legacy);
@@ -181,7 +190,7 @@ mod tests {
             legacy_one.0,
             Term::Str("e5f856bd7c1d62b3fa881e149195f3ba5132ca70cced9a27667faebc544e3016".into())
         );
-        assert_eq!(legacy_one.1, one.1);
+        assert_eq!(legacy_one.1, current.1);
     }
 
     #[test]
@@ -366,7 +375,7 @@ mod tests {
         assert_eq!(shape_1, string(":shape-2"));
         assert_ne!(shape_1, string(":shape-3"));
         let id_1 = contract_id(":trace-1");
-        assert_ne!(id_1, contract_id(":trace-1-again"));
+        assert_eq!(id_1, contract_id(":trace-1-again"));
         assert_ne!(id_1, contract_id(":trace-2"));
         assert_ne!(id_1, contract_id(":trace-3"));
     }

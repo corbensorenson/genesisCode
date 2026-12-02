@@ -924,7 +924,7 @@
   ],
   "kind": "genesis/gc-agent-profile-v0.3",
   "profileId": "GC-AGENT-v0.3",
-  "profileIdentitySha256": "bf6f8fda1f0784dfd1d9c00669cae6e7dfdb76f666fbcfe6dff591dca5a83a08",
+  "profileIdentitySha256": "3c31c5783a90517d1e199d3266745360ae07cff83b4f1b1599da5896cfe6d156",
   "sourceIdentities": {
     "crates/gc_cli/tests/gc_agent_profile_v03.rs": "f261a94bef8434873d7125fdea44c314c1cb6649873d6eaac497aaeaee1555ce",
     "crates/gc_cli_driver/src/diagnostics.rs": "57f4f8b7e9057a81c5f641ea8c3a96f3668c0f6935e4b5613637483903802307",
@@ -945,7 +945,7 @@
     "crates/gc_kernel/src/tests.rs": "7a6b00444d5b6b38bae829b06a4f6df91867e10ef485df9a3b688af008e8b532",
     "crates/gc_kernel/src/value.rs": "7f89561613713814d375a87a66a0ba894804666d27c1c040d031f33affa4f800",
     "crates/gc_pkg/src/manifest.rs": "1b6c8ca68075c29281adf76902090563e9a80f20274a97a504780fc0ea467e1f",
-    "crates/gc_prelude/src/lib.rs": "ae4aefce8cb557fac71a6b8995bc7453ee0fb4cd57475761cebbb7033ae4123c",
+    "crates/gc_prelude/src/lib.rs": "f13f0e8fd3684420ce84a441b04088d313e7bea44e3c1d6ebd56fd1137990f01",
     "crates/gc_prelude/src/prelude.rs": "aecba7320d8716b93a9419737e88abe4ffc9e28985e7a23ab398c45fa94f9ba3",
     "docs/spec/CLI_JSON_SCHEMAS_v0.1.md": "5c480d6ab779ec6077b3ac03fdffe4eaf2c114b064014b1806e4558cb9670089",
     "docs/spec/GC_AGENT_PROFILE_v0.3.schema.json": "559ffafe661d3d95696107717acb159a38c60d7735bbc940ef2ac19f18be6314",

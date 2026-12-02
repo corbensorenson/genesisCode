@@ -27,5 +27,5 @@ Pure evaluation is deterministic. Host work requires explicit deny-by-default ef
 Negative examples are valid syntax that must fail at the named semantic/resource boundary.
 Compatibility: agentProfile=GC-AGENT-v0.3 cliEnvelope=genesis/error-v0.2 coreformProfile=genesis/coreform/v0.2 diagnostics=genesis/diagnostics-schema-v1 effectLog=genesis/effect-log/v5 genesisLock=2 gpk=2 hashProfile=genesis/hash-profile/gcv0.2-blake3 languageProfile=genesis/language-profile/v0.2 packageManifest=1 releaseTrain=0.2.0 v1ReleaseClaim=reserved-not-stable valueEffectHashProfile=genesis/runtime-value-hash/v0.4
 Unsupported classes: experimental-syntax host-only-operation unavailable-target nondeterministic-facility out-of-profile-capability
-Authority: docs/spec/GC_AGENT_PROFILE_v0.3.json profile-sha256=bf6f8fda1f0784dfd1d9c00669cae6e7dfdb76f666fbcfe6dff591dca5a83a08
+Authority: docs/spec/GC_AGENT_PROFILE_v0.3.json profile-sha256=3c31c5783a90517d1e199d3266745360ae07cff83b4f1b1599da5896cfe6d156
 Verify: bash scripts/check_gc_agent_core_card.sh

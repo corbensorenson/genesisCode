@@ -5,7 +5,7 @@
     "maxAsciiBytes": 4000,
     "tokenUpperBound": 3962
   },
-  "cardSha256": "614677f0dae76e654064fb53a0f6a3323b07a5e2f0bb1fef8f3146d13ad287b3",
+  "cardSha256": "3d72f761c99ff68d9e7d2ef248204f33d888a007ea5ecac2274cec9cddb2be71",
   "examples": [
     {
       "expected": "42",
@@ -45,11 +45,11 @@
     }
   ],
   "kind": "genesis/gc-agent-core-card-v0.3",
-  "manifestIdentitySha256": "db05a092f19c7218059bcfb0202ceec35fe83b9bc75747ed55c6b190a7f229aa",
+  "manifestIdentitySha256": "aff82806745ea6c5021bc27b90a882e0f6297c63e850a193c408b5bfd67a5824",
   "profileId": "GC-AGENT-v0.3",
-  "profileIdentitySha256": "bf6f8fda1f0784dfd1d9c00669cae6e7dfdb76f666fbcfe6dff591dca5a83a08",
+  "profileIdentitySha256": "3c31c5783a90517d1e199d3266745360ae07cff83b4f1b1599da5896cfe6d156",
   "sourceIdentities": {
-    "docs/spec/GC_AGENT_PROFILE_v0.3.json": "61eda6e08ba4eff2e41e56bdc742cf0e7caef594998b2b3afe930a7096b383d5",
+    "docs/spec/GC_AGENT_PROFILE_v0.3.json": "084ced36c60e424cb6ff7412a80afce188d4a974e15db13fc9b5988601d3e79d",
     "docs/spec/GC_AGENT_PROFILE_v0.3.schema.json": "559ffafe661d3d95696107717acb159a38c60d7735bbc940ef2ac19f18be6314",
     "policies/gc_agent_core_card_v0.3.json": "1d6a5caff18bd42895fdbdcddcd8b27c88cd05786918879ab1ebbc2bec30f996"
   },

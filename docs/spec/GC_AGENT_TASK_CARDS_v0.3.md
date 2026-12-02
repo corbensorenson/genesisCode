@@ -4,7 +4,7 @@ Generated intent-selectable context. Card bytes are tokenizer-independent token 
 
 ## Capabilities and effects
 
-Card: capability | Profile: GC-AGENT-v0.3 | Source: sha256:c058aa05ffb0b4e7f92c75a8c1771e858c3dd0f20f4681a118c7f540b02cfe34
+Card: capability | Profile: GC-AGENT-v0.3 | Source: sha256:5dba8557a9f9202b3d3cee23e4ab601cd486a460198af44bbfa560af58329216
 
 - Declare the minimum operation set and explicit caps allowlist before execution.
 - Treat profile membership as syntax/semantic availability, never capability authority.
@@ -20,7 +20,7 @@ Authorities: docs/spec/SEALS_DISPATCH_REPLAY.md, crates/gc_effects/src/policy.rs
 
 ## Packages and dependency closure
 
-Card: package | Profile: GC-AGENT-v0.3 | Source: sha256:fb6bd01a6c4a5eb902819f77213a1592dced5f7337b24b8d36e15f1ff01cf442
+Card: package | Profile: GC-AGENT-v0.3 | Source: sha256:fa3912ea82d04b401d680086403c917f18ea202c4fe26b1a21ef9775b50c9db8
 
 - Use package schema 1 and repository-relative, non-escaping module paths.
 - Pin dependency resolution in genesis.lock v2; never infer or float release inputs.
@@ -36,7 +36,7 @@ Authorities: docs/spec/PACKAGE_TOML.md, crates/gc_pkg/src/manifest.rs, docs/spec
 
 ## Semantic patches
 
-Card: patch | Profile: GC-AGENT-v0.3 | Source: sha256:b4679d04ca0003e853157211b396ce3a6c210978d079ff2f58f7cd77c65cefae
+Card: patch | Profile: GC-AGENT-v0.3 | Source: sha256:8508d9c166020965e247d80bc9f7ac2df64d3e7e5b35af0c77f10fe8ac64e2fc
 
 - Emit versioned structural patches with intent, provenance, and deterministic operation order.
 - Prefer semantic node IDs and symbol-aware operations over textual replacement.
@@ -55,7 +55,7 @@ Authorities: docs/spec/PATCH_SCHEMA.md, crates/gc_patches/src/lib.rs, docs/spec/
 
 ## Deterministic replay
 
-Card: replay | Profile: GC-AGENT-v0.3 | Source: sha256:2940c7a284c4885f80f43e8ee6b56312adccc6da95173f0a195ea2e7429c3200
+Card: replay | Profile: GC-AGENT-v0.3 | Source: sha256:ec9ddca84036ff49dce8ba461be61ec05edfde68258bb6db5696f9168f32bead
 
 - Write effect-log v5 with structural runtime hashes. Replay verifies every serialized fact under the log's declared profile.
 - Replay performs no external IO and must fail on order, policy, decision, capability, payload, response, or schedule drift.
@@ -70,7 +70,7 @@ Authorities: docs/spec/GCLOG.md, docs/spec/SEALS_DISPATCH_REPLAY.md, crates/gc_e
 
 ## Testing and obligations
 
-Card: testing | Profile: GC-AGENT-v0.3 | Source: sha256:efaefa475797b0b83e5d0999b82487a4720727d7f261ef6af526afc6de79437e
+Card: testing | Profile: GC-AGENT-v0.3 | Source: sha256:1f4a2e37c0238960874ceb5221e09cb3661adfa31274992e85a6258345bdf3b7
 
 - Run focused parser/type/eval/obligation checks before broader deterministic profiles.
 - Checks are read-only; only explicit update commands may refresh retained artifacts.
@@ -85,7 +85,7 @@ Authorities: docs/spec/TESTING_BUNDLE_v0.1.md, docs/spec/TEST_EXECUTION_PROFILES
 
 ## Build and deployment targets
 
-Card: deployment | Profile: GC-AGENT-v0.3 | Source: sha256:b2e5f9263cbe8ad91676981ed24ce90e4cfd45d3c5d472d637cc7df8a59d6e7c
+Card: deployment | Profile: GC-AGENT-v0.3 | Source: sha256:32cea30090b27b15b0068bd9eb9cb664e49fed21ab97e3081aaa07631f95954a
 
 - Select an explicit web, desktop, service, ios, android, edge, or service-runtime target.
 - Build deterministic bundles with manifest, provenance, policy, and replay identities.
@@ -100,7 +100,7 @@ Authorities: docs/spec/CLI.md, docs/spec/GCPM_JSON_SCHEMAS_v0.1.md, docs/spec/TE
 
 ## Diagnostics and repair
 
-Card: troubleshooting | Profile: GC-AGENT-v0.3 | Source: sha256:8819f4d863593da80b94cbd3013bee3237ba5fe2f6f030dbee58b00f68799fb9
+Card: troubleshooting | Profile: GC-AGENT-v0.3 | Source: sha256:c06d014275fad48751afbcb162fafdb1c66a21d1d032225b921fa9da53689258
 
 - Consume structured diagnostic IDs, phases, spans, parameters, and repair hints; never scrape prose.
 - Diagnose contract/schema, policy, replay hash, then runtime/resource failures in that order.
