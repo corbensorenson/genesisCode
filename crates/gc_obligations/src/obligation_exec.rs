@@ -30,7 +30,10 @@ pub(super) fn replay_effect_program(
 ) -> Result<Value, ObligationError> {
     match frontend {
         CoreformFrontend::Selfhost(config) => {
-            let program_hash = value_hash(&program);
+            let program_hash = ctx
+                .runtime_hash_profile()
+                .hash_value(&program)
+                .map_err(|e| ObligationError::Test(format!("replay program identity: {e}")))?;
             gc_effects::replay_with_selfhost_authority(
                 ctx,
                 program,

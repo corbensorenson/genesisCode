@@ -26,9 +26,16 @@ python3 scripts/generate_capability_coverage_audit.py \
   --host-index docs/spec/HOST_ABI_INDEX_v0.1.json \
   --prelude-index docs/spec/PRELUDE_CAPABILITY_INDEX_v0.1.json \
   --status "$STATUS_FILE" \
+  --roadmap ROADMAP.md \
+  --out-upgrade-plan "$TMP_DIR/upgrade_plan.md" \
   --upgrade-plan upgrade_plan.md \
   --out-json "$TMP_DIR/CAPABILITY_COVERAGE_AUDIT_v0.1.json" \
   --out-md "$TMP_DIR/CAPABILITY_COVERAGE_AUDIT_v0.1.md"
+
+if ! cmp -s "$TMP_DIR/upgrade_plan.md" upgrade_plan.md; then
+  echo "capability-coverage-audit: stale defect view; edit ROADMAP.md and regenerate" >&2
+  exit 1
+fi
 
 if ! cmp -s "$TMP_DIR/CAPABILITY_COVERAGE_AUDIT_v0.1.json" "$AUDIT_JSON"; then
   echo "capability-coverage-audit: stale JSON audit: $AUDIT_JSON" >&2

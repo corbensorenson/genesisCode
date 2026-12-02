@@ -100,6 +100,27 @@ if [[ "$NATIVE_EVAL" != "$WASI_EVAL" ]]; then
   exit 1
 fi
 
+# A dangling output alias must preserve the link and leave its target absent.
+printf '%s\n' '(prim int/add 40 2)' >"$TMP_DIR/opt-input.gc"
+ln -s opt-target "$TMP_DIR/opt-link"
+optimize_status=0
+"${WASI[@]}" --json optimize "$TMP_DIR/opt-input.gc" \
+  --emit-wasm "$TMP_DIR/opt-link" --out "$TMP_DIR/opt-target" \
+  >"$TMP_DIR/opt-result.json" || optimize_status=$?
+if [[ "$optimize_status" -ne 70 || ! -L "$TMP_DIR/opt-link" || -e "$TMP_DIR/opt-target" ]]; then
+  echo "expected WASI output alias refusal with the dangling link intact" >&2
+  exit 1
+fi
+python3 - "$TMP_DIR/opt-result.json" <<'PY_CHECK'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    error = json.load(stream)["error"]
+if error["code"] != "io/write" or "distinct" not in error["message"]:
+    raise SystemExit("expected the distinct-output diagnostic")
+PY_CHECK
+
 # run/replay should match native genesis for a deterministic filesystem read.
 cat >"$TMP_DIR/data.txt" <<'TXT'
 hello

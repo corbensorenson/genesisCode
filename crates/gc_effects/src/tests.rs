@@ -586,7 +586,7 @@ fn task_log_includes_schedule_and_await_metadata() {
     let pol = CapsPolicy::from_toml_str(r#"allow = ["core/task::await"]"#).unwrap();
     let r = run(&mut ctx, &pol, prog, h, "gc_effects-test".to_string()).expect("run");
 
-    assert_eq!(r.log.version, 3);
+    assert_eq!(r.log.version, crate::GCLOG_CURRENT_VERSION);
     let e = &r.log.entries[0];
     assert_eq!(e.schedule_step, Some(0));
     assert_eq!(e.task_id.as_deref(), Some("task-1"));

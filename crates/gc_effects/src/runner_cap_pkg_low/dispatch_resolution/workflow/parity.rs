@@ -5,6 +5,7 @@ use crate::pkg_resolution_identity_authority::PkgWorkflowObject;
 #[cfg(any(test, feature = "parity-oracle"))]
 pub(super) fn plan_workflow_parity(
     model: &gc_pkg::GenesisLock,
+    model_payload: Term,
     workflow: PkgResolutionWorkflow,
     only: &[String],
 ) -> PkgWorkflowPlan {
@@ -63,8 +64,7 @@ pub(super) fn plan_workflow_parity(
     ]);
     PkgWorkflowPlan {
         hash: hash_term_hex(&term),
-        model: crate::pkg_lock_write_authority::lock_model_payload("", model)
-            .expect("parity lock model transport"),
+        model: model_payload,
         steps: steps.into_iter().map(|(step, _)| step).collect(),
         term,
     }
@@ -72,16 +72,19 @@ pub(super) fn plan_workflow_parity(
 
 #[cfg(any(test, feature = "parity-oracle"))]
 pub(super) fn finalize_workflow_parity(
+    validation: CommitValidationContext<'_>,
     model: &gc_pkg::GenesisLock,
     workflow: PkgResolutionWorkflow,
     executed: &ExecutedWorkflow,
     store: &ArtifactStore,
-    policy: &CapsPolicy,
-    commit_authority: &mut Option<CommitAuthority>,
     strict: bool,
-    error_tok: SealId,
-    op: &str,
 ) -> Result<PkgWorkflowFinalized, Value> {
+    let CommitValidationContext {
+        policy,
+        commit_authority,
+        error_tok,
+        op,
+    } = validation;
     let locked = executed.resolved.clone();
     let mut selected_count = 0_u64;
     let mut updated_count = 0_u64;

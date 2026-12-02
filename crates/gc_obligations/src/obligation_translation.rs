@@ -118,7 +118,7 @@ pub(super) fn obligation_translation_validation(
     pkg_dir: &Path,
     manifest: &PackageManifest,
     modules: &[LoadedModule],
-    caps: &CapsPolicy,
+    caps: Option<&CapsPolicy>,
     test_runs: &[TestRun],
     limits: KernelLimits,
     frontend: &CoreformFrontend,
@@ -178,13 +178,14 @@ pub(super) fn obligation_translation_validation(
 
     let mut optimized_tests = Vec::with_capacity(test_runs.len());
     for original in test_runs {
-        let optimized = run_one_test(
+        let optimized = run_one_test_with_frontend(
             pkg_dir,
             manifest,
             &optimized_modules,
             caps,
             original.id.clone(),
             limits,
+            frontend,
         )?;
         optimized_tests.push(TranslationTestObservation {
             suite: original.id.suite_sym.clone(),
@@ -199,6 +200,177 @@ pub(super) fn obligation_translation_validation(
         &TranslationObservation {
             modules: observations,
             original_tests: test_runs.iter().map(original_test_observation).collect(),
+            optimized_tests,
+        },
+        frontend,
+        limits,
+    )
+}
+
+fn proposed_definition_changes(
+    original: &[Term],
+    candidate: &[Term],
+    suites: &[String],
+) -> Result<BTreeSet<String>, ObligationError> {
+    let unsupported = || {
+        ObligationError::Opt(
+            "proposal must preserve top-level structure and test definitions".into(),
+        )
+    };
+    if original.len() != candidate.len() {
+        return Err(unsupported());
+    }
+    let mut changed = BTreeSet::new();
+    for (base, next) in original.iter().zip(candidate) {
+        if base == next {
+            continue;
+        }
+        let (Some((name, _)), Some((candidate_name, _))) = (parse_def(base), parse_def(next))
+        else {
+            return Err(unsupported());
+        };
+        if name != candidate_name || name == "::meta" || suites.contains(&name) {
+            return Err(unsupported());
+        }
+        changed.insert(name);
+    }
+    Ok(changed)
+}
+
+/// Evaluate the candidate already admitted by package preflight against its captured original.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "explicit original and candidate observation inputs"
+)]
+pub(super) fn validate_proposed_translation(
+    store: &EvidenceStore,
+    original_path: &Path,
+    changed_modules: &BTreeMap<String, ([u8; 32], [u8; 32])>,
+    candidate_manifest: &PackageManifest,
+    candidate_modules: &[LoadedModule],
+    candidate_tests: &[TestRun],
+    limits: KernelLimits,
+    frontend: &CoreformFrontend,
+) -> Result<ObligationResult, ObligationError> {
+    let (original, original_dir) = load_package_manifest_with_frontend(original_path, frontend)?;
+    let refuse = |message: &str| ObligationError::Opt(message.to_string());
+    if original.name != candidate_manifest.name
+        || original.version != candidate_manifest.version
+        || original.tests != candidate_manifest.tests
+    {
+        return Err(refuse(
+            "proposal changed the package or test suite identity",
+        ));
+    }
+    let original_modules = load_modules(&original_dir, &original.modules, frontend, limits)?;
+    if original_modules.len() != candidate_modules.len() {
+        return Err(refuse("proposal changed the module inventory"));
+    }
+
+    let mut pairs = BTreeMap::new();
+    let mut changed_definitions = BTreeSet::new();
+    let mut observed_modules = Vec::with_capacity(candidate_modules.len());
+    for (base, candidate) in original_modules.iter().zip(candidate_modules) {
+        if base.entry.path != candidate.entry.path {
+            return Err(refuse("proposal changed the ordered module inventory"));
+        }
+        let path = &base.entry.path;
+        let original_hash = base.hash;
+        let optimized_hash = candidate.hash;
+        if original_hash != optimized_hash {
+            pairs.insert(path.clone(), (original_hash, optimized_hash));
+            changed_definitions.extend(proposed_definition_changes(
+                &base.forms,
+                &candidate.forms,
+                &original.tests,
+            )?);
+        }
+        observed_modules.push(TranslationModuleObservation {
+            path: path.clone(),
+            original_hash,
+            optimized_hash,
+            egg_runs: 0,
+            egg_iterations: 0,
+            egg_eclasses: 0,
+            egg_enodes: 0,
+            rewrites: BTreeMap::new(),
+            stage2: stage2_observation(gc_opt::stage2_validation_report(&candidate.forms)),
+        });
+    }
+    if pairs.is_empty() || &pairs != changed_modules {
+        return Err(refuse(
+            "observed module pairs do not match the proposed rewrite",
+        ));
+    }
+
+    let original_tests = run_tests_with_frontend(
+        &original_dir,
+        &original,
+        &original_modules,
+        None,
+        limits,
+        frontend,
+    )?;
+    if original_tests.is_empty() || original_tests.len() != candidate_tests.len() {
+        return Err(refuse(
+            "a changed package needs matching, nonempty test observations",
+        ));
+    }
+    let mut unobserved = changed_definitions.clone();
+    let mut optimized_tests = Vec::with_capacity(candidate_tests.len());
+    for (baseline, candidate) in original_tests.iter().zip(candidate_tests) {
+        if baseline.id.suite_sym != candidate.id.suite_sym
+            || baseline.id.test_name != candidate.id.test_name
+            || baseline.expected_hash != candidate.expected_hash
+        {
+            return Err(refuse("proposal changed the test identity or expectation"));
+        }
+        if candidate.sealed_error {
+            return Err(refuse("candidate test returned a sealed error"));
+        }
+        if !unobserved.is_empty() {
+            let (observed, hits) = observe_test_with_frontend(
+                &original_dir,
+                &original,
+                &original_modules,
+                None,
+                baseline.id.clone(),
+                limits,
+                frontend,
+                Some(&unobserved),
+            )?;
+            if observed.sealed_error != baseline.sealed_error
+                || observed.value_hash != baseline.value_hash
+                || observed.expected_hash != baseline.expected_hash
+            {
+                return Err(refuse(
+                    "instrumented baseline test differs from the comparison",
+                ));
+            }
+            unobserved.retain(|name| !hits.contains(name));
+        }
+        optimized_tests.push(TranslationTestObservation {
+            suite: baseline.id.suite_sym.clone(),
+            name: baseline.id.test_name.clone(),
+            original_hash: baseline.value_hash,
+            optimized_hash: candidate.value_hash,
+        });
+    }
+    if !unobserved.is_empty() {
+        return Err(ObligationError::Opt(format!(
+            "proposal has no test observation for definitions: {}",
+            unobserved.into_iter().collect::<Vec<_>>().join(", ")
+        )));
+    }
+    evaluate_translation_obligation_with_authority(
+        store,
+        candidate_manifest,
+        &TranslationObservation {
+            modules: observed_modules,
+            original_tests: original_tests
+                .iter()
+                .map(original_test_observation)
+                .collect(),
             optimized_tests,
         },
         frontend,

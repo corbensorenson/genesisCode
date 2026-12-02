@@ -14,6 +14,7 @@ REQUIRED_SURFACES = {
     "workspace-config",
     "genesis-lock",
     "effect-log",
+    "runtime-value-hash",
     "gpk-bundle",
     "canonical-hash-profile",
     "compiled-module-blob",
@@ -232,11 +233,24 @@ def validate_authorities(root, data):
 
     log = read(root, "crates/gc_effects/src/log.rs")
     require(log, "GCLOG_LEGACY_VERSION: u64 = 2", "crates/gc_effects/src/log.rs")
-    require(log, "GCLOG_CURRENT_VERSION: u64 = 3", "crates/gc_effects/src/log.rs")
+    effect_log = next(surface for surface in data["surfaces"] if surface["id"] == "effect-log")
+    require(log, "GCLOG_V3_VERSION: u64 = 3", "crates/gc_effects/src/log.rs")
+    require(log, "GCLOG_V4_VERSION: u64 = 4", "crates/gc_effects/src/log.rs")
+    require(log, "GCLOG_CURRENT_VERSION: u64 = " + effect_log["current_writer"], "crates/gc_effects/src/log.rs")
     require(log, '"missing gclog :version"', "crates/gc_effects/src/log.rs")
     require_absent(log, 'unwrap_or(2)', "crates/gc_effects/src/log.rs")
     runner = read(root, "crates/gc_effects/src/runner.rs")
+    require(log, "GCLOG_V3_VERSION => Ok(RuntimeHashProfile::LegacyV02)", "crates/gc_effects/src/log.rs")
+    require(log, "GCLOG_V4_VERSION => Ok(RuntimeHashProfile::V03)", "crates/gc_effects/src/log.rs")
+    require(log, "GCLOG_V4_VERSION => Some(RUNTIME_VALUE_HASH_V03_PROFILE_ID)", "crates/gc_effects/src/log.rs")
+    require(log, "GCLOG_CURRENT_VERSION => Ok(RuntimeHashProfile::CURRENT)", "crates/gc_effects/src/log.rs")
+    require(runner, "if hash_profile != RuntimeHashProfile::CURRENT", "crates/gc_effects/src/runner.rs")
     require(runner, "version: GCLOG_CURRENT_VERSION", "crates/gc_effects/src/runner.rs")
+    value_hash = next(surface for surface in data["surfaces"] if surface["id"] == "runtime-value-hash")
+    value_path = "crates/gc_kernel/src/runtime_value_hash.rs"
+    value_source = read(root, value_path)
+    require(value_source, 'RUNTIME_VALUE_HASH_PROFILE_ID: &str = "{}"'.format(value_hash["current_writer"]), value_path)
+    require(value_source, 'RUNTIME_VALUE_HASH_V03_PROFILE_ID: &str = "genesis/runtime-value-hash/v0.3"', value_path)
 
     manifest = read(root, "crates/gc_pkg/src/manifest.rs")
     require(manifest, "PACKAGE_MANIFEST_SCHEMA_VERSION: u64 = 1", "crates/gc_pkg/src/manifest.rs")
@@ -303,7 +317,8 @@ def validate_authorities(root, data):
     for migration in data["migrations"]:
         require(spec, migration["id"], "docs/spec/VERSION_SURFACES_v0.1.md")
     gclog_spec = read(root, "docs/spec/GCLOG.md")
-    require(gclog_spec, "parser accepts legacy `2`", "docs/spec/GCLOG.md")
+    require(gclog_spec, "The parser also reads the version 2, 3, and 4 headers.", "docs/spec/GCLOG.md")
+    require(gclog_spec, ":value-hash-profile", "docs/spec/GCLOG.md")
     require(gclog_spec, "genesis {}".format(release), "docs/spec/GCLOG.md")
     require_absent(gclog_spec, "genesis 0.1.0", "docs/spec/GCLOG.md")
 

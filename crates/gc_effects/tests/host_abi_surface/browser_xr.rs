@@ -1,6 +1,6 @@
 use crate::replay;
 use gc_coreform::{Term, TermOrdKey, hash_module, parse_module};
-use gc_effects::{CapsPolicy, EffectLog, run};
+use gc_effects::{CapsPolicy, EffectLog, EffectsError, LoggedResp, run};
 use gc_kernel::{EvalCtx, Value, eval_module, value_hash};
 use gc_prelude::build_prelude;
 
@@ -879,4 +879,23 @@ allow = [
     let replay_hash = value_hash(&replay_value);
 
     assert_eq!(run_hash, replay_hash, "run/replay hash mismatch");
+
+    let mut tampered_log = replay_log;
+    let LoggedResp::Ok(Term::Map(poll_response)) = &mut tampered_log.entries[1].resp else {
+        panic!("expected a logged hands-poll response map");
+    };
+    assert!(
+        poll_response
+            .remove(&TermOrdKey(Term::symbol(":hands")))
+            .is_some()
+    );
+    let mut ctx_rep = EvalCtx::new();
+    let mut env_rep = build_prelude(&mut ctx_rep).env;
+    let prog_rep = eval_module(&mut ctx_rep, &mut env_rep, &forms).expect("eval replay");
+    let error = replay(&mut ctx_rep, prog_rep, &tampered_log)
+        .expect_err("replay must reject changed hands data");
+    assert!(matches!(
+        error,
+        EffectsError::ReplayRejected { message, .. } if message == "response hash mismatch"
+    ));
 }

@@ -815,35 +815,38 @@ def static_check(root: Path, profile):
         fail("private max-byte policy leaked into the logged capability descriptor")
 
     driver = (root / "crates/gc_cli_driver/src/lib.rs").read_text()
-    if driver.count("CapsPolicy::load(path)") != 1 or driver.count("load_with_selfhost_authority(") != 2:
+    parity_loader = "CapsPolicy::load_for_parity_oracle(path)"
+    if driver.count(parity_loader) != 1 or driver.count("load_with_selfhost_authority(") != 2:
         fail("CLI policy authority loader inventory drift")
     if (
         '#[cfg(feature = "parity-harness")]\n        gc_obligations::CoreformFrontend::Rust\n            if resolved_explicit_selfhost_artifact(cli).is_some() =>' not in driver
         or "resolve_selfhost_toolchain_bootstrap(cli)?" not in driver
     ):
         fail("CLI explicit-artifact parity policy authority route drift")
-    if '#[cfg(feature = "parity-harness")]\n        gc_obligations::CoreformFrontend::Rust => CapsPolicy::load(path)' not in driver:
+    if f'#[cfg(feature = "parity-harness")]\n        gc_obligations::CoreformFrontend::Rust => {parity_loader}' not in driver:
         fail("CLI Rust compatibility loader is not compile-time gated")
     if 'Rust effect-policy authority is not compiled into production' not in driver:
         fail("CLI production Rust route does not fail closed")
 
     call_sites = 0
-    direct_loads = []
+    parity_loads = []
     for path in source_files(root):
         text = path.read_text()
         call_sites += text.count("load_caps_policy(cli,")
         if "CapsPolicy::load(" in text:
-            direct_loads.append(path.relative_to(root).as_posix())
+            fail(f"unexpected direct policy loader: {path.relative_to(root).as_posix()}")
+        if "CapsPolicy::load_for_parity_oracle(" in text:
+            parity_loads.append(path.relative_to(root).as_posix())
     if call_sites != 10:
         fail(f"production self-host policy call-site inventory drift: {call_sites}")
-    if sorted(direct_loads) != [
+    if sorted(parity_loads) != [
         "crates/gc_cli_driver/src/lib.rs",
         "crates/gc_obligations/src/obligation_authority_preflight.rs",
     ]:
-        fail(f"unexpected production direct policy loader: {direct_loads}")
+        fail(f"unexpected parity policy loader: {parity_loads}")
 
     preflight = (root / "crates/gc_obligations/src/obligation_authority_preflight.rs").read_text()
-    if preflight.count("load_with_selfhost_authority(") != 1 or "CoreformFrontend::Rust => CapsPolicy::load(path)" not in preflight:
+    if preflight.count("load_with_selfhost_authority(") != 1 or f"CoreformFrontend::Rust => {parity_loader}" not in preflight:
         fail("preflight effect-policy authority routing drift")
     task_profile = (root / "crates/gc_cli_driver/src/pkg_runtime_profile.rs").read_text()
     if (
@@ -887,7 +890,12 @@ def static_check(root: Path, profile):
             fail(f"global resource enforcement no longer consumes authorized field: {token}")
 
     tests = (root / "crates/gc_effects/src/policy_tests.rs").read_text()
+    retired_tests = root / "crates/gc_effects/src/tests_policy_retired.rs"
+    if not retired_tests.is_file() or retired_tests.is_symlink():
+        fail("retired-operation policy controls are missing or symlinked")
+    tests += retired_tests.read_text()
     for name in (
+        "retired_policy_admission_is_shared_exact_and_differential",
         "selfhost_authority_composes_admission_and_canonical_caps",
         "selfhost_authority_owns_per_operation_base_directory",
         "selfhost_authority_discards_denied_operation_base_directory",

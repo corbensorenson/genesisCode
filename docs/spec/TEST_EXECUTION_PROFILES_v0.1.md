@@ -58,6 +58,7 @@ Strict/full profile runtime reports:
   - report: `.genesis/perf/strict_golden_profile_report.json`
   - history: `.genesis/perf/strict_golden_profile_history.jsonl`
   - enforced by `scripts/selfhost_strict_golden.sh` via measured elapsed + history p95 checks.
+  - The timed interval includes three builds using the workspace `selfhost-strict` Cargo profile, followed by the existing native and WASI CLI fixture checks. Production binaries and the dedicated parity binaries keep their separate feature selections.
 - `wasm-cross-host`
   - report: `.genesis/perf/wasm_cross_host_profile_report.json`
   - history: `.genesis/perf/wasm_cross_host_profile_history.jsonl`
@@ -162,6 +163,12 @@ Strict/full profile runtime reports:
   - emits report `kind = genesis/test-shard-report-v0.1`
 - Default `cargo test --workspace` contract:
   - must not execute repo-level `scripts/check_*.sh` gates, perf/SLO loops, or nested cargo workflows.
+  - the WASI CLI production tests run with default Cargo features. Targets and cases
+    that invoke `genesis_wasi_parity` require the `parity-harness` feature.
+    The required hosted WASI CLI parity job runs
+    `env -u CI cargo test -p gc_wasi_cli --features parity-harness --profile selfhost-strict --locked --offline`
+    on the same events as the default workspace contract, on a separate runner
+    under a 20-minute job limit. The required CI aggregate checks both results.
   - integration tests that exercise those lanes are marked `#[ignore = "perf-gate"]`.
   - run ignored gate regression tests explicitly with `scripts/test_perf_gates.sh`.
   - `scripts/test_perf_gates.sh` runs ignored targets serially via `cargo test -p gc_cli --test <target> -- --ignored --test-threads=1`, using the declared `root-host` content-addressed Cargo cache scope.

@@ -5,10 +5,10 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 ## Artifact Identity
 
 - Artifact path: `selfhost/toolchain.gc`
-- Artifact sha256: `8d0dbb53c22a420ce0dadebd22b6fe369bcc9bd0da292bad3b197499f6c09c2c`
-- Freshness artifact hash: `8d0dbb53c22a420ce0dadebd22b6fe369bcc9bd0da292bad3b197499f6c09c2c`
-- Freshness source hash: `5b3a5588c95aa6d830363c820cc878376cc673e5ff68fb65c10286fbf1f2d283`
-- Source aggregate hash (module path + module sha256): `f280f233ddbbcc9b3a014520c43eafeebdedc51c4568272ae360398572a18df1`
+- Artifact sha256: `1b4f7454b931711e735b46cb51733eebd523bf5e11006024ceb99c4bc528b985`
+- Freshness artifact hash: `1b4f7454b931711e735b46cb51733eebd523bf5e11006024ceb99c4bc528b985`
+- Freshness source hash: `c5bbcd4ac4e6db8512c1b05d87a6afdc2d390e7e89413019c34abf783f371f86`
+- Source aggregate hash (module path + module sha256): `5c9ef7222cf1c701b19291afab41e8daa0f4490ebfe5fd89171603d5819ec1ee`
 - Manifest path: `selfhost/toolchain_manifest.gc`
 - Module count: `142`
 
@@ -19,10 +19,10 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 | `selfhost/parse.gc` | 389 | 17882 | 32 | `c703e7343f2d871a` |
 | `selfhost/parse_core_v1.gc` | 184 | 8297 | 9 | `043012c45aa0e0f3` |
 | `selfhost/canon.gc` | 496 | 20780 | 59 | `b15225e443e83bbb` |
-| `selfhost/printer/00_core_single_line.gc` | 208 | 7799 | 23 | `b3830b4d2e39fb31` |
+| `selfhost/printer/00_core_single_line.gc` | 198 | 7571 | 20 | `49067513b103a227` |
 | `selfhost/printer/01_single_line_list.gc` | 38 | 1452 | 3 | `5f1d744a14a38286` |
-| `selfhost/printer/02_fmt_structured.gc` | 131 | 6260 | 8 | `bbe116ae8dc10b8b` |
-| `selfhost/printer/03_fmt_list_module.gc` | 133 | 5620 | 10 | `de51e99e34b710f5` |
+| `selfhost/printer/02_fmt_structured.gc` | 103 | 4640 | 8 | `094e640932b4595c` |
+| `selfhost/printer/03_fmt_list_module.gc` | 90 | 3695 | 7 | `4950e702eb0d1153` |
 | `selfhost/hash.gc` | 28 | 1055 | 5 | `54f123181935d454` |
 | `selfhost/tool_coreform_v1.gc` | 28 | 1101 | 4 | `cc8247e0a315fff3` |
 | `selfhost/cli_coreform_v1.gc` | 453 | 19245 | 43 | `8c7e539dd64a35b5` |
@@ -32,7 +32,7 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 | `selfhost/cli_pkg_runtime_v1.gc` | 249 | 13706 | 13 | `e70665938b7131fe` |
 | `selfhost/cli_pkg_runtime_updates_v1.gc` | 201 | 10219 | 8 | `d872ba3597eda520` |
 | `selfhost/cli_pkg_runtime_verify_v1.gc` | 243 | 11706 | 14 | `5267629fe45699a5` |
-| `selfhost/cli_pkg_ops_v1.gc` | 421 | 21222 | 21 | `7bd3d718d554a167` |
+| `selfhost/cli_pkg_ops_v1.gc` | 392 | 19935 | 18 | `4ce2e3431062de4a` |
 | `selfhost/cli_reachability_v1.gc` | 398 | 14168 | 24 | `2dae442240dbd8b8` |
 | `selfhost/cli_reachability_rules_v1.gc` | 230 | 9632 | 17 | `18003a768c902a7d` |
 | `selfhost/cli_reachability_closure_v1.gc` | 297 | 13959 | 21 | `0c82e8d660c258b3` |
@@ -80,7 +80,7 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 | `selfhost/effect_policy_gfx_v1.gc` | 83 | 3231 | 7 | `e7e624b43be25ac1` |
 | `selfhost/effect_policy_xr_v1.gc` | 256 | 9277 | 17 | `b6bd4ea63cdd5d80` |
 | `selfhost/effect_policy_resource_authority_v1.gc` | 448 | 20709 | 25 | `2a38003c2a503624` |
-| `selfhost/effect_policy_authority_v1.gc` | 478 | 20480 | 24 | `24a82741ffbeb2bd` |
+| `selfhost/effect_policy_authority_v1.gc` | 524 | 22450 | 26 | `fe78f746664d0157` |
 | `selfhost/effect_replay_authority_v1.gc` | 478 | 22055 | 34 | `0bcdb0a048345043` |
 | `selfhost/store_authority_v1.gc` | 594 | 28092 | 47 | `25ef1f00102c5137` |
 | `selfhost/store_verify_authority_v1.gc` | 374 | 18313 | 24 | `0588486a78bd068c` |
@@ -157,17 +157,17 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 | `selfhost/obligation_authority_gfx_runtime_v1.gc` | 380 | 20945 | 14 | `94b78ace06c7e7e4` |
 | `selfhost/obligation_authority_gfx_runtime_finalize_v1.gc` | 350 | 20934 | 14 | `1e26126bb78036ff` |
 | `selfhost/obligation_authority_v1.gc` | 94 | 6163 | 3 | `13bb31f4e2cd316c` |
-| `selfhost/stage1_v1.gc` | 398 | 16588 | 47 | `332a04e971ddc71b` |
+| `selfhost/stage1_v1.gc` | 371 | 15226 | 45 | `21bc7bbc31be14ab` |
 
 ## Export Surface (Preview)
 
 - `selfhost/parse.gc`: `selfhost/parse::error`, `selfhost/parse::is-error`, `selfhost/parse::SYM_QUOTE`, `selfhost/parse::byte`, `selfhost/parse::is-ws?`, `selfhost/parse::is-delim?`, `selfhost/parse::skip-ws-and-comments`, `selfhost/parse::skip-comment`
 - `selfhost/parse_core_v1.gc`: `selfhost/parse::parse-symbol-or-int`, `selfhost/parse::parse-symbol`, `selfhost/parse::parse-list`, `selfhost/parse::parse-list2`, `selfhost/parse::parse-vector`, `selfhost/parse::parse-map`, `selfhost/parse::parse-term`, `selfhost/parse::parse-module`
 - `selfhost/canon.gc`: `selfhost/canon::is-error`, `selfhost/canon::bad-form`, `selfhost/canon::type-error`, `selfhost/canon::tag`, `selfhost/canon::SYM_QUOTE`, `selfhost/canon::SYM_DEF`, `selfhost/canon::SYM_FN`, `selfhost/canon::SYM_IF`
-- `selfhost/printer/00_core_single_line.gc`: `selfhost/printer::is-error`, `selfhost/printer::tag`, `selfhost/printer::INDENT`, `selfhost/printer::MAX_WIDTH`, `selfhost/printer::spaces`, `selfhost/printer::list-rev`, `selfhost/printer::list-rev2`, `selfhost/printer::append-lines-to-rev`
+- `selfhost/printer/00_core_single_line.gc`: `selfhost/printer::is-error`, `selfhost/printer::tag`, `selfhost/printer::INDENT`, `selfhost/printer::MAX_WIDTH`, `selfhost/printer::spaces`, `selfhost/printer::close-last-line`, `selfhost/printer::atom-repr`, `selfhost/printer::is-atom?`
 - `selfhost/printer/01_single_line_list.gc`: `selfhost/printer::single-line-list`, `selfhost/printer::vec-single-lines`, `selfhost/printer::vec-single-lines2`
-- `selfhost/printer/02_fmt_structured.gc`: `selfhost/printer::fmt-term`, `selfhost/printer::fmt-term2`, `selfhost/printer::fmt-vector`, `selfhost/printer::fmt-vector2`, `selfhost/printer::fmt-map`, `selfhost/printer::fmt-map2`, `selfhost/printer::fmt-map-entry`, `selfhost/printer::fmt-map-entry-multiline`
-- `selfhost/printer/03_fmt_list_module.gc`: `selfhost/printer::fmt-list`, `selfhost/printer::fmt-list-items`, `selfhost/printer::fmt-list-headless`, `selfhost/printer::fmt-list-headed`, `selfhost/printer::list-head-count`, `selfhost/printer::list-first-line`, `selfhost/printer::fmt-list-tail`, `selfhost/printer::print-term`
+- `selfhost/printer/02_fmt_structured.gc`: `selfhost/printer::fmt-term`, `selfhost/printer::fmt-term2`, `selfhost/printer::fmt-vector`, `selfhost/printer::fmt-items`, `selfhost/printer::fmt-map`, `selfhost/printer::fmt-map-entries`, `selfhost/printer::fmt-map-entry`, `selfhost/printer::fmt-map-entry-multiline`
+- `selfhost/printer/03_fmt_list_module.gc`: `selfhost/printer::fmt-list`, `selfhost/printer::fmt-list-headed`, `selfhost/printer::list-head-count`, `selfhost/printer::list-first-line`, `selfhost/printer::print-term`, `selfhost/printer::print-module`, `selfhost/printer::print-module2`
 - `selfhost/hash.gc`: `selfhost/hash::is-error`, `selfhost/hash::PREFIX_TERM`, `selfhost/hash::PREFIX_MODULE`, `selfhost/hash::hash-term`, `selfhost/hash::hash-module`
 - `selfhost/tool_coreform_v1.gc`: `selfhost/tool::is-error`, `selfhost/tool::fmt-module`, `selfhost/tool::hash-module-src`, `selfhost/tool::hash-src-with-kind`
 - `selfhost/cli_coreform_v1.gc`: `core/cli::is-error`, `core/cli::sym?`, `core/cli::vec?`, `core/cli::map?`, `core/cli::pair?`, `core/cli::str?`, `core/cli::bool?`, `core/cli::int?`
@@ -225,7 +225,7 @@ Deterministic review-sidecar for `selfhost/toolchain.gc`.
 - `selfhost/effect_policy_gfx_v1.gc`: `selfhost/effect-gfx::profile?`, `selfhost/effect-gfx::input-valid?`, `selfhost/effect-gfx::selected`, `selfhost/effect-gfx::normalized-string`, `selfhost/effect-gfx::production-runtime?`, `selfhost/effect-gfx::explicit-profile`, `selfhost/effect-gfx::policy`
 - `selfhost/effect_policy_xr_v1.gc`: `selfhost/effect-xr::identity-input-valid?`, `selfhost/effect-xr::list-input-valid?`, `selfhost/effect-xr::bool-input-valid?`, `selfhost/effect-xr::limit-input-valid?`, `selfhost/effect-xr::input-valid?`, `selfhost/effect-xr::selected`, `selfhost/effect-xr::normalized-string`, `selfhost/effect-xr::production?`
 - `selfhost/effect_policy_resource_authority_v1.gc`: `selfhost/effect-policy::optional-bool?`, `selfhost/effect-policy::optional-int?`, `selfhost/effect-policy::optional-str?`, `selfhost/effect-policy::map-has-key-loop?`, `selfhost/effect-policy::map-has-key?`, `selfhost/effect-policy::map-has-keys-loop?`, `selfhost/effect-policy::exact-map?`, `selfhost/effect-policy::optional-nonnegative-int?`
-- `selfhost/effect_policy_authority_v1.gc`: `selfhost/effect-policy::baseline-contains-loop?`, `selfhost/effect-policy::baseline-contains?`, `selfhost/effect-policy::inventory-add-loop`, `selfhost/effect-policy::inventory-add`, `selfhost/effect-policy::inventory-keys-loop`, `selfhost/effect-policy::inventory-keys`, `core/effects::policy-inventory-authority`, `selfhost/effect-policy::all-true-loop?`
+- `selfhost/effect_policy_authority_v1.gc`: `selfhost/effect-policy::retired-operation-replacements`, `selfhost/effect-policy::operation-admission`, `selfhost/effect-policy::baseline-contains-loop?`, `selfhost/effect-policy::baseline-contains?`, `selfhost/effect-policy::inventory-add-loop`, `selfhost/effect-policy::inventory-add`, `selfhost/effect-policy::inventory-keys-loop`, `selfhost/effect-policy::inventory-keys`
 - `selfhost/effect_replay_authority_v1.gc`: `selfhost/replay::tag`, `selfhost/replay::nil?`, `selfhost/replay::not`, `selfhost/replay::map?`, `selfhost/replay::int?`, `selfhost/replay::str?`, `selfhost/replay::sym?`, `selfhost/replay::bytes?`
 - `selfhost/store_authority_v1.gc`: `selfhost/store-authority::tag`, `selfhost/store-authority::nil?`, `selfhost/store-authority::map?`, `selfhost/store-authority::int?`, `selfhost/store-authority::str?`, `selfhost/store-authority::bool?`, `selfhost/store-authority::bytes?`, `selfhost/store-authority::field`
 - `selfhost/store_verify_authority_v1.gc`: `selfhost/store-verify::vec?`, `selfhost/store-verify::sym?`, `selfhost/store-verify::single`, `selfhost/store-verify::hash-vectors-equal-loop?`, `selfhost/store-verify::hash-vectors-equal?`, `selfhost/store-verify::result`, `selfhost/store-verify::reject`, `selfhost/store-verify::error`

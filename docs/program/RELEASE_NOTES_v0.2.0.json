@@ -4,7 +4,7 @@
     "runtimeGateClaims": "requirements-only-unverified",
     "unqualifiedCapabilityRule": "L5 on every tier-1 platform with immutable E3 or E4 evidence"
   },
-  "contentIdentitySha256": "9c74462371952e86432cc5bea932b9a724cc37fa90f364f2bf6cef209806f1fd",
+  "contentIdentitySha256": "450fb46ffceed3c3aa860686021cf31d91d6a20689687a6f6030d942e884cfa3",
   "kind": "genesis/release-notes-v0.1",
   "releaseTrain": "0.2.0",
   "sections": {
@@ -26,11 +26,12 @@
             "E1:cap-kernel-determinism/check-2"
           ],
           "gapIds": [
-            "R7.2.a"
+            "R7.2.a",
+            "P1.13"
           ],
           "id": "CAP-KERNEL-DETERMINISM",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.13; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -47,11 +48,12 @@
             "E1:cap-coreform-identity/check-1"
           ],
           "gapIds": [
-            "R7.2.f"
+            "R7.2.f",
+            "P1.9"
           ],
           "id": "CAP-COREFORM-IDENTITY",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.9; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -90,11 +92,12 @@
             "E1:cap-deny-default-policy/check-1"
           ],
           "gapIds": [
-            "R7.3.a"
+            "R7.3.a",
+            "P1.10"
           ],
           "id": "CAP-DENY-DEFAULT-POLICY",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.10; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -112,11 +115,15 @@
             "E1:cap-effect-replay/check-2"
           ],
           "gapIds": [
-            "R7.2.c"
+            "R7.2.c",
+            "P1.9",
+            "P1.10",
+            "P1.11",
+            "P1.12"
           ],
           "id": "CAP-EFFECT-REPLAY",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.9, P1.10, P1.11, P1.12; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -133,11 +140,16 @@
             "E1:cap-semantic-vcs/check-1"
           ],
           "gapIds": [
-            "R4.2.e"
+            "R4.2.e",
+            "P1.9",
+            "P1.10",
+            "P1.11",
+            "P1.12",
+            "P1.14"
           ],
           "id": "CAP-SEMANTIC-VCS",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.9, P1.10, P1.11, P1.12, P1.14; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -156,11 +168,18 @@
           ],
           "gapIds": [
             "R4.2.e",
-            "R6.1.a"
+            "R6.1.a",
+            "P1.9",
+            "P1.10",
+            "P1.11",
+            "P1.12",
+            "P1.13",
+            "P1.14",
+            "P1.15"
           ],
           "id": "CAP-PACKAGE-MANAGER",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.9, P1.10, P1.11, P1.12, P1.13, P1.14, P1.15; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -201,11 +220,13 @@
             "E1:cap-evidence-gated-publish/check-1"
           ],
           "gapIds": [
-            "R6.2.d"
+            "R6.2.d",
+            "P1.9",
+            "P1.14"
           ],
           "id": "CAP-EVIDENCE-GATED-PUBLISH",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.9, P1.14; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -223,11 +244,16 @@
           ],
           "gapIds": [
             "R3.2.a",
-            "R6.3.a"
+            "R6.3.a",
+            "P1.9",
+            "P1.10",
+            "P1.11",
+            "P1.12",
+            "P1.13"
           ],
           "id": "CAP-RUNTIME-SURFACES",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.9, P1.10, P1.11, P1.12, P1.13; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -269,11 +295,12 @@
             "E1:cap-selfhost-cutover/check-3"
           ],
           "gapIds": [
-            "R4.4.c"
+            "R4.4.c",
+            "P1.14"
           ],
           "id": "CAP-SELFHOST-CUTOVER",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.14; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -292,11 +319,12 @@
           "gapIds": [
             "R4.2.e",
             "R4.2.g",
-            "R4.4.c"
+            "R4.4.c",
+            "P1.14"
           ],
           "id": "CAP-STRICT-NO-FALLBACK",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.14; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -545,11 +573,15 @@
             "E1:cap-host-bridge/check-2"
           ],
           "gapIds": [
-            "R7.3.b"
+            "R7.3.b",
+            "P1.10",
+            "P1.11",
+            "P1.12",
+            "P1.15"
           ],
           "id": "CAP-HOST-BRIDGE",
           "immutableEvidenceIds": [],
-          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded.",
+          "limitations": "Implementation or routing exists, but the mapped checks are not yet pinned as per-platform L2 evidence and no cross-host L3, product L4, or immutable release L5 evidence is recorded. The 2026-10-01 review additionally blocks qualification on P1.10, P1.11, P1.12, P1.15; ROADMAP.md section 3.29 defines fresh reproduction, correction and acceptance requirements.",
           "maturity": "L1",
           "maturityByPlatform": {
             "linux-arm64": "L0",
@@ -1415,16 +1447,21 @@
           "state": "candidate"
         },
         {
-          "candidateId": "genesis/value-effect-hash/v0.2",
+          "candidateId": "genesis/runtime-value-hash/v0.4",
           "compatibilityClass": "identity",
           "components": [
             {
               "acceptedReaders": [
-                "genesis/value-effect-hash/v0.2"
+                "genesis/value-effect-hash/v0.2",
+                "genesis/runtime-value-hash/v0.3",
+                "genesis/runtime-value-hash/v0.4"
               ],
-              "currentWriter": "genesis/value-effect-hash/v0.2",
+              "currentWriter": "genesis/runtime-value-hash/v0.4",
               "id": "value-and-effect-request-hash",
-              "migrationRecords": [],
+              "migrationRecords": [
+                "M-VALUE-HASH-V02-TO-V04",
+                "M-VALUE-HASH-V03-TO-V04"
+              ],
               "missingDiscriminator": "profile-selected-by-log-or-toolchain"
             }
           ],
@@ -1436,18 +1473,22 @@
           "state": "candidate"
         },
         {
-          "candidateId": "genesis/effect-log/v3",
+          "candidateId": "genesis/effect-log/v5",
           "compatibilityClass": "wire-and-replay",
           "components": [
             {
               "acceptedReaders": [
                 "2",
-                "3"
+                "3",
+                "4",
+                "5"
               ],
-              "currentWriter": "3",
+              "currentWriter": "5",
               "id": "gclog",
               "migrationRecords": [
-                "M-GCLOG-2-TO-3"
+                "M-GCLOG-2-TO-5",
+                "M-GCLOG-3-TO-5",
+                "M-GCLOG-4-TO-5"
               ],
               "missingDiscriminator": "reject"
             }
@@ -1678,13 +1719,31 @@
         {
           "acceptedReaders": [
             "2",
-            "3"
+            "3",
+            "4",
+            "5"
           ],
-          "currentWriter": "3",
+          "currentWriter": "5",
           "id": "effect-log",
           "kind": "coreform-version",
           "migrations": [
-            "M-GCLOG-2-TO-3"
+            "M-GCLOG-2-TO-5",
+            "M-GCLOG-3-TO-5",
+            "M-GCLOG-4-TO-5"
+          ]
+        },
+        {
+          "acceptedReaders": [
+            "genesis/value-effect-hash/v0.2",
+            "genesis/runtime-value-hash/v0.3",
+            "genesis/runtime-value-hash/v0.4"
+          ],
+          "currentWriter": "genesis/runtime-value-hash/v0.4",
+          "id": "runtime-value-hash",
+          "kind": "hash-domain",
+          "migrations": [
+            "M-VALUE-HASH-V02-TO-V04",
+            "M-VALUE-HASH-V03-TO-V04"
           ]
         },
         {
@@ -1743,11 +1802,11 @@
           "gitPackageRecords": 0,
           "path": "Cargo.lock",
           "pathOrWorkspacePackageRecords": 18,
-          "registryPackageRecords": 443,
+          "registryPackageRecords": 453,
           "schemaVersion": 4,
-          "sha256": "ba28b65b338829a7db9fc4301f226a339c6aab81743b974ae5ca0de1601cbcae",
-          "totalPackageRecords": 461,
-          "uniquePackageIdentities": 461
+          "sha256": "a3133af93f5fa00056e65357ceffbd2ab92344f126048e63c4d216bda1988b8e",
+          "totalPackageRecords": 471,
+          "uniquePackageIdentities": 471
         },
         {
           "gitPackageRecords": 0,
@@ -1878,8 +1937,91 @@
       ]
     },
     "knownGaps": {
-      "activeDefectIds": [],
+      "activeDefectIds": [
+        "P1.9",
+        "P1.10",
+        "P1.11",
+        "P1.12",
+        "P1.13",
+        "P1.14",
+        "P1.15",
+        "P1.16"
+      ],
       "roadmapGaps": [
+        {
+          "affectedClaims": [
+            "CAP-DENY-DEFAULT-POLICY",
+            "CAP-EFFECT-REPLAY",
+            "CAP-HOST-BRIDGE",
+            "CAP-PACKAGE-MANAGER",
+            "CAP-RUNTIME-SURFACES",
+            "CAP-SEMANTIC-VCS"
+          ],
+          "id": "P1.10",
+          "summary": "F02: authorize anchored filesystem traversal before mutation, including escaping symlinks and replacement races."
+        },
+        {
+          "affectedClaims": [
+            "CAP-EFFECT-REPLAY",
+            "CAP-HOST-BRIDGE",
+            "CAP-PACKAGE-MANAGER",
+            "CAP-RUNTIME-SURFACES",
+            "CAP-SEMANTIC-VCS"
+          ],
+          "id": "P1.11",
+          "summary": "F03: preserve source and destination on self-rename and failed overwrite; enforce safe replacement semantics."
+        },
+        {
+          "affectedClaims": [
+            "CAP-EFFECT-REPLAY",
+            "CAP-HOST-BRIDGE",
+            "CAP-PACKAGE-MANAGER",
+            "CAP-RUNTIME-SURFACES",
+            "CAP-SEMANTIC-VCS"
+          ],
+          "id": "P1.12",
+          "summary": "F04: remove the final filesystem entry without dereferencing its symlink target; specify native/WASI behavior."
+        },
+        {
+          "affectedClaims": [
+            "CAP-KERNEL-DETERMINISM",
+            "CAP-PACKAGE-MANAGER",
+            "CAP-RUNTIME-SURFACES"
+          ],
+          "id": "P1.13",
+          "summary": "F05: bound actual primitive work, including empty string repetition at maximum count, across execution tiers."
+        },
+        {
+          "affectedClaims": [
+            "CAP-EVIDENCE-GATED-PUBLISH",
+            "CAP-PACKAGE-MANAGER",
+            "CAP-SELFHOST-CUTOVER",
+            "CAP-SEMANTIC-VCS",
+            "CAP-STRICT-NO-FALLBACK"
+          ],
+          "id": "P1.14",
+          "summary": "F06: bind package verify custody to artifact-backed commit authority and reject native-decoder restoration."
+        },
+        {
+          "affectedClaims": [
+            "CAP-HOST-BRIDGE",
+            "CAP-PACKAGE-MANAGER"
+          ],
+          "id": "P1.15",
+          "summary": "F07: preserve registry service liveness and bounded wait/shutdown/join/drop ownership."
+        },
+        {
+          "affectedClaims": [
+            "CAP-COREFORM-IDENTITY",
+            "CAP-EFFECT-REPLAY",
+            "CAP-EVIDENCE-GATED-PUBLISH",
+            "CAP-PACKAGE-MANAGER",
+            "CAP-RUNTIME-SURFACES",
+            "CAP-SEMANTIC-VCS"
+          ],
+          "id": "P1.9",
+          "summary": "F01: eliminate symbol/literal and improper-pair canonical identity collisions across construction, codecs, hashes and artifact storage, with explicit term-domain admission and versioned compatibility. Local 2026-10-02 E0 serialization-admission controls do not close lossless runtime hashing, versioned replay compatibility, remaining production-boundary audit or independent acceptance."
+        },
         {
           "affectedClaims": [
             "CAP-AGENT-JSON-CONTRACTS"
@@ -2488,18 +2630,80 @@
         },
         {
           "from": "2",
-          "id": "M-GCLOG-2-TO-3",
-          "reader": "Read explicit versions 2 and 3; never infer a missing :version.",
-          "retirement": "Retain v2 replay through the 0.x train; removal requires an authenticated log migrator and golden replay corpus.",
-          "semantic_delta": "Version 3 binds the current value hash encoding and deterministic task scheduling metadata.",
+          "id": "M-GCLOG-2-TO-5",
+          "reader": "Decode explicit version 2 with the current reader and replay with the authenticated original runtime profile.",
+          "retirement": "Retain original version 2 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.",
+          "semantic_delta": "Version 2 continuations reflect the original reference evaluator and Prelude. Version 5 binds structural captures, the live-cell graph and deterministic task scheduling metadata.",
           "surface": "effect-log",
           "tests": [
             "crates/gc_effects/src/log.rs",
-            "crates/gc_effects/src/tests.rs"
+            "crates/gc_cli/tests/cli_selfhost_only.rs",
+            "crates/gc_cli/tests/cli_selfhost_only/effect_log_history/README.md"
           ],
-          "to": "3",
-          "user_action": "Regenerate logs for archival provenance; replay may still consume explicit version 2 logs.",
-          "writer": "Every runtime log emits version 3."
+          "to": "5",
+          "user_action": "Keep the original log, program, toolchain and artifact store. Use the authenticated original toolchain for replay and keep its result with any later recording.",
+          "writer": "Every runtime log emits version 5."
+        },
+        {
+          "from": "3",
+          "id": "M-GCLOG-3-TO-5",
+          "reader": "Select the legacy profile for explicit version 3 logs and verify their facts against the original digest encoding.",
+          "retirement": "Retain version 3 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.",
+          "semantic_delta": "Version 5 binds named captures, the live-cell graph, lossless term digests and a length-delimited operation without changing program or store identities.",
+          "surface": "effect-log",
+          "tests": [
+            "crates/gc_effects/src/log.rs",
+            "crates/gc_cli/tests/cli_selfhost_only.rs"
+          ],
+          "to": "5",
+          "user_action": "Keep original version 3 logs. Use genesis replay --migrate-to with the original program and response store to migrate offline, or replay the original directly.",
+          "writer": "Every runtime log emits version 5 with the live-cell graph hash profile."
+        },
+        {
+          "from": "4",
+          "id": "M-GCLOG-4-TO-5",
+          "reader": "Select structural v0.3 only for a version 4 log with its matching discriminator and verify the original ordered facts.",
+          "retirement": "Retain version 4 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.",
+          "semantic_delta": "Version 5 defines each reachable live cell once and records its deterministic ordinal on every subsequent reference. Version 4 expands every repeated cell outside the active recursion path.",
+          "surface": "effect-log",
+          "tests": [
+            "crates/gc_effects/src/log.rs",
+            "crates/gc_cli/tests/cli_selfhost_only.rs",
+            "crates/gc_cli/tests/cli_selfhost_only/effect_log_history/README.md"
+          ],
+          "to": "5",
+          "user_action": "Keep the original version 4 log. Replay it directly or use genesis replay --migrate-to with its original program and response store.",
+          "writer": "Every runtime log emits version 5 with structural v0.4."
+        },
+        {
+          "from": "genesis/value-effect-hash/v0.2",
+          "id": "M-VALUE-HASH-V02-TO-V04",
+          "reader": "Use the legacy v0.2 value and effect digests for replay of an explicit version 3 log.",
+          "retirement": "Retain for the version 3 log support window.",
+          "semantic_delta": "The new profile binds lossless terms, named captures, and the reachable mutable cell graph.",
+          "surface": "runtime-value-hash",
+          "tests": [
+            "crates/gc_kernel/src/runtime_value_hash/tests.rs",
+            "crates/gc_cli/tests/cli_selfhost_only.rs"
+          ],
+          "to": "genesis/runtime-value-hash/v0.4",
+          "user_action": "Verify and re-encode a version 3 log through M-GCLOG-3-TO-5 using the original program and response artifacts.",
+          "writer": "Version 5 records the v0.4 value, continuation and request digests."
+        },
+        {
+          "from": "genesis/runtime-value-hash/v0.3",
+          "id": "M-VALUE-HASH-V03-TO-V04",
+          "reader": "Use the active-path structural v0.3 encoding for replay of an explicit version 4 log.",
+          "retirement": "Retain for the version 4 log support window.",
+          "semantic_delta": "The new profile preserves reachable live-cell aliasing and bounds traversal without expanding shared live-cell subgraphs again.",
+          "surface": "runtime-value-hash",
+          "tests": [
+            "crates/gc_kernel/src/runtime_value_hash/tests.rs",
+            "crates/gc_cli/tests/cli_selfhost_only.rs"
+          ],
+          "to": "genesis/runtime-value-hash/v0.4",
+          "user_action": "Verify and re-encode a version 4 log through M-GCLOG-4-TO-5 using the original program and response artifacts.",
+          "writer": "Version 5 records the v0.4 value, continuation and request digests."
         },
         {
           "from": "1",
@@ -2519,7 +2723,16 @@
       ]
     },
     "security": {
-      "activeDefectIds": [],
+      "activeDefectIds": [
+        "P1.9",
+        "P1.10",
+        "P1.11",
+        "P1.12",
+        "P1.13",
+        "P1.14",
+        "P1.15",
+        "P1.16"
+      ],
       "claimState": "requirements-only-unverified",
       "mandatoryChecks": [
         {
@@ -2534,7 +2747,7 @@
         {
           "claim": "required-but-not-attested",
           "entrypoint": "scripts/check_evidence_adversarial_matrix.sh",
-          "executionIdentitySha256": "8cff602dbf244463fb827f70fc6ce31257fb76b4541100508567d3f1fd7ba641",
+          "executionIdentitySha256": "b686c1153348d35c232edc811e28deb68ad36d48a8382f7a39f18ade7f415596",
           "gateId": "gate/evidence-adversarial-matrix",
           "kind": "test",
           "networkMode": "deny",
@@ -2609,7 +2822,7 @@
     }
   },
   "sourceIdentities": {
-    "Cargo.lock": "ba28b65b338829a7db9fc4301f226a339c6aab81743b974ae5ca0de1601cbcae",
+    "Cargo.lock": "a3133af93f5fa00056e65357ceffbd2ab92344f126048e63c4d216bda1988b8e",
     "Cargo.toml": "36566f84c9351572596298906707431245352296c7718aa1035087f61d83ab32",
     "deny.toml": "efdae31392b03f5228bd48e96eb14ef718520ae19b4d9de064ef9ed1c19978e5",
     "docs/program/EVIDENCE_FIXTURE_CLASSIFICATION_v0.1.json": "d1aa20fa3652cf7cc5a122bea2c8e7d212c52009aea716fe2ce790617d91e109",
@@ -2620,11 +2833,11 @@
     "docs/program/evidence/roadmap-baselines/roadmap-baseline-e0-2026-07-10-sha256-a3d6c7b809f1c1ba403bab0c4e18fce94154cbae4b35b23aa9e96cfb1c02e967.json": "42b49dd7adfc8c7dc2dccb838dc33fca8f3f73f357e4316b3b8e956c52108280",
     "docs/program/evidence/roadmap-baselines/roadmap-baseline-fixture-key-sha256-f942d973dd550ff9b95e0a61f47e8cee9580e8bb8d43f0226408d57bde2d113f.pub": "f942d973dd550ff9b95e0a61f47e8cee9580e8bb8d43f0226408d57bde2d113f",
     "docs/program/evidence/roadmap-baselines/roadmap-workloads-v0.1-sha256-4fdb7f57fdf68a0ef33dcdf075c3697c8213317958e354c1d55e518784f69dea.json": "3eeb4593d1a0c89e90ad95c381e15c231fde5bec11a6fb61b0a0c550f398be61",
-    "docs/spec/CAPABILITY_EVIDENCE_LEDGER_v0.1.json": "6e6804e7e1ed47a10a3ad103851d59c8a7022cb6f54c6e2dbef882b9b9d31835",
-    "genesis.compatibility.json": "d81bc1502ba5194821bc9b28741c2496d943cf27a95d140d6f95a698c10a0fc9",
+    "docs/spec/CAPABILITY_EVIDENCE_LEDGER_v0.1.json": "964448dccb186efe8c6be371a455748f53ecdb80363884b716693b2b789b3e0c",
+    "genesis.compatibility.json": "d94413fb738cf1955f91ae597fcae50e9f8344391bb7d085ce4688a9225606d1",
     "genesis.dependency-mirror.json": "15dc59a3fce87403aa8a25e61c9c089c7a47f15c9bce0cae4e8b48e6a02fb42f",
     "genesis.lock": "a34951c3a8058835c3555bae3f212315ac4c143db2932fbf2567e6b2855f0d09",
-    "genesis.version-surfaces.json": "12bb19e3f1010922c8796c56a764f50b7e5006df231dca944b6c6d669c72a3e1",
+    "genesis.version-surfaces.json": "38da5c53462b58a1d02585686bb6c9720c985d6e63303acb0286aa41a26ef504",
     "package-lock.json": "f5b2fa938c2c572fa8172b0f57418c10dca846791855fbd25b1b662b188097ed",
     "policies/evidence_storage_classes_v0.1.json": "b492fabe76d9f20a54f7488d9a6715225bdd1ee789dbe30df8aa2810e1da6459",
     "policies/release_notes_v0.1.json": "19bab59aa31dcbb7fdad9a234feb94958587481646f022952651416cb454d7c7",

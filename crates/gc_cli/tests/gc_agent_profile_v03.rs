@@ -5,7 +5,8 @@ use gc_coreform::{
     COREFORM_PROFILE_ID, HASH_PROFILE_ID, LANGUAGE_PROFILE_ID, canonicalize_module, parse_module,
     parse_term, print_term,
 };
-use gc_kernel::{EvalCtx, MemLimits, VALUE_EFFECT_HASH_PROFILE_ID, Value, eval_module};
+use gc_effects::GCLOG_PROFILE_ID;
+use gc_kernel::{EvalCtx, MemLimits, RUNTIME_VALUE_HASH_PROFILE_ID, Value, eval_module};
 use gc_pkg::PackageManifest;
 use gc_prelude::build_prelude;
 use serde_json::Value as JsonValue;
@@ -72,8 +73,9 @@ fn profile_identity_matches_runtime_constants() {
     assert_eq!(profile["compatibility"]["hashProfile"], HASH_PROFILE_ID);
     assert_eq!(
         profile["compatibility"]["valueEffectHashProfile"],
-        VALUE_EFFECT_HASH_PROFILE_ID
+        RUNTIME_VALUE_HASH_PROFILE_ID
     );
+    assert_eq!(profile["compatibility"]["effectLog"], GCLOG_PROFILE_ID);
 }
 
 #[test]

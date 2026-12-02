@@ -16,7 +16,6 @@ parity-harness = []
 [dependencies]
 wasm-bindgen = "0.2"
 serde.workspace = true
-blake3.workspace = true
 serde-wasm-bindgen = "0.6"
 
 # local
@@ -27,4 +26,5 @@ gc_opt = { path = "../gc_opt" }
 gc_gfx = { path = "../gc_gfx" }
 
 [dev-dependencies]
+blake3.workspace = true
 gc_effects = { path = "../gc_effects" }

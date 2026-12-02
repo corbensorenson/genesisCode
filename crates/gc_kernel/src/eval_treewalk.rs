@@ -69,7 +69,7 @@ pub(super) fn eval_term_impl(
                     KernelError::new(KernelErrorKind::Unbound, format!("unbound symbol: {s}"))
                 })?;
                 ctx.coverage_statement_site(&treewalk_site_id("stmt", &cur_term));
-                ctx.coverage_hit(s, &value);
+                ctx.coverage_hit(s, &value, Some(&cur_env));
                 return Ok(value);
             }
             Term::Pair(_, _) => match eval_list_tco(ctx, &cur_env, &cur_term)? {

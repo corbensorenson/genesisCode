@@ -249,12 +249,15 @@ def static_check(root: Path, profile, overrides=None, artifact_path=None, check_
     policy = text(root, policy_path, overrides)
     require_all(policy, [
         "selfhost_authority: Option<SelfhostAuthorityConfig>", 'mod policy_selfhost;',
+        "parity_oracle: false",
     ], "policy authority custody")
     policy_selfhost_path = "crates/gc_effects/src/policy_selfhost.rs"
     policy_selfhost = text(root, policy_selfhost_path, overrides)
     require_all(policy_selfhost, [
         "policy.selfhost_authority = Some(SelfhostAuthorityConfig",
         "artifact: artifact.map(Path::to_path_buf)", "selfhost_authority_config(&self)",
+        "pub fn load_for_parity_oracle(",
+        'policy.parity_oracle = cfg!(feature = "parity-oracle")',
     ], "policy authority propagation")
 
     runner_path = "crates/gc_effects/src/runner.rs"
@@ -263,7 +266,9 @@ def static_check(root: Path, profile, overrides=None, artifact_path=None, check_
         '"core/store::put"', '"core/store::has"', '"core/store::get"',
         '"core/store::verify"',
         "let mut store_authority = None", "req.op.as_str()",
-        ".map(StoreAuthority::load)", "store_authority.as_mut()",
+        "Some(config) => Some(run_try!(StoreAuthority::load(config)))",
+        "None if policy.parity_oracle => None",
+        "requires the artifact-loaded GenesisCode store authority", "store_authority.as_mut()",
     ], "runner authority custody")
 
     cap_path = "crates/gc_effects/src/runner_cap_store.rs"
@@ -366,6 +371,7 @@ def static_check(root: Path, profile, overrides=None, artifact_path=None, check_
     cli = text(root, cli_path, overrides)
     require_all(cli, [
         PRODUCTION_CLI_LOADER, "Rust effect-policy authority is not compiled into production",
+        "CoreformFrontend::Rust => CapsPolicy::load_for_parity_oracle(path)",
     ], "production CLI policy route")
 
     tests_path = "crates/gc_effects/tests/store_caps.rs"
@@ -412,6 +418,7 @@ def static_check(root: Path, profile, overrides=None, artifact_path=None, check_
     require_all(spec, [
         "does not promote `SD-STORE` above H0", "No write occurs before authority acceptance",
         "compiled only for unit tests and the explicit `parity-oracle` feature",
+        "only for a host policy loaded for an explicit Rust parity run",
         "cannot promote `SD-STORE`", "at most 8,192 raw entries",
         "512 MiB of cumulative artifact bytes", "first raw-byte-ordered failure",
     ], "store authority specification")
@@ -472,7 +479,8 @@ def mutation_controls(root: Path, profile) -> int:
         ({"crates/gc_effects/src/store_authority_read.rs": paths["crates/gc_effects/src/store_authority_read.rs"].replace("decode_get_result(term, request_hash)", "panic!(\"removed\")", 1)}, "read strict decode"),
         ({"crates/gc_effects/src/store_authority_verify.rs": paths["crates/gc_effects/src/store_authority_verify.rs"].replace("decode_verify_result(term, request_hash)", "panic!(\"removed\")", 1)}, "verify strict decode"),
         ({"crates/gc_effects/src/policy_selfhost.rs": paths["crates/gc_effects/src/policy_selfhost.rs"].replace("policy.selfhost_authority = Some(SelfhostAuthorityConfig", "let removed_authority = Some(SelfhostAuthorityConfig", 1)}, "policy propagation"),
-        ({"crates/gc_effects/src/runner.rs": paths["crates/gc_effects/src/runner.rs"].replace(".map(StoreAuthority::load)", ".map(removed_authority)", 1)}, "runner load"),
+        ({"crates/gc_effects/src/runner.rs": paths["crates/gc_effects/src/runner.rs"].replace("StoreAuthority::load(config)", "removed_authority(config)", 1)}, "runner load"),
+        ({"crates/gc_effects/src/runner.rs": paths["crates/gc_effects/src/runner.rs"].replace("None if policy.parity_oracle => None", "None => None", 1)}, "explicit parity selection"),
         ({"crates/gc_effects/src/runner_cap_store.rs": paths["crates/gc_effects/src/runner_cap_store.rs"].replace("authority.put(", "removed.put(", 1)}, "authority call"),
         ({"crates/gc_effects/src/runner_cap_store.rs": paths["crates/gc_effects/src/runner_cap_store.rs"].replace('#[cfg(any(test, feature = "parity-oracle"))]\nfn cap_store_put_parity', "fn cap_store_put_parity", 1)}, "parity isolation"),
         ({"crates/gc_effects/src/runner_cap_store.rs": paths["crates/gc_effects/src/runner_cap_store.rs"].replace(".put_bytes(&bytes)", ".put_bytes(b\"host-substitution\")", 1)}, "exact write"),

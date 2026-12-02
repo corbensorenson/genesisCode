@@ -1,15 +1,11 @@
 use assert_cmd::cargo::cargo_bin_cmd;
 
-fn cmd() -> assert_cmd::Command {
-    cargo_bin_cmd!("genesis_wasi_parity")
-}
-
 #[test]
 fn registry_serve_wasi_bootstraps_file_contract_remote() {
     let td = tempfile::tempdir().unwrap();
     let root = td.path().join("registry-root");
 
-    let out = cmd()
+    let out = cargo_bin_cmd!("genesis_wasi")
         .current_dir(td.path())
         .arg("--json")
         .args([

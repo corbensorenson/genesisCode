@@ -710,6 +710,12 @@ def render_matrix(ledger: Mapping[str, Any]) -> str:
         lines.append(
             "- Active `upgrade_plan.md` P0/P1 defects: none. Roadmap maturity gaps above remain open and are not erased by an empty defect queue."
         )
+    else:
+        lines.append(
+            "- Active `upgrade_plan.md` P0/P1 defects: "
+            + ", ".join(f"`{defect_id}`" for defect_id in ledger["active_defect_ids"])
+            + "."
+        )
 
     lines.extend(render_product_target_sections(ledger))
     lines.extend(["", "Primary evidence paths:", ""])
@@ -725,7 +731,7 @@ def render_matrix(ledger: Mapping[str, Any]) -> str:
             "- Overall maturity cannot exceed the weakest required tier-1 platform.",
             "- Selfhost levels describe semantic authority, not the existence of a `.gc` wrapper.",
             "- Aggregate foundation claims report shared plumbing only. They cannot authorize any product or target listed in the product/target matrix.",
-            "- `upgrade_plan.md` is the active P0/P1 defect queue; `ROADMAP.md` contains strategic maturity gaps.",
+            "- `upgrade_plan.md` is the generated P0/P1 view of the active defect register in `ROADMAP.md`.",
         ]
     )
     return "\n".join(lines) + "\n"

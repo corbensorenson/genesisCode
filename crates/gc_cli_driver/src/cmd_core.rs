@@ -13,7 +13,7 @@ pub(super) fn cmd_eval(
         .with_context(|| format!("read {}", file.display()))
         .map_err(|e| cli_err(EX_IO, "io/read", format!("{e}")))?;
 
-    let (mut ctx, mut env, mut forms) = match engine {
+    let (mut ctx, mut env, forms) = match engine {
         #[cfg(feature = "parity-harness")]
         FmtEngine::Rust => {
             let forms = parse_module(&src).map_err(|e| {
@@ -50,10 +50,14 @@ pub(super) fn cmd_eval(
         }
     };
 
-    let stage1 = if stage1_pipeline || stage1_gate {
-        let out = gc_opt::stage1_pipeline(&forms)
-            .map_err(|e| cli_err(EX_INTERNAL, "stage1/error", format!("{e}")))?;
-        if stage1_gate && !out.gate_report.ok {
+    let (stage1, stage2) = if stage1_pipeline || stage1_gate || stage2_gate {
+        let out = gc_opt::stage1_pipeline_with_limits(
+            &forms,
+            resolved_step_limit(cli),
+            resolved_mem_limits(cli),
+        )
+        .map_err(|e| cli_err(EX_INTERNAL, "stage1/error", format!("{e}")))?;
+        if !out.gate_report.accepts_transform(stage1_gate) {
             return Err(CliError {
                 exit_code: EX_OBLIGATIONS,
                 json: JsonError {
@@ -63,55 +67,33 @@ pub(super) fn cmd_eval(
                 },
             });
         }
-        forms = out.transformed_forms.clone();
-        Some(out)
-    } else {
-        None
-    };
-
-    let stage1_for_stage2 = if stage2_gate && stage1.is_none() {
-        Some(
-            gc_opt::stage1_pipeline(&forms)
-                .map_err(|e| cli_err(EX_INTERNAL, "stage1/error", format!("{e}")))?,
-        )
-    } else {
-        None
-    };
-    let stage2_input: &[Term] = if let Some(out) = stage1.as_ref() {
-        &out.transformed_forms
-    } else if let Some(out) = stage1_for_stage2.as_ref() {
-        &out.transformed_forms
-    } else {
-        &forms
-    };
-    let stage2 = if stage2_gate {
-        Some(gc_opt::stage2_validation_report(stage2_input))
-    } else {
-        None
-    };
-    if stage2_gate {
-        let Some(s2) = stage2.as_ref() else {
-            return Err(cli_err(
-                EX_INTERNAL,
-                "stage2/error",
-                "stage2 gate enabled but no stage2 report was produced",
-            ));
+        let stage2 = if stage2_gate {
+            let report = gc_opt::stage2_validation_report(&out.transformed_forms);
+            if !report.ok {
+                return Err(CliError {
+                    exit_code: EX_OBLIGATIONS,
+                    json: JsonError {
+                        code: "obligation/translation-validation",
+                        message:
+                            "core/obligation::translation-validation (stage2 CoreForm->WASM) failed"
+                                .to_string(),
+                        context: Some(gc_opt::stage2_report_json(&report)),
+                    },
+                });
+            }
+            Some(report)
+        } else {
+            None
         };
-        if !s2.supported || !s2.ok {
-            return Err(CliError {
-                exit_code: EX_OBLIGATIONS,
-                json: JsonError {
-                    code: "obligation/translation-validation",
-                    message:
-                        "core/obligation::translation-validation (stage2 CoreForm->WASM) failed"
-                            .to_string(),
-                    context: Some(gc_opt::stage2_report_json(s2)),
-                },
-            });
-        }
-    }
+        ((stage1_pipeline || stage1_gate).then_some(out), stage2)
+    } else {
+        (None, None)
+    };
+    let forms = stage1
+        .as_ref()
+        .map_or(forms.as_slice(), |out| &out.transformed_forms);
 
-    let (v, eval_backend) = eval_module_default(&mut ctx, &mut env, &forms).map_err(|e| {
+    let (v, eval_backend) = eval_module_default(&mut ctx, &mut env, forms).map_err(|e| {
         cli_err_with_context(
             EX_EVAL,
             "eval/error",
@@ -311,7 +293,7 @@ pub(super) fn cmd_run(
     let src = std::fs::read_to_string(file)
         .with_context(|| format!("read {}", file.display()))
         .map_err(|e| cli_err(EX_IO, "io/read", format!("{e}")))?;
-    let (mut ctx, mut env, forms, program_hash) = match engine {
+    let (forms, program_hash) = match engine {
         #[cfg(feature = "parity-harness")]
         FmtEngine::Rust => {
             let forms = parse_module(&src).map_err(|e| {
@@ -324,10 +306,8 @@ pub(super) fn cmd_run(
             })?;
             let forms = canonicalize_module(forms)
                 .map_err(|e| cli_err(EX_PARSE, "canon/coreform", e.to_string()))?;
-            let mut ctx = mk_ctx(cli);
-            let prelude = build_prelude(&mut ctx);
             let program_hash = hash_module(&forms);
-            (ctx, prelude.env, forms, program_hash)
+            (forms, program_hash)
         }
         FmtEngine::Selfhost => {
             // Parse/canonicalize with selfhost bindings loaded, then evaluate in a fresh
@@ -342,11 +322,12 @@ pub(super) fn cmd_run(
             parse_ctx.step_limit = None;
             let frontend = selfhost_frontend_module_at(&mut parse_ctx, &parse_env, &src, file)?;
 
-            let mut eval_ctx = mk_ctx(cli);
-            let prelude = build_prelude(&mut eval_ctx);
-            (eval_ctx, prelude.env, frontend.forms, frontend.module_hash)
+            (frontend.forms, frontend.module_hash)
         }
     };
+
+    let mut ctx = mk_ctx(cli);
+    let mut env = build_prelude(&mut ctx).env;
 
     let policy = load_caps_policy(cli, caps)?;
 
@@ -450,12 +431,20 @@ pub(super) fn cmd_replay(
     engine: Option<FmtEngine>,
     log_path: &PathBuf,
     store_dir: Option<&Path>,
+    migrate_to: Option<&Path>,
 ) -> Result<CmdOut, CliError> {
     let engine = resolved_engine(cli, "replay", engine)?;
+    if migrate_to.is_some() && engine != FmtEngine::Selfhost {
+        return Err(cli_err(
+            EX_REPLAY_MISMATCH,
+            "replay/mismatch",
+            "log migration requires the self-hosted replay authority",
+        ));
+    }
     let src = std::fs::read_to_string(file)
         .with_context(|| format!("read {}", file.display()))
         .map_err(|e| cli_err(EX_IO, "io/read", format!("{e}")))?;
-    let (mut ctx, mut env, forms, program_hash) = match engine {
+    let (forms, program_hash) = match engine {
         #[cfg(feature = "parity-harness")]
         FmtEngine::Rust => {
             let forms = parse_module(&src).map_err(|e| {
@@ -468,10 +457,8 @@ pub(super) fn cmd_replay(
             })?;
             let forms = canonicalize_module(forms)
                 .map_err(|e| cli_err(EX_PARSE, "canon/coreform", e.to_string()))?;
-            let mut ctx = mk_ctx(cli);
-            let prelude = build_prelude(&mut ctx);
             let program_hash = hash_module(&forms);
-            (ctx, prelude.env, forms, program_hash)
+            (forms, program_hash)
         }
         FmtEngine::Selfhost => {
             // Parse/canonicalize with selfhost bindings loaded, then evaluate in a fresh
@@ -486,9 +473,7 @@ pub(super) fn cmd_replay(
             parse_ctx.step_limit = None;
             let frontend = selfhost_frontend_module_at(&mut parse_ctx, &parse_env, &src, file)?;
 
-            let mut eval_ctx = mk_ctx(cli);
-            let prelude = build_prelude(&mut eval_ctx);
-            (eval_ctx, prelude.env, frontend.forms, frontend.module_hash)
+            (frontend.forms, frontend.module_hash)
         }
     };
 
@@ -511,6 +496,18 @@ pub(super) fn cmd_replay(
             structured_failures::effects_context("replay/decode-log", &e),
         )
     })?;
+    let hash_profile =
+        gc_effects::runtime_hash_profile_for_log_version(log.version).map_err(|error| {
+            cli_err_with_context(
+                EX_REPLAY_MISMATCH,
+                "replay/mismatch",
+                error.to_string(),
+                structured_failures::effects_context("replay/log-profile", &error),
+            )
+        })?;
+    let mut ctx = mk_ctx(cli);
+    ctx.set_runtime_hash_profile(hash_profile);
+    let mut env = build_prelude(&mut ctx).env;
     let (prog, eval_backend) = eval_module_default(&mut ctx, &mut env, &forms).map_err(|e| {
         cli_err_with_context(
             EX_EVAL,
@@ -526,6 +523,7 @@ pub(super) fn cmd_replay(
         ),
         None => None,
     };
+    let mut migrated_log = None;
     let replayed = match engine {
         #[cfg(feature = "parity-harness")]
         FmtEngine::Rust => {
@@ -548,15 +546,47 @@ pub(super) fn cmd_replay(
         }
         FmtEngine::Selfhost => {
             let artifact = require_explicit_selfhost_artifact(cli, "replay authority")?;
-            gc_effects::replay_with_selfhost_authority(
-                &mut ctx,
-                prog,
-                &log,
-                store.as_ref(),
-                program_hash,
-                resolved_selfhost_bootstrap_mode(cli),
-                Some(artifact.as_path()),
-            )
+            let mode = resolved_selfhost_bootstrap_mode(cli);
+            if migrate_to.is_some() {
+                let mut current_ctx = mk_ctx(cli);
+                let mut current_env = build_prelude(&mut current_ctx).env;
+                let (current_program, _) = eval_module_default(
+                    &mut current_ctx,
+                    &mut current_env,
+                    &forms,
+                )
+                .map_err(|e| {
+                    cli_err_with_context(
+                        EX_EVAL,
+                        "eval/error",
+                        e.to_string(),
+                        structured_failures::evaluator_context("replay/migrate-evaluate", &e),
+                    )
+                })?;
+                gc_effects::migrate_effect_log(
+                    (&mut ctx, prog),
+                    (&mut current_ctx, current_program),
+                    &log,
+                    store.as_ref(),
+                    program_hash,
+                    mode,
+                    Some(artifact.as_path()),
+                )
+                .map(|result| {
+                    migrated_log = Some(result.log);
+                    result.value
+                })
+            } else {
+                gc_effects::replay_with_selfhost_authority(
+                    &mut ctx,
+                    prog,
+                    &log,
+                    store.as_ref(),
+                    program_hash,
+                    mode,
+                    Some(artifact.as_path()),
+                )
+            }
         }
     };
     let v = replayed.map_err(|error| {
@@ -585,6 +615,11 @@ pub(super) fn cmd_replay(
         let context = structured_failures::effects_context("replay/execute", &error);
         cli_err_with_context(EX_REPLAY_MISMATCH, code, format!("{error}"), context)
     })?;
+    if let (Some(path), Some(migrated)) = (migrate_to, migrated_log) {
+        let encoded = migrated.to_string_canonical() + "\n";
+        crate::atomic_file::write_atomic_new(path, encoded.as_bytes())
+            .map_err(|e| cli_err(EX_IO, "io/write", format!("write {}: {e}", path.display())))?;
+    }
     let (value, value_format) = render_value_for_cli(&ctx, &v);
     let env = JsonEnvelope {
         ok: true,

@@ -175,45 +175,33 @@ pub(crate) fn gate_eval_forms(
     stage1_pipeline: bool,
     stage1_gate: bool,
     stage2_gate: bool,
+    step_limit: Option<u64>,
 ) -> Result<(), JsValue> {
-    let mut stage1_for_stage2 = None;
+    if !(stage1_pipeline || stage1_gate || stage2_gate) {
+        return Ok(());
+    }
+    let outcome = gc_opt::optimize_command_pipeline_with_limits(
+        forms,
+        stage1_gate,
+        stage2_gate,
+        false,
+        step_limit.map_or(gc_kernel::StepLimit::Unlimited, gc_kernel::StepLimit::Limit),
+        gc_kernel::MemLimits::default(),
+    )
+    .map_err(|error| match &error {
+        gc_opt::OptimizeCommandError::Stage1Gate(out) => js_err(
+            "obligation/stage1-validation",
+            format!("{error}: {}", out.gate_report.errors.join("; ")),
+        ),
+        gc_opt::OptimizeCommandError::Stage2Gate(report) => js_err(
+            "obligation/translation-validation",
+            format!("{error}: {}", report.errors.join("; ")),
+        ),
+        gc_opt::OptimizeCommandError::Stage1Build(_) => js_err("stage1/error", error),
+        gc_opt::OptimizeCommandError::Stage2Compile(_) => js_err("stage2/error", error),
+    })?;
     if stage1_pipeline || stage1_gate {
-        let out = gc_opt::stage1_pipeline(forms).map_err(|e| js_err("stage1/error", e))?;
-        if stage1_gate && !out.gate_report.ok {
-            let msg = if out.gate_report.errors.is_empty() {
-                "core/obligation::stage1-validation failed".to_string()
-            } else {
-                format!(
-                    "core/obligation::stage1-validation failed: {}",
-                    out.gate_report.errors.join("; ")
-                )
-            };
-            return Err(js_err("obligation/stage1-validation", msg));
-        }
-        *forms = out.transformed_forms;
+        *forms = outcome.optimized_forms;
     }
-    if stage2_gate && !stage1_pipeline && !stage1_gate {
-        let out = gc_opt::stage1_pipeline(forms).map_err(|e| js_err("stage1/error", e))?;
-        stage1_for_stage2 = Some(out);
-    }
-
-    if stage2_gate {
-        let s2 = match stage1_for_stage2.as_ref() {
-            Some(out) => gc_opt::stage2_validation_report(&out.transformed_forms),
-            None => gc_opt::stage2_validation_report(forms),
-        };
-        if !s2.supported || !s2.ok {
-            let msg = if s2.errors.is_empty() {
-                "core/obligation::translation-validation (stage2 CoreForm->WASM) failed".to_string()
-            } else {
-                format!(
-                    "core/obligation::translation-validation (stage2 CoreForm->WASM) failed: {}",
-                    s2.errors.join("; ")
-                )
-            };
-            return Err(js_err("obligation/translation-validation", msg));
-        }
-    }
-
     Ok(())
 }

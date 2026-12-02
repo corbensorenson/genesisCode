@@ -1,5 +1,6 @@
 use super::*;
 use gc_effects::CapsPolicy;
+use gc_kernel::{eval_module_compiled, value_hash};
 use gc_prelude::selfhost_coreform_toolchain_v1_sources;
 
 fn build_selfhost_artifact_source() -> String {
@@ -187,22 +188,27 @@ fn runtime_steps_effect_program_and_resumes_with_data() {
     assert_eq!(payload, "nil");
 
     let pending_k = rt.pending.as_ref().unwrap().k.clone();
-    let expected_payload_h = hex::encode(hash_term(&Term::Nil));
-    let expected_cont_h = hex::encode(value_hash(&pending_k));
-    let expected_req_h = hex::encode(hash_request(
-        "sys/time::now",
-        hash_term(&Term::Nil),
-        value_hash(&pending_k),
-    ));
-    assert_eq!(payload_h, expected_payload_h);
-    assert_eq!(cont_h, expected_cont_h);
-    assert_eq!(req_h, expected_req_h);
+    let profile = rt.ctx.runtime_hash_profile();
+    let expected_payload_h = profile.hash_term(&Term::Nil).unwrap();
+    let expected_cont_h = profile.hash_value(&pending_k).unwrap();
+    let mut request_bytes = b"GCvalue-v0.4\0effect-req\0".to_vec();
+    request_bytes.extend_from_slice(&13_u64.to_le_bytes());
+    request_bytes.extend_from_slice(b"sys/time::now");
+    request_bytes.extend_from_slice(&expected_payload_h);
+    request_bytes.extend_from_slice(&expected_cont_h);
+    assert_eq!(payload_h, hex::encode(expected_payload_h));
+    assert_eq!(cont_h, hex::encode(expected_cont_h));
+    assert_eq!(req_h, hex::encode(*blake3::hash(&request_bytes).as_bytes()));
 
     let resp = Value::data(parse_term("123").unwrap());
     let resumed = rt.respond_value_internal(resp).unwrap();
     assert_eq!(
         resumed.resp_h,
-        hex::encode(value_hash(&Value::data(Term::Int(123.into()))))
+        hex::encode(
+            profile
+                .hash_value(&Value::data(Term::Int(123.into())))
+                .unwrap()
+        )
     );
     match resumed.next {
         StepResult::Done { value, .. } => assert_eq!(value, "123"),
@@ -268,7 +274,7 @@ fn wasm_runtime_hashes_match_native_effect_runner_entry() {
     let mut ctx = EvalCtx::with_step_limit(None);
     let prelude = build_prelude(&mut ctx);
     let mut env = prelude.env;
-    let v = eval_module(&mut ctx, &mut env, &forms).unwrap();
+    let v = eval_module_compiled(&mut ctx, &mut env, &forms).unwrap();
 
     let policy = CapsPolicy::empty(); // deny everything
     let r = gc_effects::run(&mut ctx, &policy, v, program_hash, "test".to_string()).unwrap();

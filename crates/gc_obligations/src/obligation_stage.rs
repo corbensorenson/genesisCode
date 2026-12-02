@@ -86,6 +86,28 @@ impl PackageEval {
         })
     }
 
+    pub(super) fn binding_scopes(&self, names: &BTreeSet<String>) -> BTreeMap<String, Vec<Env>> {
+        names
+            .iter()
+            .filter_map(|name| {
+                let mut owners = self
+                    .modules
+                    .iter()
+                    .filter(|module| module.defined.contains_key(name));
+                let owner = owners.next()?;
+                if owners.next().is_some() {
+                    return None;
+                }
+                let mut scopes = vec![owner.env.clone()];
+                if owner.exports.contains(name) {
+                    scopes.extend(owner.export_scope.iter().cloned());
+                    scopes.push(self.exports_env.clone());
+                }
+                Some((name.clone(), scopes))
+            })
+            .collect()
+    }
+
     pub(super) fn lookup_any(&self, name: &str) -> Option<Value> {
         if let Some(value) = self.exports_env.get(name) {
             return Some(value);

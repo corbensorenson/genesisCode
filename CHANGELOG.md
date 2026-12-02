@@ -4,6 +4,9 @@ All notable GenesisCode changes are tracked here. The project is pre-1.0; format
 
 ## [Unreleased]
 
+- Reject registry redirects, malformed object identities and corrupt backend responses at the shared client boundary; stream bounded file/HTTP reads and admit complete sync download batches before installation. Preserve existing store/sync hash-mismatch classifications and strict replay. Whole-closure rollback and independent recovery acceptance remain open.
+- Recover journaled reclamation of regular-file selfhost caches as well as Cargo directories; reject quarantine links without changing their targets or the existing resource policy.
+
 - Define GenesisCode, GenesisBench, and Genesis Model as independently versioned products with separate release authorities, typed compatibility, isolated acceptance lanes, and no model dependency for the language release.
 - Expand the benchmark roadmap through signed public governance, lineage-correct statistics, fixed-scaffold model comparison, temporal challenge overlays, construct-validity studies, a training/evaluation firewall, profile-bound local models, and four-cell language/model co-evolution.
 - Add the self-hostable signed GenesisBench result registry and deterministic lexicographic static leaderboard, preserving complete append-only result history and independently replayed scoring.
@@ -29,7 +32,8 @@ V1 registry claim: `reserved-not-stable`. Reserved IDs are not stable compatibil
 | `package-manifest` | `1` | `pre-schema`, `1` | `M-PACKAGE-PRESCHEMA-TO-1` |
 | `workspace-config` | `1` | `1` | none |
 | `genesis-lock` | `2` | `1`, `2` | `M-LOCK-1-TO-2` |
-| `effect-log` | `3` | `2`, `3` | `M-GCLOG-2-TO-3` |
+| `effect-log` | `5` | `2`, `3`, `4`, `5` | `M-GCLOG-2-TO-5`, `M-GCLOG-3-TO-5`, `M-GCLOG-4-TO-5` |
+| `runtime-value-hash` | `genesis/runtime-value-hash/v0.4` | `genesis/value-effect-hash/v0.2`, `genesis/runtime-value-hash/v0.3`, `genesis/runtime-value-hash/v0.4` | `M-VALUE-HASH-V02-TO-V04`, `M-VALUE-HASH-V03-TO-V04` |
 | `gpk-bundle` | `2` | `1`, `2` | `M-GPK-1-TO-2` |
 | `canonical-hash-profile` | `genesis/hash-profile/gcv0.2-blake3` | `genesis/hash-profile/gcv0.2-blake3` | none |
 | `compiled-module-blob` | `GCKM5\0` | `GCKM5\0` | none |
@@ -40,11 +44,22 @@ V1 registry claim: `reserved-not-stable`. Reserved IDs are not stable compatibil
 
 - `M-PACKAGE-PRESCHEMA-TO-1`: No package semantics change; the discriminator makes future evolution fail closed. User action: Add schema = 1 as a top-level key. Support: Retain through the 0.x train; removal requires a major compatibility decision and corpus telemetry.
 - `M-LOCK-1-TO-2`: Version 2 records source selectors, resolution strategies, tag policy, resolved refs, export hashes, and environment fingerprints. User action: Run a lock-producing gcpm operation and review the canonical version 2 diff. Support: Retain v1 reads through the 0.x train; remove only with an offline migrator and a release-note deprecation cycle.
-- `M-GCLOG-2-TO-3`: Version 3 binds the current value hash encoding and deterministic task scheduling metadata. User action: Regenerate logs for archival provenance; replay may still consume explicit version 2 logs. Support: Retain v2 replay through the 0.x train; removal requires an authenticated log migrator and golden replay corpus.
+- `M-GCLOG-2-TO-5`: Version 2 continuations reflect the original reference evaluator and Prelude. Version 5 binds structural captures, the live-cell graph and deterministic task scheduling metadata. User action: Keep the original log, program, toolchain and artifact store. Use the authenticated original toolchain for replay and keep its result with any later recording. Support: Retain original version 2 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.
+- `M-GCLOG-3-TO-5`: Version 5 binds named captures, the live-cell graph, lossless term digests and a length-delimited operation without changing program or store identities. User action: Keep original version 3 logs. Use genesis replay --migrate-to with the original program and response store to migrate offline, or replay the original directly. Support: Retain version 3 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.
+- `M-GCLOG-4-TO-5`: Version 5 defines each reachable live cell once and records its deterministic ordinal on every subsequent reference. Version 4 expands every repeated cell outside the active recursion path. User action: Keep the original version 4 log. Replay it directly or use genesis replay --migrate-to with its original program and response store. Support: Retain version 4 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.
+- `M-VALUE-HASH-V02-TO-V04`: The new profile binds lossless terms, named captures, and the reachable mutable cell graph. User action: Verify and re-encode a version 3 log through M-GCLOG-3-TO-5 using the original program and response artifacts. Support: Retain for the version 3 log support window.
+- `M-VALUE-HASH-V03-TO-V04`: The new profile preserves reachable live-cell aliasing and bounds traversal without expanding shared live-cell subgraphs again. User action: Verify and re-encode a version 4 log through M-GCLOG-4-TO-5 using the original program and response artifacts. Support: Retain for the version 4 log support window.
 - `M-GPK-1-TO-2`: Version 2 adds a deterministic, sorted refs section; payload object encoding is unchanged. User action: Re-export a v1 bundle to obtain canonical v2; imports continue to accept v1. Support: Retain v1 reads through the 0.x train; removal requires a streaming re-export tool and fixture census.
 
 #### Known Gaps
 
+- `P1.10`: F02: authorize anchored filesystem traversal before mutation, including escaping symlinks and replacement races. Affected claims: `CAP-DENY-DEFAULT-POLICY`, `CAP-EFFECT-REPLAY`, `CAP-HOST-BRIDGE`, `CAP-PACKAGE-MANAGER`, `CAP-RUNTIME-SURFACES`, `CAP-SEMANTIC-VCS`.
+- `P1.11`: F03: preserve source and destination on self-rename and failed overwrite; enforce safe replacement semantics. Affected claims: `CAP-EFFECT-REPLAY`, `CAP-HOST-BRIDGE`, `CAP-PACKAGE-MANAGER`, `CAP-RUNTIME-SURFACES`, `CAP-SEMANTIC-VCS`.
+- `P1.12`: F04: remove the final filesystem entry without dereferencing its symlink target; specify native/WASI behavior. Affected claims: `CAP-EFFECT-REPLAY`, `CAP-HOST-BRIDGE`, `CAP-PACKAGE-MANAGER`, `CAP-RUNTIME-SURFACES`, `CAP-SEMANTIC-VCS`.
+- `P1.13`: F05: bound actual primitive work, including empty string repetition at maximum count, across execution tiers. Affected claims: `CAP-KERNEL-DETERMINISM`, `CAP-PACKAGE-MANAGER`, `CAP-RUNTIME-SURFACES`.
+- `P1.14`: F06: bind package verify custody to artifact-backed commit authority and reject native-decoder restoration. Affected claims: `CAP-EVIDENCE-GATED-PUBLISH`, `CAP-PACKAGE-MANAGER`, `CAP-SELFHOST-CUTOVER`, `CAP-SEMANTIC-VCS`, `CAP-STRICT-NO-FALLBACK`.
+- `P1.15`: F07: preserve registry service liveness and bounded wait/shutdown/join/drop ownership. Affected claims: `CAP-HOST-BRIDGE`, `CAP-PACKAGE-MANAGER`.
+- `P1.9`: F01: eliminate symbol/literal and improper-pair canonical identity collisions across construction, codecs, hashes and artifact storage, with explicit term-domain admission and versioned compatibility. Local 2026-10-02 E0 serialization-admission controls do not close lossless runtime hashing, versioned replay compatibility, remaining production-boundary audit or independent acceptance. Affected claims: `CAP-COREFORM-IDENTITY`, `CAP-EFFECT-REPLAY`, `CAP-EVIDENCE-GATED-PUBLISH`, `CAP-PACKAGE-MANAGER`, `CAP-RUNTIME-SURFACES`, `CAP-SEMANTIC-VCS`.
 - `R1.3.f`: Meet the cold, warm, large-workspace, parallel-agent, cancellation, and restart interface budgets. Affected claims: `CAP-AGENT-JSON-CONTRACTS`.
 - `R1.5.f`: Validate skill distribution, offline use, token budgets, and multi-agent compatibility. Affected claims: `CAP-AGENT-SKILL-PACK`.
 - `R2.3.e`: Meet explicit incremental large-workspace agent-loop SLOs. Affected claims: `CAP-AGENT-WORKSPACE-PERF`.
@@ -121,7 +136,7 @@ V1 registry claim: `reserved-not-stable`. Reserved IDs are not stable compatibil
 - `R8.2.r`: Prove a reproducible Genesis-native data science and local ML system. Affected claims: `TARGET-DATA-ML`.
 - `R8.3.a`: Ship and maintain at least five evidence-backed flagship programs. Affected claims: `CAP-DOMAIN-STARTERS`, `CAP-GRAPHICS-RUNTIME`.
 - `R9.2.c`: Publish and independently mirror immutable E4 release attestations. Affected claims: `CAP-TOOL-QUALIFICATION`.
-- Active P0/P1 defect IDs: none. Roadmap gaps above remain open.
+- Active P0/P1 defect IDs: `P1.9`, `P1.10`, `P1.11`, `P1.12`, `P1.13`, `P1.14`, `P1.15`, `P1.16`. Roadmap gaps above remain open.
 
 #### Evidence
 
@@ -136,7 +151,7 @@ V1 registry claim: `reserved-not-stable`. Reserved IDs are not stable compatibil
 
 | Lockfile | Records | Registry | Git | SHA-256 |
 |---|---:|---:|---:|---|
-| `Cargo.lock` | 461 | 443 | 0 | `ba28b65b338829a7db9fc4301f226a339c6aab81743b974ae5ca0de1601cbcae` |
+| `Cargo.lock` | 471 | 453 | 0 | `a3133af93f5fa00056e65357ceffbd2ab92344f126048e63c4d216bda1988b8e` |
 | `tools/genesis-evidence-producer/Cargo.lock` | 41 | 40 | 0 | `a7aa895176386dcbde3de7e0d49a8511ca38227880ee30e82c12978cc5fa416e` |
 | `tools/genesis-evidence-verifier/Cargo.lock` | 41 | 40 | 0 | `d3a5c9c2e7d3cb614d79b3360210c93f63317cdbb808250d0084ff4c1822f3eb` |
 | `package-lock.json` | 3 | sha512 integrity | 0 | `f5b2fa938c2c572fa8172b0f57418c10dca846791855fbd25b1b662b188097ed` |
@@ -155,7 +170,7 @@ No security gate is represented as passed by this static document. Release autho
 - `scripts/check_supply_chain.sh` (`release-only`, `release-full`, network `deny`): required, not attested here.
 - `scripts/check_versioning_release_hygiene.sh` (`release-only`, `release-full`, network `deny`): required, not attested here.
 
-Machine-readable identity: `9c74462371952e86432cc5bea932b9a724cc37fa90f364f2bf6cef209806f1fd`.
+Machine-readable identity: `450fb46ffceed3c3aa860686021cf31d91d6a20689687a6f6030d942e884cfa3`.
 <!-- END GENERATED RELEASE NOTES: genesis/release-notes/v0.1 -->
 
 ## [0.2.0] - 2026-07-02

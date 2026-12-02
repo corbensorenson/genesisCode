@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use gc_coreform::{Term, TermOrdKey};
@@ -198,8 +198,14 @@ fn reader_inventory_exactly_matches_the_compatibility_registry() {
         .as_array()
         .expect("migration records")
         .iter()
-        .map(|entry| entry["id"].as_str().expect("migration id"))
-        .collect::<BTreeSet<_>>();
+        .map(|entry| {
+            (
+                entry["id"].as_str().expect("migration id"),
+                entry["from"].as_str().expect("migration source"),
+            )
+        })
+        .collect::<BTreeMap<_, _>>();
+    let migrations = &migrations;
 
     let expected = compatibility["entries"]
         .as_array()
@@ -226,8 +232,18 @@ fn reader_inventory_exactly_matches_the_compatibility_registry() {
                         .iter()
                         .map(move |reader| {
                             let reader = reader.as_str().expect("reader");
-                            let migration = (reader != writer)
-                                .then(|| *migration_ids.first().expect("legacy migration"));
+                            let migration = (reader != writer).then(|| {
+                                if let [only] = migration_ids.as_slice() {
+                                    return *only;
+                                }
+                                let mut matching = migration_ids
+                                    .iter()
+                                    .copied()
+                                    .filter(|id| migrations.get(id).copied() == Some(reader));
+                                let migration = matching.next().expect("legacy reader migration");
+                                assert!(matching.next().is_none(), "ambiguous reader migration");
+                                migration
+                            });
                             (
                                 compatibility_id.to_string(),
                                 component_id.to_string(),
@@ -265,7 +281,7 @@ fn reader_inventory_exactly_matches_the_compatibility_registry() {
                 }
             );
             if let Some(migration) = migration.as_deref() {
-                assert!(migrations.contains(migration));
+                assert!(migrations.contains_key(migration));
             }
             let replay = query_reader_support(compatibility_id, component, reader)
                 .expect("deterministic replay");

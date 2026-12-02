@@ -17,11 +17,11 @@
   "caseId": "generation-small",
   "conditionId": "condition-generation-001-retrieval",
   "conditionIdentitySha256": "c5b84328cc05af0db7e176e1986955e51e4c5e42505fb9ab40ca54079d839d41",
-  "contentIdentitySha256": "f8cc0299ceb722d3d66469c4ac1fbeac1e24ec00ba0435d8a997f97f86b1988c",
+  "contentIdentitySha256": "71496a61eff4b72565036e01d1eaad9f00cdb238c2cd4f8c14b94b7f875eaf0e",
   "context": {
     "algorithm": "genesisbench-integer-lexical-retrieval-v0.1",
     "configIdentitySha256": "7c51dac0513d3b1d45ff0dde13621f7ca78cf15a577a18b3a6d6503c821a5e3a",
-    "contentIdentitySha256": "701381acb47e17a25d4d2ebb2595bab8e439587bf8adb75c1f6e6fc0dba63fb9",
+    "contentIdentitySha256": "9a72432981da3b00b42ec789dbb66a159818cd7531addd23f19a8f02c7188139",
     "kind": "genesis/reference-agent-retrieval-transcript-v0.1",
     "queryIdentitySha256": "c92d765f410f0cf9c6a4596e2bf0e75d8d8f914a051355789b95e9ec102c93ae",
     "queryTokens": [
@@ -57,7 +57,7 @@
     ],
     "results": [
       {
-        "bytes": 42032,
+        "bytes": 44128,
         "matchedTokens": [
           "42",
           "a",
@@ -79,11 +79,11 @@
           "with"
         ],
         "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-        "score": 1944,
-        "sha256": "05e189471d5b30a550ec57c5542dd15418257075a1f59fcb1bea168e4d65f0a8"
+        "score": 2024,
+        "sha256": "084ced36c60e424cb6ff7412a80afce188d4a974e15db13fc9b5988601d3e79d"
       },
       {
-        "bytes": 24751,
+        "bytes": 25652,
         "matchedTokens": [
           "a",
           "an",
@@ -108,11 +108,11 @@
           "with"
         ],
         "path": "docs/spec/CLI.md",
-        "score": 1342,
-        "sha256": "6ad06a6427fd7284845194043549574e7ee6684374d4174ad4e8e9e10e82727d"
+        "score": 1622,
+        "sha256": "336f4ca1a85f3a6321938192fef5950fa85cb8178dc02da54e161a143302414e"
       },
       {
-        "bytes": 5886,
+        "bytes": 5939,
         "matchedTokens": [
           "a",
           "an",
@@ -130,11 +130,11 @@
           "with"
         ],
         "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-        "score": 280,
-        "sha256": "d96887ec9d44b757a5703d48a7ed6d6db55b2228212032d53bc31cb4b366578c"
+        "score": 290,
+        "sha256": "9aa26959cbc3224fe1ee80541d40f1efba3a4d5a29c86c62f15bd89b0cfe9f68"
       },
       {
-        "bytes": 3960,
+        "bytes": 3962,
         "matchedTokens": [
           "42",
           "do",
@@ -149,10 +149,10 @@
         ],
         "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
         "score": 83,
-        "sha256": "9fb93aec621379d5386e48e28720d840257d3b6e325a4e97c628a0962380f70b"
+        "sha256": "3d72f761c99ff68d9e7d2ef248204f33d888a007ea5ecac2274cec9cddb2be71"
       }
     ],
-    "totalBytes": 76629
+    "totalBytes": 79681
   },
   "features": {
     "attempts": 1,
@@ -167,22 +167,22 @@
   "lineageId": "lineage-generation-001",
   "lineageIdentitySha256": "6867cdd950394cd2a7f0b03872c0f15ce4cbcecd3fc2707592cd2b0adec795ce",
   "oracleAccessed": false,
-  "profileIdentitySha256": "390bcf187539535737262db3c1a9c134013f4bc724664103d7b9613159758eb0",
+  "profileIdentitySha256": "800563ef7b5accc5973512f250526c409951bd71f93a71948dcc2e70bca96f9c",
   "promptSegments": [
     {
       "identitySha256": "da637405bebc9bd518d2f0525b21a4e5d45dc883630cc1c1b35ffa18aed0af65",
       "role": "system-policy"
     },
     {
-      "identitySha256": "390bcf187539535737262db3c1a9c134013f4bc724664103d7b9613159758eb0",
+      "identitySha256": "800563ef7b5accc5973512f250526c409951bd71f93a71948dcc2e70bca96f9c",
       "role": "agent-profile"
     },
     {
-      "identitySha256": "d96887ec9d44b757a5703d48a7ed6d6db55b2228212032d53bc31cb4b366578c",
+      "identitySha256": "9aa26959cbc3224fe1ee80541d40f1efba3a4d5a29c86c62f15bd89b0cfe9f68",
       "role": "task-card"
     },
     {
-      "identitySha256": "701381acb47e17a25d4d2ebb2595bab8e439587bf8adb75c1f6e6fc0dba63fb9",
+      "identitySha256": "9a72432981da3b00b42ec789dbb66a159818cd7531addd23f19a8f02c7188139",
       "role": "context-pack-or-retrieval-transcript"
     },
     {

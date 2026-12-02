@@ -4,7 +4,7 @@ use gc_effects::{EffectLog, EffectsError, replay_with_selfhost_authority};
 use gc_kernel::{EvalCtx, Value};
 use gc_prelude::SelfhostBootstrapMode;
 
-fn artifact() -> PathBuf {
+pub(crate) fn artifact() -> PathBuf {
     std::env::var_os("GENESIS_TEST_SELFHOST_ARTIFACT")
         .or_else(|| std::env::var_os("GENESIS_SELFHOST_TOOLCHAIN_ARTIFACT"))
         .map(PathBuf::from)

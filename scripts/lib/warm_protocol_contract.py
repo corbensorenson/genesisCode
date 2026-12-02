@@ -135,6 +135,9 @@ TRANSACTION_REQUIRED_TESTS = {
     "agent_session_stages_tests_and_explicitly_applies_a_verified_snapshot",
     "agent_session_rejects_stale_live_state_without_overwriting_it",
     "agent_session_rejects_unverified_and_tampered_transactions",
+    "agent_session_patch_chain_uses_normalized_semantic_identity",
+    "agent_session_concurrent_manifest_edit_keeps_the_captured_closure_consistent",
+    "agent_session_captures_shared_dependencies_once_and_preserves_manifest_bytes",
 }
 
 
@@ -369,6 +372,14 @@ def validate_transaction_schema(schema: Any) -> None:
     )
 
 
+def validate_transaction_patch_chain(source: str) -> None:
+    require(
+        "let patch_identity = result.semantic_patch_hash.clone();" in source
+        and "patch: patch_identity.clone()," in source,
+        "session patch chain must record the validated semantic patch identity",
+    )
+
+
 def validate_transaction_authorities() -> None:
     source = "\n".join(path.read_text(encoding="utf-8") for path in TRANSACTION_SOURCE_PATHS)
     docs = DOC_PATH.read_text(encoding="utf-8")
@@ -383,10 +394,10 @@ def validate_transaction_authorities() -> None:
         "session/snapshot-mismatch",
         "MAX_SNAPSHOT_FILES",
         "MAX_SNAPSHOT_BYTES",
-        "agent-session-patch-v0.1",
     ):
         require(token in source, f"transaction source missing {token}")
     observed = set(re.findall(r"fn (agent_session_[a-z0-9_]+)\(", tests))
+    validate_transaction_patch_chain(source)
     missing = sorted(TRANSACTION_REQUIRED_TESTS - observed)
     require(not missing, f"transaction integration controls missing: {missing}")
 
@@ -473,6 +484,15 @@ def self_test() -> None:
         else:
             raise ContractError("negative schema mutation was accepted")
     transaction_schema = load_json(TRANSACTION_SCHEMA_PATH)
+    session_source = TRANSACTION_SOURCE_PATHS[0].read_text(encoding="utf-8")
+    validate_transaction_patch_chain(session_source)
+    for field in ("result.semantic_patch_hash.clone()", "patch: patch_identity.clone()"):
+        try:
+            validate_transaction_patch_chain(session_source.replace(field, "source_identity.clone()"))
+        except ContractError:
+            controls += 1
+        else:
+            raise ContractError("session patch chain accepted a source-byte identity")
     transaction_mutations = []
     open_state = copy.deepcopy(transaction_schema)
     open_state["$defs"]["session"]["additionalProperties"] = True

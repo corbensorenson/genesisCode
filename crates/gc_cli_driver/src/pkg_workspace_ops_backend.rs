@@ -4,6 +4,8 @@ use sha2::{Digest, Sha256};
 
 use crate::pkg_caps_templates::render_backend_caps_policy;
 
+type BackendBridgeMaterial = (PathBuf, Vec<u8>, Option<Vec<u8>>);
+
 pub(crate) struct BackendEnvPlan {
     pub(crate) effective_caps_body: Vec<u8>,
     pub(crate) effective_caps_hash: String,
@@ -73,9 +75,7 @@ fn absolutize(path: &Path) -> Result<PathBuf, String> {
         })
 }
 
-fn plan_backend_bridge_cmd(
-    workspace_root: &Path,
-) -> Result<(PathBuf, Vec<u8>, Option<Vec<u8>>), String> {
+fn plan_backend_bridge_cmd(workspace_root: &Path) -> Result<BackendBridgeMaterial, String> {
     if let Some(path) = detect_backend_bridge_cmd(workspace_root) {
         let bytes = std::fs::read(&path)
             .map_err(|error| format!("read backend bridge cmd `{}`: {error}", path.display()))?;
@@ -114,7 +114,7 @@ fn detect_backend_bridge_cmd(workspace_root: &Path) -> Option<PathBuf> {
 
 fn plan_provisioned_backend_bridge_cmd(
     workspace_root: &Path,
-) -> Result<(PathBuf, Vec<u8>, Option<Vec<u8>>), String> {
+) -> Result<BackendBridgeMaterial, String> {
     let current = std::env::current_exe()
         .map_err(|e| format!("resolve current genesis binary for backend bridge: {e}"))?;
     if !current.is_file() {

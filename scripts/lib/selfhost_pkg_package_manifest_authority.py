@@ -208,7 +208,7 @@ def direct_load_inventory(root: Path, overrides) -> dict[str, int]:
             relative = path.relative_to(root).as_posix()
             subject = text(root, relative, overrides)
             # The unqualified suffix also matches fully qualified gc_pkg calls.
-            count = subject.count("PackageManifest::load(")
+            count = sum(subject.count(call) for call in ("PackageManifest::load(", "PackageManifest::from_source("))
             if count:
                 inventory[relative] = count
     return inventory
@@ -291,13 +291,30 @@ def validate_sources(root: Path, profile, overrides=None) -> None:
 
     require_markers(adapter, [
         "enforce_frontend_allowed(frontend, \"package-manifest authority\")",
-        "if rust_frontend_compat_enabled()", "return PackageManifest::load(path)",
+        "if rust_frontend_compat_enabled()", "None => PackageManifest::load(path)",
         "read_package_manifest_transport(path)",
         "load_selfhost_coreform_toolchain_v1_with_mode(",
         ".get(PACKAGE_MANIFEST_AUTHORITY_BINDING)",
         "Value::data(request)", ".to_plain_term()",
         "decode_authorized_package_manifest(",
     ], "artifact-only obligation package-manifest adapter")
+    capture_path = "crates/gc_cli_driver/src/agent_session/storage.rs"
+    capture = text(root, capture_path, overrides)
+    closure = re.search(r"(?ms)^pub\(super\) fn capture_package_closure\(.*?^\}", capture)
+    # Follow one capture through its verified object read into the authority.
+    # Matching separate call sites would also accept an unused object read.
+    capture_to_authority = (
+        r"let (?P<record>\w+) = capture\.file\(&path,\s*gc_pkg::PACKAGE_MANIFEST_SOURCE_LIMIT\)\?;\s*"
+        r"let (?P<bytes>\w+) = read_object\(store_root,\s*&(?P=record)\.blob,\s*(?P=record)\.bytes,\s*session\)\?;\s*"
+        r"let \(manifest, package_root\) = gc_obligations::package_manifest_from_snapshot\("
+        r"\s*&path,\s*&(?P=bytes),\s*frontend,?\s*\)"
+    )
+    if closure is None or not re.search(capture_to_authority, closure.group()):
+        fail("snapshot closure must admit the bytes read from its captured record and store")
+    require_markers(adapter, [
+        "package_manifest_transport_from_bytes(path, bytes)",
+        "PackageManifest::from_source(path, source)",
+    ], "snapshot package-manifest adapter")
     require_markers(cli_adapter, [
         "resolved_coreform_frontend(cli)",
         "gc_obligations::load_package_manifest_with_frontend(path, frontend)",
@@ -332,7 +349,7 @@ def validate_sources(root: Path, profile, overrides=None) -> None:
         "crates/gc_cli_driver/src/pkg_workspace_ops.rs": 1,
         "crates/gc_obligations/src/obligation_authority_tests.rs": 19,
         "crates/gc_obligations/src/obligations/frontend_module_ops.rs": 1,
-        "crates/gc_obligations/src/package_manifest_authority.rs": 1,
+        "crates/gc_obligations/src/package_manifest_authority.rs": 2,
     }
     actual_direct = direct_load_inventory(root, overrides)
     # Files under src/tests are test-only and do not participate in production reachability.
@@ -466,6 +483,17 @@ def self_test(root: Path, profile, schema) -> int:
     source_mutation(adapter, ".get(PACKAGE_MANIFEST_AUTHORITY_BINDING)", ".get(\"legacy-manifest\")", "artifact authority lookup")
     source_mutation(adapter, ".to_plain_term()", ".as_data()", "sealed result rejection")
     cli_adapter = "crates/gc_cli_driver/src/pkg_manifest_authority.rs"
+    source_mutation("crates/gc_cli_driver/src/agent_session/storage.rs",
+                    "gc_obligations::package_manifest_from_snapshot(",
+                    "gc_obligations::load_package_manifest_with_frontend(",
+                    "mutable manifest reopened during snapshot")
+    capture_path = "crates/gc_cli_driver/src/agent_session/storage.rs"
+    source_mutation(capture_path, "let bytes = read_object(store_root, &record.blob",
+                    "let bytes = read_object(other_store, &record.blob",
+                    "snapshot object read from a different store")
+    source_mutation(capture_path, "&path, &bytes, frontend,",
+                    "&path, &unverified_bytes, frontend,",
+                    "snapshot authority received bytes from a different read")
     source_mutation(cli_adapter, "gc_obligations::load_package_manifest_with_frontend(path, frontend)", "PackageManifest::load(path)", "CLI custody")
     caller = "crates/gc_cli_driver/src/pkg_workspace_ops_build.rs"
     source_mutation(caller, "pkg_manifest_authority::load_with_frontend(", "PackageManifest::load(", "build custody")
@@ -493,7 +521,7 @@ def self_test(root: Path, profile, schema) -> int:
             controls += 1
         else:
             fail(f"negative control survived: {name}")
-    if controls != 37:
+    if controls != 40:
         fail(f"negative control inventory drift: {controls}")
     return controls
 

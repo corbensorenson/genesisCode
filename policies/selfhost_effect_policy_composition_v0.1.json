@@ -2,7 +2,7 @@
   "artifact": "selfhost/toolchain.gc",
   "auditDate": "2026-08-23",
   "binding": "core/effects::policy-authority",
-  "contentIdentitySha256": "02c84c341c8169165b46eec708e161518267bdf3279d4734b412613755d93dc2",
+  "contentIdentitySha256": "e75cbae57af1db9c69b4f2b874abf274a2d815c7de9a5ffd85f195060680e1e2",
   "decisionInventory": [
     "baseline-operation-admission",
     "candidate-operation-inventory",
@@ -87,7 +87,7 @@
     "selfhost/effect_policy_resource_authority_v1.gc",
     "selfhost/effect_policy_authority_v1.gc"
   ],
-  "sourceSha256": "17e1c3716980b2ce3bc3a4f0bff23bb3e1f8c2aa9007eb314d28315373b27e32",
+  "sourceSha256": "9ea9bb8f545a9ace701532061f35f40282a787f049e4d435eefc3b32cbd60b64",
   "spec": "docs/spec/SELFHOST_EFFECT_POLICY_COMPOSITION_v0.1.md",
   "version": "0.1.29"
 }

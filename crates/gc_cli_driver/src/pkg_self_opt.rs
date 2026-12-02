@@ -4,17 +4,16 @@ use std::path::{Path, PathBuf};
 use gc_coreform::{Term, TermOrdKey, hash_module, print_module};
 use gc_kernel::{MemLimits, StepLimit};
 use gc_obligations::{
-    CoreformFrontend, EvidenceStore, pack_with_frontend,
-    parse_canonicalize_module_source_with_frontend, test_package_with_step_limit_and_frontend,
+    PackageTestExecution, pack_with_limits_and_store,
+    parse_canonicalize_module_source_with_frontend, test_package_with_execution,
 };
 
-use crate::pkg_workspace_ops::LocalPkgResult;
+use crate::{CliError, EX_OBLIGATIONS, cli_err, pkg_workspace_ops::LocalPkgResult};
 
 #[derive(Debug, Clone)]
 struct CandidateRewrite {
     path: String,
     abs: PathBuf,
-    old_src: String,
     new_src: String,
     old_hash: [u8; 32],
     new_hash: [u8; 32],
@@ -22,37 +21,36 @@ struct CandidateRewrite {
 }
 
 pub(crate) fn handle_self_optimize(
-    pkg_toml: &Path,
-    caps_override: Option<&Path>,
-    frontend: &CoreformFrontend,
+    reported_pkg: &Path,
+    dry_run: bool,
     step_limit: StepLimit,
     mem_limits: MemLimits,
-    dry_run: bool,
-) -> Result<LocalPkgResult, String> {
+    preview: &crate::pkg_preview::PackagePreview,
+) -> Result<LocalPkgResult, CliError> {
+    let failure = |error: String| cli_err(EX_OBLIGATIONS, "pkg/self-optimize", error);
+    let pkg_toml = &preview.snapshots.candidate;
+    let frontend = &preview.frontend;
     let (manifest, pkg_dir) =
-        crate::pkg_manifest_authority::load_with_frontend(pkg_toml, frontend)?;
-    let store = EvidenceStore::open(&pkg_dir).map_err(|e| e.to_string())?;
-    let original_pkg_toml = std::fs::read(pkg_toml).map_err(|e| e.to_string())?;
+        crate::pkg_manifest_authority::load_with_frontend(pkg_toml, frontend).map_err(failure)?;
 
     let mut rewrites = Vec::new();
     for m in &manifest.modules {
         let abs = pkg_dir.join(&m.path);
         let old_src = std::fs::read_to_string(&abs)
-            .map_err(|e| format!("read module {}: {e}", abs.display()))?;
+            .map_err(|e| failure(format!("read module {}: {e}", m.path)))?;
         let old_forms = parse_canonicalize_module_source_with_frontend(
             &old_src, frontend, step_limit, mem_limits,
         )
-        .map_err(|e| format!("parse/canonicalize {}: {e}", m.path))?;
+        .map_err(|e| failure(format!("parse/canonicalize {}: {e}", m.path)))?;
         let old_hash = hash_module(&old_forms);
         let (opt_forms_raw, opt_report) = gc_opt::optimize_module_with_report(&old_forms);
         let opt_forms = gc_coreform::canonicalize_module(opt_forms_raw)
-            .map_err(|e| format!("canonicalize optimized {}: {e}", m.path))?;
+            .map_err(|e| failure(format!("canonicalize optimized {}: {e}", m.path)))?;
         let new_hash = hash_module(&opt_forms);
         if new_hash != old_hash {
             rewrites.push(CandidateRewrite {
                 path: m.path.clone(),
                 abs,
-                old_src,
                 new_src: print_module(&opt_forms),
                 old_hash,
                 new_hash,
@@ -68,7 +66,7 @@ pub(crate) fn handle_self_optimize(
                 (TermOrdKey(Term::symbol(":ok")), Term::Bool(true)),
                 (
                     TermOrdKey(Term::symbol(":pkg")),
-                    Term::Str(pkg_toml.display().to_string()),
+                    Term::Str(reported_pkg.display().to_string()),
                 ),
                 (TermOrdKey(Term::symbol(":dry-run")), Term::Bool(dry_run)),
                 (
@@ -98,11 +96,15 @@ pub(crate) fn handle_self_optimize(
     let mut package_artifact: Option<String> = None;
     let mut acceptance_artifact: Option<String> = None;
     let mut translation_artifact: Option<String> = None;
+    let changed_modules = rewrites
+        .iter()
+        .map(|r| (r.path.clone(), (r.old_hash, r.new_hash)))
+        .collect();
+    let mut captured_inputs = None;
     let mut promotable = false;
     let mut promoted = false;
 
-    // Apply candidate rewrite set + translation-validation obligation in-place, then either
-    // promote (keep) or roll back atomically by restoring original bytes.
+    // Preparation, pinning and every observation use the private workspace.
     let apply_result = (|| -> Result<(), String> {
         translation_obligation_added = ensure_translation_obligation(pkg_toml)?;
 
@@ -112,15 +114,38 @@ pub(crate) fn handle_self_optimize(
         }
 
         package_artifact = Some(
-            pack_with_frontend(pkg_toml, frontend.clone())
-                .map_err(|e| format!("pack optimized package: {e}"))?,
+            pack_with_limits_and_store(
+                pkg_toml,
+                step_limit,
+                mem_limits,
+                frontend.clone(),
+                Some(&preview.evidence),
+            )
+            .map_err(|e| format!("pack optimized package: {e}"))?,
         );
-        let test = test_package_with_step_limit_and_frontend(
+        let pair = preview
+            .snapshots
+            .retain_pair(
+                frontend,
+                &preview.evidence,
+                rewrites.iter().map(|rewrite| rewrite.path.clone()),
+            )
+            .map_err(|e| e.json.message)?;
+        let profile = preview
+            .retain_execution_profile(step_limit, mem_limits)
+            .map_err(|e| e.json.message)?;
+        captured_inputs = Some((pair, profile));
+        let test = test_package_with_execution(
             pkg_toml,
-            caps_override,
+            preview.caps_override.as_deref(),
             step_limit,
             mem_limits,
             frontend.clone(),
+            PackageTestExecution::Proposal {
+                store: &preview.evidence,
+                original_manifest: &preview.snapshots.original,
+                changed_modules: &changed_modules,
+            },
         )
         .map_err(|e| format!("obligation run after optimize: {e}"))?;
         acceptance_artifact = Some(test.acceptance_artifact.clone());
@@ -154,24 +179,8 @@ pub(crate) fn handle_self_optimize(
         errors.push(e);
     }
 
-    if promotable && !dry_run {
-        promoted = true;
-    } else {
-        if let Err(e) = std::fs::write(pkg_toml, &original_pkg_toml) {
-            errors.push(format!(
-                "restore package manifest {}: {e}",
-                pkg_toml.display()
-            ));
-        }
-        for rw in &rewrites {
-            if let Err(e) = std::fs::write(&rw.abs, &rw.old_src) {
-                errors.push(format!("restore module {}: {e}", rw.abs.display()));
-            }
-        }
-    }
-
     let proposed_term = Term::Vector(rewrites.iter().map(candidate_term).collect());
-    let report_term = Term::Map(
+    let mut report_term = Term::Map(
         [
             (
                 TermOrdKey(Term::symbol(":kind")),
@@ -180,7 +189,7 @@ pub(crate) fn handle_self_optimize(
             (TermOrdKey(Term::symbol(":v")), Term::Int(1.into())),
             (
                 TermOrdKey(Term::symbol(":pkg")),
-                Term::Str(pkg_toml.display().to_string()),
+                Term::Str(reported_pkg.display().to_string()),
             ),
             (TermOrdKey(Term::symbol(":dry-run")), Term::Bool(dry_run)),
             (
@@ -223,7 +232,47 @@ pub(crate) fn handle_self_optimize(
         .into_iter()
         .collect(),
     );
-    let report_artifact = store.put_term(&report_term).map_err(|e| e.to_string())?;
+    if let (Term::Map(fields), Some((snapshots, profile))) =
+        (&mut report_term, captured_inputs.as_ref())
+    {
+        for (name, hash) in [
+            (":original-snapshot-artifact", snapshots.original.as_str()),
+            (":candidate-snapshot-artifact", snapshots.candidate.as_str()),
+            (":execution-profile-artifact", profile.as_str()),
+        ] {
+            fields.insert(TermOrdKey(Term::symbol(name)), Term::Str(hash.to_owned()));
+        }
+    }
+    if promotable && !dry_run {
+        let Some((approved, _)) = captured_inputs.as_ref() else {
+            return Err(failure(
+                "the proposal is missing captured input evidence".to_string(),
+            ));
+        };
+        let approval = preview
+            .evidence
+            .put_term(&report_term)
+            .map_err(|error| failure(error.to_string()))?;
+        preview.snapshots.promote(
+            reported_pkg,
+            frontend,
+            approved,
+            &approval,
+            &preview.evidence,
+        )?;
+        promoted = true;
+        if let Term::Map(fields) = &mut report_term {
+            fields.insert(TermOrdKey(Term::symbol(":promoted")), Term::Bool(true));
+            fields.insert(
+                TermOrdKey(Term::symbol(":approval-artifact")),
+                Term::Str(approval),
+            );
+        }
+    }
+    let report_artifact = preview
+        .evidence
+        .put_term(&report_term)
+        .map_err(|error| failure(error.to_string()))?;
 
     let ok = if dry_run { promotable } else { promoted };
     let value = Term::Map(
@@ -231,7 +280,7 @@ pub(crate) fn handle_self_optimize(
             (TermOrdKey(Term::symbol(":ok")), Term::Bool(ok)),
             (
                 TermOrdKey(Term::symbol(":pkg")),
-                Term::Str(pkg_toml.display().to_string()),
+                Term::Str(reported_pkg.display().to_string()),
             ),
             (TermOrdKey(Term::symbol(":dry-run")), Term::Bool(dry_run)),
             (

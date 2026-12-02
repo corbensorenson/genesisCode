@@ -91,7 +91,7 @@ fn optimize_json_includes_egg_stats() {
         &prog,
         r#"
           (def id (fn (x) (prim int/add x 0)))
-          (id 5)
+          (id (prim int/mul 1 5))
         "#,
     )
     .unwrap();
@@ -150,7 +150,8 @@ fn optimize_json_includes_egg_stats() {
         .and_then(|x| x.as_str())
         .unwrap();
     assert!(opt_src.contains("(def id"));
-    assert!(opt_src.contains("(fn (x) x)"));
+    assert!(opt_src.contains("(fn (x) (prim int/add x 0))"));
+    assert!(opt_src.contains("(id 5)"));
 }
 
 #[test]

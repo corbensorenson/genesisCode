@@ -9,12 +9,12 @@ Build four dependency-ordered, independently governed outcomes:
 3. GenesisBench: a self-hostable instrument for evaluating acquisition and trustworthy use of exact released GenesisCode and Genesis Algorithms profiles.
 4. Genesis Model: an optional specialist that starts only after the named readiness gate in `ROADMAP.md`; GenesisCode, Genesis Algorithms, and GenesisBench must remain useful without it.
 
-The canonical strategy and dependency order live in `ROADMAP.md`. Current execution state is generated from it and `policies/roadmap_execution_v0.1.json`; inspect selected work with `python3 scripts/lib/roadmap_execution_manifest.py --slice` and all graph-ready work with the non-authoritative `--ready` view. `docs/TECH_HANDOFF.md` and `docs/PAPER_v0.2.md` are historical architecture inputs, not current project status.
+`ROADMAP.md` is the sole planning file. Edit its strategic sequence, active defect register and Core repair checklist there. `upgrade_plan.md` is the generated defect view for existing tools. Current execution state is generated from it and `policies/roadmap_execution_v0.1.json`; inspect selected work with `python3 scripts/lib/roadmap_execution_manifest.py --slice` and all graph-ready work with the non-authoritative `--ready` view. `docs/TECH_HANDOFF.md` and `docs/PAPER_v0.2.md` are historical architecture inputs, not current project status.
 
 ## Authority Order
 
 1. Normative schemas and specifications under `docs/spec/`.
-2. `ROADMAP.md`, `upgrade_plan.md`, and machine policies for scope, blockers, and sequencing.
+2. `ROADMAP.md` and machine policies for scope, blockers, and sequencing.
 3. Source, tests, and independently checked evidence.
 4. Generated manifests, cards, indexes, and site pages as derived views only.
 

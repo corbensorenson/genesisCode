@@ -60,7 +60,7 @@ fn does_not_optimize_inside_quote() {
 #[test]
 fn egg_optimizer_eliminates_identities_deterministically() {
     let src = r#"
-          (def x (prim int/add 0 (prim int/add y 0)))
+          (def x (prim int/add 0 (prim int/add 42 0)))
           x
         "#;
     let forms = canonicalize_module(parse_module(src).unwrap()).unwrap();
@@ -85,7 +85,7 @@ fn egg_optimizer_eliminates_identities_deterministically() {
         })
         .expect("def x");
     let xs = def.as_proper_list().unwrap();
-    assert!(matches!(xs[2], Term::Symbol(s) if s == "y"));
+    assert_eq!(xs[2], &Term::Int(42.into()));
 }
 
 #[test]
@@ -122,6 +122,126 @@ fn stage1_validation_fails_for_effectful_module() {
             .any(|e| e.contains("effect program produced")),
         "expected effect-related gate error, got {:?}",
         gate.errors
+    );
+}
+
+#[test]
+fn stage1_validates_each_side_under_its_own_step_budget() {
+    use super::stage1_validation_report_with_limits;
+    use gc_kernel::{EvalCtx, MemLimits, StepLimit, eval_module};
+
+    let original = parse_module("(prim int/add 20 22)").unwrap();
+    let folded = parse_module("42").unwrap();
+    let mut reference = EvalCtx::new();
+    let mut env = gc_prelude::build_prelude(&mut reference).env;
+    eval_module(&mut reference, &mut env, &original).unwrap();
+    let boundary = reference.steps;
+    let compare = |before: &[Term], after: &[Term], steps| {
+        stage1_validation_report_with_limits(
+            before,
+            after,
+            StepLimit::Limit(steps),
+            MemLimits::default(),
+        )
+    };
+    for allowed in [boundary, boundary + 1] {
+        assert!(compare(&original, &original, allowed).accepts_transform(true));
+    }
+    for (before, after, sides) in [
+        (&original, &folded, vec!["original"]),
+        (&folded, &original, vec!["transformed"]),
+        (&original, &original, vec!["original", "transformed"]),
+    ] {
+        let gate = compare(before, after, boundary - 1);
+        assert!(!gate.accepts_transform(false));
+        assert!(!gate.ok);
+        let expected: Vec<_> = sides.iter().map(|side| serde_json::json!({
+            "side":side,"kind":"step-limit","dimension":"steps","observed":boundary,"limit":boundary-1
+        })).collect();
+        assert_eq!(gate.resource_exhaustion_json(), serde_json::json!(expected));
+    }
+}
+
+#[test]
+fn stage1_records_memory_exhaustion_even_when_identical_forms_fail() {
+    use super::stage1_validation_report_with_limits;
+    use gc_kernel::{MemLimits, StepLimit};
+    let forms = parse_module(r#"(prim str/len (prim str/repeat "x" 4))"#).unwrap();
+    let folded = parse_module("4").unwrap();
+    let compare = |before: &[Term], after: &[Term], limit| {
+        stage1_validation_report_with_limits(
+            before,
+            after,
+            StepLimit::Unlimited,
+            MemLimits {
+                max_string_len: Some(limit),
+                ..Default::default()
+            },
+        )
+    };
+    for limit in [4, 5] {
+        assert!(compare(&forms, &forms, limit).accepts_transform(true));
+    }
+    for (before, after, sides) in [
+        (&forms, &folded, vec!["original"]),
+        (&folded, &forms, vec!["transformed"]),
+        (&forms, &forms, vec!["original", "transformed"]),
+    ] {
+        let gate = compare(before, after, 3);
+        assert!(!gate.accepts_transform(false));
+        let expected: Vec<_> = sides.iter().map(|side| serde_json::json!({
+            "side":side,"kind":"memory-limit","dimension":"string-len","observed":4,"limit":3
+        })).collect();
+        assert_eq!(gate.resource_exhaustion_json(), serde_json::json!(expected));
+    }
+}
+
+#[test]
+fn stage2_success_for_a_different_program_cannot_authorize_publication() {
+    let original = vec![Term::Bool(false)];
+    let transformed = vec![Term::Bool(true)];
+    assert!(super::stage2_validation_report(&transformed).ok);
+    let candidate = super::Stage1PipelineOutcome {
+        gate_report: stage1_validation_report(&original, &transformed),
+        transformed_forms: transformed,
+        optimize_report: Default::default(),
+    };
+    for explicit_stage1 in [false, true] {
+        for explicit_stage2 in [false, true] {
+            for emit_wasm in [false, true] {
+                let result = super::finish_optimize_command(
+                    candidate.clone(),
+                    explicit_stage1,
+                    explicit_stage2,
+                    emit_wasm,
+                );
+                assert!(matches!(result, Err(OptimizeCommandError::Stage1Gate(_))));
+            }
+        }
+    }
+}
+
+#[test]
+fn changed_effect_programs_require_matching_observed_identities() {
+    let forms = |s| canonicalize_module(parse_module(s).unwrap()).unwrap();
+    let original = forms("(core/effect::pure (prim int/add 1 2))");
+    let same = forms("(core/effect::pure 3)");
+    let other = forms("(core/effect::pure 4)");
+    let matched = stage1_validation_report(&original, &same);
+    assert!(matched.accepts_transform(false));
+    assert!(!matched.accepts_transform(true));
+    let different = stage1_validation_report(&original, &other);
+    assert!(!different.accepts_transform(false));
+    assert!(
+        different
+            .errors
+            .iter()
+            .any(|e| e.contains("effect program identity mismatch"))
+    );
+    assert!(!stage1_validation_report(&original, &forms("3")).accepts_transform(false));
+    assert!(
+        !stage1_validation_report(&forms("missing-a"), &forms("missing-b"))
+            .accepts_transform(false)
     );
 }
 

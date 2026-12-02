@@ -31,6 +31,9 @@ EXAMPLE = ROOT / "examples/agent_benchmark_reproducibility/run.json"
 BENCHMARK = ROOT / "benchmarks/agent_tasks/v0.1/suite.json"
 SCORING = ROOT / "docs/spec/GC_AGENT_BENCHMARK_SCORING_v0.1.json"
 MODEL_EFFECT_PROFILE = ROOT / "docs/spec/GC_AGENT_MODEL_RUNNER_EFFECT_v0.1.json"
+LEGACY_EFFECT_LOG_TRANSPORT = "genesis-effect-log-v3"
+V4_EFFECT_LOG_TRANSPORT = "genesis-effect-log-v4"
+CURRENT_EFFECT_LOG_TRANSPORT = "genesis-effect-log-v5"
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 HOST_PATH_RE = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\\\Users\\\\)")
@@ -393,7 +396,11 @@ def validate_document(document: Any, run_path: Path = EXAMPLE, *, check_files: b
     require(0 <= selected < len(attempts) and attempts[selected]["status"] == "succeeded", "selected attempt did not succeed")
 
     protocol = closed(doc["toolProtocol"], {"protocolId", "transport", "catalogArtifact", "programArtifact", "policyArtifact", "transcriptArtifact", "effectLogArtifact", "operations", "localModelEffect"}, "tool protocol")
-    require(protocol["protocolId"] == "GC-AGENT-TOOL-PROTOCOL-v0.1" and protocol["transport"] == "genesis-effect-log-v3", "tool protocol drift")
+    require(
+        protocol["protocolId"] == "GC-AGENT-TOOL-PROTOCOL-v0.1"
+        and protocol["transport"] in (LEGACY_EFFECT_LOG_TRANSPORT, V4_EFFECT_LOG_TRANSPORT, CURRENT_EFFECT_LOG_TRANSPORT),
+        "tool protocol drift",
+    )
     require(protocol["operations"] == ["host/plugin::command"], "tool operation broadening")
     effect = closed(protocol["localModelEffect"], {"operation", "plugin", "command", "bridgeArtifact", "transport", "timeoutMs", "maxBytes", "networkMode", "replayMode"}, "local model effect")
     require(effect == {
@@ -511,11 +518,29 @@ def validate_document(document: Any, run_path: Path = EXAMPLE, *, check_files: b
             "responseSha256": file_sha256(paths[attempts[selected]["responseArtifact"]]),
         }, "tool transcript drift")
         log_text = paths[protocol["effectLogArtifact"]].read_text(encoding="utf-8")
-        require(":version 3" in log_text and "host/plugin::command" in log_text and ":decision :allow" in log_text, "effect log does not prove allowed local inference")
+        require(effect_log_transport(log_text) == protocol["transport"], "effect log transport disagrees with the declared tool protocol")
+        require("host/plugin::command" in log_text and ":decision :allow" in log_text, "effect log does not prove allowed local inference")
         require(HOST_PATH_RE.search(log_text) is None, "effect log leaks a host path")
 
     require(SHA_RE.fullmatch(doc["contentIdentitySha256"]) is not None and doc["contentIdentitySha256"] == object_identity(doc, "contentIdentitySha256"), "run content identity drift")
     return doc
+
+
+def effect_log_transport(log_text: str) -> str:
+    header_profiles = [
+        line.strip() for line in log_text.splitlines() if line.startswith("  :value-hash-profile ")
+    ]
+    if log_text.rstrip().endswith("\n  :version 3}") and not header_profiles:
+        return LEGACY_EFFECT_LOG_TRANSPORT
+    if log_text.rstrip().endswith("\n  :version 4}") and header_profiles == [
+        ':value-hash-profile "genesis/runtime-value-hash/v0.3"'
+    ]:
+        return V4_EFFECT_LOG_TRANSPORT
+    if log_text.rstrip().endswith("\n  :version 5}") and header_profiles == [
+        ':value-hash-profile "genesis/runtime-value-hash/v0.4"'
+    ]:
+        return CURRENT_EFFECT_LOG_TRANSPORT
+    raise RunError("unsupported or mixed effect log profile")
 
 
 def add_artifact(rows: list[dict[str, Any]], scope: str, path: str, role: str, mode: str = "0644") -> None:
@@ -643,6 +668,9 @@ def refresh_example(genesis_bin: Path, selfhost_artifact: Path) -> None:
     )
     require(run.returncode == 0, f"local model effect failed during refresh: {run.stderr.decode('utf-8', 'replace')}")
     require(log_path.is_file(), "local model effect did not produce a log")
+    transport = effect_log_transport(log_path.read_text(encoding="utf-8"))
+    require(transport == CURRENT_EFFECT_LOG_TRANSPORT, "refresh requires the current effect log writer")
+    doc["toolProtocol"]["transport"] = transport
 
     score_path = EXAMPLE.parent / "score.json"
     scored = subprocess.run(
@@ -732,6 +760,16 @@ def self_test(document: dict[str, Any]) -> int:
     add("attempt-gap", lambda d: d["invocation"]["attempts"][0].__setitem__("index", 1))
     add("selected-failure", lambda d: d["invocation"]["attempts"][0].__setitem__("status", "failed"))
     add("operation-broadening", lambda d: d["toolProtocol"]["operations"].append("io/net::http-request"))
+
+    def rebind_transport(candidate: dict[str, Any]) -> None:
+        candidate["toolProtocol"]["transport"] = (
+            LEGACY_EFFECT_LOG_TRANSPORT
+            if document["toolProtocol"]["transport"] == CURRENT_EFFECT_LOG_TRANSPORT
+            else CURRENT_EFFECT_LOG_TRANSPORT
+        )
+        candidate["contentIdentitySha256"] = object_identity(candidate, "contentIdentitySha256")
+
+    add("effect-log-transport-rebinding", rebind_transport)
     add("effect-rebinding", lambda d: d["toolProtocol"]["localModelEffect"].__setitem__("operation", "sys/process::exec"))
     add("plugin-wildcard", lambda d: d["toolProtocol"]["localModelEffect"].__setitem__("plugin", "*"))
     add("network-broadening", lambda d: d["toolProtocol"]["localModelEffect"].__setitem__("networkMode", "allowlisted"))

@@ -1,9 +1,15 @@
 use super::*;
 
+/// Keeps an operation's error seal and operation identity together across dispatch.
+pub(crate) struct OperationErrorContext<'a> {
+    pub(crate) error_tok: SealId,
+    pub(crate) op: &'a str,
+}
+
 pub(super) fn unseal_effect_request(
     v: &Value,
     effect_tok: SealId,
-) -> Result<(EffectRequest, SealId), EffectsError> {
+) -> Result<&EffectRequest, EffectsError> {
     let Value::Sealed { token, payload } = v else {
         return Err(EffectsError::BadEffectSeal);
     };
@@ -13,18 +19,21 @@ pub(super) fn unseal_effect_request(
     let Value::EffectRequest(r) = payload.as_ref() else {
         return Err(EffectsError::BadEffectSeal);
     };
-    Ok((r.as_ref().clone(), *token))
-}
-
-pub(super) fn hash_request(op: &str, payload_h: [u8; 32], cont_h: [u8; 32]) -> [u8; 32] {
-    let mut h = Hasher::new();
-    h.update(HASH_DOMAIN_PREFIX);
-    h.update(b"effect-req\0");
-    h.update(op.as_bytes());
-    h.update(b"\0");
-    h.update(&payload_h);
-    h.update(&cont_h);
-    *h.finalize().as_bytes()
+    if !matches!(
+        r.k.as_ref(),
+        Value::Closure(_) | Value::CompiledClosure(_) | Value::NativeFn(_)
+    ) {
+        return Err(EffectsError::BadPayload(
+            "effect continuation must be callable".to_string(),
+        ));
+    }
+    // Dispatch and log serialization consume canonical CoreForm data.
+    gc_coreform::validate_symbol_name(&r.op).map_err(|error| {
+        EffectsError::BadPayload(format!("noncanonical operation name: {error}"))
+    })?;
+    gc_coreform::validate_canonical_term(&r.payload)
+        .map_err(|error| EffectsError::BadPayload(format!("noncanonical CoreForm: {error}")))?;
+    Ok(r.as_ref())
 }
 
 pub(super) fn mk_caps_denied(error_tok: SealId, op: &str) -> Value {

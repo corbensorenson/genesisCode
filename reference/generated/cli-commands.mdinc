@@ -32,7 +32,7 @@
 - `genesis keygen --out <key.toml>`
 - `genesis optimize <file> [--engine rust|selfhost] `
 - `genesis pkg `
-- `genesis replay <file> --log <log.gclog> [--store <dir>] [--engine rust|selfhost]`
+- `genesis replay <file> --log <log.gclog> [--store <dir>] [--migrate-to <new.gclog>] [--engine rust|selfhost]`
 - `genesis run <file> --caps <policy.toml> [--log <out.gclog>] [--engine rust|selfhost]`
 - `genesis selfhost-artifact --out <file> [--min-stage2-supported-modules <N>] [--min-stage2-validated-modules <N>]`
 - `genesis selfhost-dashboard`

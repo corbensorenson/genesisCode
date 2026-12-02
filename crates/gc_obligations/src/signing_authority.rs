@@ -166,7 +166,6 @@ impl SigningAuthority {
         ))
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub fn commit(
         &mut self,
         package_artifact: &str,
@@ -242,7 +241,10 @@ impl SigningAuthority {
         required_bytes(fields, ":message", "DSSE plan")
     }
 
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Bind the signed payload, its digests, the key and the verification result in one decision"
+    )]
     pub fn dsse_artifact(
         &mut self,
         payload_type: &str,

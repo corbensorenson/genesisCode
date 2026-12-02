@@ -431,12 +431,11 @@ def render_document() -> Mapping[str, Any]:
     return document
 
 
-def render_json() -> str:
-    return json.dumps(render_document(), indent=2, sort_keys=True, ensure_ascii=True) + "\n"
+def render_json(document: Mapping[str, Any]) -> str:
+    return json.dumps(document, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
 
 
-def render_markdown() -> str:
-    doc = render_document()
+def render_markdown(doc: Mapping[str, Any]) -> str:
     sections = doc["sections"]
     lines = [
         "### Generated Release Facts",
@@ -515,8 +514,7 @@ def render_markdown() -> str:
     return "\n".join(lines) + "\n"
 
 
-def validate_candidate(candidate: Any) -> None:
-    expected = render_document()
+def _validate_candidate_against(candidate: Any, expected: Mapping[str, Any]) -> None:
     require(isinstance(candidate, dict), "release-note artifact must be an object")
     require(candidate == expected, "release-note artifact contains stale or unsupported claims")
     identity = candidate.get("contentIdentitySha256")
@@ -546,31 +544,41 @@ def replace_changelog_block(text: str, start: str, end: str, generated: str) -> 
     return prefix + start + "\n" + generated.rstrip("\n") + "\n" + end + suffix
 
 
-def render_changelog() -> str:
+def render_changelog(document: Mapping[str, Any]) -> str:
     policy = load_policy()
     changelog = require_relative_file(policy["output"]["changelog"], "release-note changelog")
     return replace_changelog_block(
         changelog.read_text(encoding="utf-8"),
         policy["output"]["startMarker"],
         policy["output"]["endMarker"],
-        render_markdown(),
+        render_markdown(document),
     )
 
 
-def check() -> None:
+def check() -> Mapping[str, Any]:
     policy = load_policy()
     validate_schema_contract(POLICY_SCHEMA_PATH, "https://genesiscode.dev/schemas/release-notes-policy-v0.1.json")
     validate_schema_contract(NOTES_SCHEMA_PATH, "https://genesiscode.dev/schemas/release-notes-v0.1.json")
+    expected = render_document()
+    expected_json = render_json(expected)
+    expected_markdown = render_markdown(expected)
     output = require_relative_file(policy["output"]["json"], "release-note output")
     retained_text = output.read_text(encoding="utf-8")
-    require(retained_text == render_json(), "release-note JSON is stale; run: bash scripts/update_release_notes.sh")
-    candidate = load_json(output)
-    validate_candidate(candidate)
+    require(retained_text == expected_json, "release-note JSON is stale; run: bash scripts/update_release_notes.sh")
+    candidate = json.loads(retained_text, object_pairs_hook=reject_duplicate_keys)
+    _validate_candidate_against(candidate, expected)
     changelog = require_relative_file(policy["output"]["changelog"], "release-note changelog")
-    observed = changelog_block(changelog.read_text(encoding="utf-8"), policy["output"]["startMarker"], policy["output"]["endMarker"])
-    require(observed == render_markdown(), "generated CHANGELOG release notes are stale; run: bash scripts/update_release_notes.sh")
-    require(render_changelog() == changelog.read_text(encoding="utf-8"), "release-note updater is not idempotent")
-    require(render_json() == render_json() and render_markdown() == render_markdown(), "release-note rendering is nondeterministic")
+    history = changelog.read_text(encoding="utf-8")
+    start = policy["output"]["startMarker"]
+    end = policy["output"]["endMarker"]
+    observed = changelog_block(history, start, end)
+    require(observed == expected_markdown, "generated CHANGELOG release notes are stale; run: bash scripts/update_release_notes.sh")
+    require(replace_changelog_block(history, start, end, expected_markdown) == history, "release-note updater is not idempotent")
+    repeated = render_document()
+    require(
+        render_json(repeated) == expected_json and render_markdown(repeated) == expected_markdown,
+        "release-note rendering is nondeterministic",
+    )
     print(
         "release-notes: ok (release={} compatibility={} migrations={} gaps={} claims={} security_checks={} identity={})".format(
             candidate["releaseTrain"],
@@ -582,17 +590,22 @@ def check() -> None:
             candidate["contentIdentitySha256"],
         )
     )
+    return expected
 
 
-def self_test() -> None:
-    expected = render_document()
+def self_test(expected: Mapping[str, Any] | None = None) -> None:
+    # Derive the oracle twice from source when running independently of check().
+    if expected is None:
+        expected = render_document()
+        require(expected == render_document(), "release-note source derivation is nondeterministic")
+    _validate_candidate_against(expected, expected)
     controls = []
 
     def reject(label: str, mutate: Any) -> None:
         candidate = copy.deepcopy(expected)
         mutate(candidate)
         try:
-            validate_candidate(candidate)
+            _validate_candidate_against(candidate, expected)
         except ReleaseNotesError:
             controls.append(label)
         else:
@@ -645,16 +658,21 @@ def main(argv: Sequence[str]) -> int:
     mode.add_argument("--render-changelog", action="store_true")
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--self-test", action="store_true")
+    parser.add_argument("--with-self-test", action="store_true")
     args = parser.parse_args(argv)
+    if args.with_self_test and not args.check:
+        parser.error("--with-self-test requires --check")
     try:
         if args.render_json:
-            sys.stdout.write(render_json())
+            sys.stdout.write(render_json(render_document()))
         elif args.render_markdown:
-            sys.stdout.write(render_markdown())
+            sys.stdout.write(render_markdown(render_document()))
         elif args.render_changelog:
-            sys.stdout.write(render_changelog())
+            sys.stdout.write(render_changelog(render_document()))
         elif args.check:
-            check()
+            expected = check()
+            if args.with_self_test:
+                self_test(expected)
         else:
             self_test()
     except ReleaseNotesError as exc:

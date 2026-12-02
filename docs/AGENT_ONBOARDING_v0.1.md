@@ -24,7 +24,7 @@ This file is the single agent-first onboarding spine.
 15. `docs/spec/AGENT_AUTHORING_BUNDLE_v0.1.md`
 16. `docs/spec/WRITE_GENESISCODE_SKILL_PACK_v0.1.md`
 17. `docs/spec/WRITE_GENESISCODE_SKILL_DISTRIBUTION_v1.md`
-18. `ROADMAP.md` for strategic work or `upgrade_plan.md` for active P0/P1 defects
+18. [ROADMAP.md](../ROADMAP.md) for strategy, Core repairs and active P0/P1 defects
 
 ## Agent-First Onboarding Spine (Required)
 
@@ -57,7 +57,7 @@ This file is the single agent-first onboarding spine.
 - Local benchmark model effect: `docs/spec/GC_AGENT_MODEL_RUNNER_EFFECT_v0.1.json`
 - Versioned skill pack: `docs/spec/WRITE_GENESISCODE_SKILL_PACK_v0.1.md`
 - Executable skill distribution kit: `docs/spec/WRITE_GENESISCODE_SKILL_DISTRIBUTION_v1.md`
-- Active risk backlog: `upgrade_plan.md`
+- Active risk backlog: [roadmap defect register](../ROADMAP.md#active-defect-register)
 - Cross-language feature delta: `feature_matrix.md`
 
 ## Retrieval Rules (Agent-Facing)

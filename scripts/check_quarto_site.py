@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from html import unescape
@@ -133,8 +134,24 @@ id_re = re.compile(r'''\bid=["']([^"']+)["']''', re.IGNORECASE)
 ids_by_page: dict[Path, set[str]] = {}
 missing: list[str] = []
 missing_fragments: list[str] = []
+runtime_dir = SITE / "site_libs" / "quarto-page-runtime"
+runtimes = {}
 for page in html_files:
     text = page.read_text(encoding="utf-8")
+    runtime_tags = re.findall(r'<script\b[^>]*\bid="quarto-html-after-body"[^>]*>', text)
+    if len(runtime_tags) != 1:
+        fail(f"expected one Quarto runtime on {page.relative_to(SITE)}")
+    src = re.search(r'\bsrc="([^"]+)"', runtime_tags[0])
+    if not src:
+        fail(f"Quarto runtime must be shared on {page.relative_to(SITE)}")
+    asset = (page.parent / src[1]).resolve()
+    if (asset.parent != runtime_dir or not asset.is_file()
+            or src[1] != Path(os.path.relpath(asset, page.parent)).as_posix()):
+        fail(f"missing local Quarto runtime for {page.relative_to(SITE)}")
+    if asset not in runtimes:
+        runtimes[asset] = file_sha256(asset)
+    if asset.name != f"{runtimes[asset]}.js":
+        fail(f"Quarto runtime digest mismatch for {page.relative_to(SITE)}")
     ids_by_page[page.resolve()] = {unescape(value) for value in id_re.findall(text)}
     required_structure = [
         "<main", "<title>", 'lang="en-US"', 'name="viewport"',

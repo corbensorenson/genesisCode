@@ -7,7 +7,7 @@ toc-depth: 2
 
 # Structured failures
 
-**201 diagnostics** · catalog identity `594912dc17c3f7573cfa772c065ff6cc2b1333bc99af228626dc47f09ea8fdbe`
+**206 diagnostics** · catalog identity `4c2804be3b82d86b2420ccdc26cd2d048221fd3410d49415208d832fb02661b9`
 
 Repairs are conditional plans, not permission to bypass policy or obligations. Re-check identity and preconditions before automation.
 
@@ -2422,11 +2422,16 @@ Repairs are conditional plans, not permission to bypass policy or obligations. R
 | [`semantic-edit/workspace-graph`](#semantic-edit-workspace-graph-76f6a4dd) | error | `replan-semantic-edit` |
 | [`session/already-exists`](#session-already-exists-e343226e) | error | `replan-semantic-edit` |
 | [`session/apply-busy`](#session-apply-busy-e8030f0d) | error | `replan-semantic-edit` |
+| [`session/apply-conflict`](#session-apply-conflict-e47a8d52) | error | `replan-semantic-edit` |
 | [`session/apply-failed`](#session-apply-failed-d23ec7c8) | error | `replan-semantic-edit` |
 | [`session/apply-mismatch`](#session-apply-mismatch-c13ef5b7) | error | `replan-semantic-edit` |
+| [`session/apply-unsupported`](#session-apply-unsupported-8892898d) | error | `replan-semantic-edit` |
 | [`session/caps-outside-snapshot`](#session-caps-outside-snapshot-2f3f69ca) | error | `replan-semantic-edit` |
 | [`session/caps-unavailable`](#session-caps-unavailable-5bf3d25e) | error | `replan-semantic-edit` |
 | [`session/invalid-id`](#session-invalid-id-40e99c91) | error | `replan-semantic-edit` |
+| [`session/journal-invalid`](#session-journal-invalid-eca36b22) | error | `replan-semantic-edit` |
+| [`session/journal-write`](#session-journal-write-6c04fb5a) | error | `replan-semantic-edit` |
+| [`session/legacy-apply-lock`](#session-legacy-apply-lock-6d3f7cd7) | error | `replan-semantic-edit` |
 | [`session/lock-failed`](#session-lock-failed-78342dd2) | error | `replan-semantic-edit` |
 | [`session/not-found`](#session-not-found-efb79236) | error | `replan-semantic-edit` |
 | [`session/not-open`](#session-not-open-4bb479b5) | error | `replan-semantic-edit` |
@@ -2440,7 +2445,7 @@ Repairs are conditional plans, not permission to bypass policy or obligations. R
 | [`session/patch-obligation`](#session-patch-obligation-a249bca1) | error | `replan-semantic-edit` |
 | [`session/patch-store`](#session-patch-store-5155a43a) | error | `replan-semantic-edit` |
 | [`session/patch-unavailable`](#session-patch-unavailable-72af130c) | error | `replan-semantic-edit` |
-| [`session/rollback-failed`](#session-rollback-failed-3c73d681) | error | `replan-semantic-edit` |
+| [`session/path-invalid`](#session-path-invalid-5c292afe) | error | `replan-semantic-edit` |
 | [`session/snapshot-escape`](#session-snapshot-escape-d95498a4) | error | `replan-semantic-edit` |
 | [`session/snapshot-file`](#session-snapshot-file-c83a419a) | error | `replan-semantic-edit` |
 | [`session/snapshot-limit`](#session-snapshot-limit-ad52dc38) | error | `replan-semantic-edit` |
@@ -2563,6 +2568,21 @@ Repairs are conditional plans, not permission to bypass policy or obligations. R
 
 **Documentation:** `docs/spec/CLI_JSON_SCHEMAS_v0.1.md`
 
+### `session/apply-conflict` {#session-apply-conflict-e47a8d52}
+
+**Severity:** error · **ID:** `genesis/diagnostic/v1/session/apply-conflict`
+
+**Likely causes**
+
+- A patch or semantic edit is stale, ambiguous, invalid, or escapes its workspace boundary.
+- The source graph no longer matches the plan preconditions.
+
+**Safe repairs**
+
+- **`replan-semantic-edit`** (automatic eligible; review not required by catalog): Regenerate the semantic plan against the current content hash, review the diff, and apply transactionally.
+
+**Documentation:** `docs/spec/CLI_JSON_SCHEMAS_v0.1.md`
+
 ### `session/apply-failed` {#session-apply-failed-d23ec7c8}
 
 **Severity:** error · **ID:** `genesis/diagnostic/v1/session/apply-failed`
@@ -2581,6 +2601,21 @@ Repairs are conditional plans, not permission to bypass policy or obligations. R
 ### `session/apply-mismatch` {#session-apply-mismatch-c13ef5b7}
 
 **Severity:** error · **ID:** `genesis/diagnostic/v1/session/apply-mismatch`
+
+**Likely causes**
+
+- A patch or semantic edit is stale, ambiguous, invalid, or escapes its workspace boundary.
+- The source graph no longer matches the plan preconditions.
+
+**Safe repairs**
+
+- **`replan-semantic-edit`** (automatic eligible; review not required by catalog): Regenerate the semantic plan against the current content hash, review the diff, and apply transactionally.
+
+**Documentation:** `docs/spec/CLI_JSON_SCHEMAS_v0.1.md`
+
+### `session/apply-unsupported` {#session-apply-unsupported-8892898d}
+
+**Severity:** error · **ID:** `genesis/diagnostic/v1/session/apply-unsupported`
 
 **Likely causes**
 
@@ -2626,6 +2661,51 @@ Repairs are conditional plans, not permission to bypass policy or obligations. R
 ### `session/invalid-id` {#session-invalid-id-40e99c91}
 
 **Severity:** error · **ID:** `genesis/diagnostic/v1/session/invalid-id`
+
+**Likely causes**
+
+- A patch or semantic edit is stale, ambiguous, invalid, or escapes its workspace boundary.
+- The source graph no longer matches the plan preconditions.
+
+**Safe repairs**
+
+- **`replan-semantic-edit`** (automatic eligible; review not required by catalog): Regenerate the semantic plan against the current content hash, review the diff, and apply transactionally.
+
+**Documentation:** `docs/spec/CLI_JSON_SCHEMAS_v0.1.md`
+
+### `session/journal-invalid` {#session-journal-invalid-eca36b22}
+
+**Severity:** error · **ID:** `genesis/diagnostic/v1/session/journal-invalid`
+
+**Likely causes**
+
+- A patch or semantic edit is stale, ambiguous, invalid, or escapes its workspace boundary.
+- The source graph no longer matches the plan preconditions.
+
+**Safe repairs**
+
+- **`replan-semantic-edit`** (automatic eligible; review not required by catalog): Regenerate the semantic plan against the current content hash, review the diff, and apply transactionally.
+
+**Documentation:** `docs/spec/CLI_JSON_SCHEMAS_v0.1.md`
+
+### `session/journal-write` {#session-journal-write-6c04fb5a}
+
+**Severity:** error · **ID:** `genesis/diagnostic/v1/session/journal-write`
+
+**Likely causes**
+
+- A patch or semantic edit is stale, ambiguous, invalid, or escapes its workspace boundary.
+- The source graph no longer matches the plan preconditions.
+
+**Safe repairs**
+
+- **`replan-semantic-edit`** (automatic eligible; review not required by catalog): Regenerate the semantic plan against the current content hash, review the diff, and apply transactionally.
+
+**Documentation:** `docs/spec/CLI_JSON_SCHEMAS_v0.1.md`
+
+### `session/legacy-apply-lock` {#session-legacy-apply-lock-6d3f7cd7}
+
+**Severity:** error · **ID:** `genesis/diagnostic/v1/session/legacy-apply-lock`
 
 **Likely causes**
 
@@ -2833,9 +2913,9 @@ Repairs are conditional plans, not permission to bypass policy or obligations. R
 
 **Documentation:** `docs/spec/CLI_JSON_SCHEMAS_v0.1.md`
 
-### `session/rollback-failed` {#session-rollback-failed-3c73d681}
+### `session/path-invalid` {#session-path-invalid-5c292afe}
 
-**Severity:** error · **ID:** `genesis/diagnostic/v1/session/rollback-failed`
+**Severity:** error · **ID:** `genesis/diagnostic/v1/session/path-invalid`
 
 **Likely causes**
 

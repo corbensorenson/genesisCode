@@ -1,6 +1,5 @@
-use blake3::Hasher;
 use gc_coreform::{HASH_DOMAIN_PREFIX, Term, TermOrdKey, hash_term, print_term};
-use gc_kernel::{Apply, EffectProgram, EffectRequest, EvalCtx, SealId, Value, value_hash};
+use gc_kernel::{Apply, EffectProgram, EffectRequest, EvalCtx, RuntimeHashProfile, SealId, Value};
 use gc_prelude::build_prelude;
 use num_bigint::BigInt;
 use num_traits::ToPrimitive;
@@ -36,8 +35,8 @@ use crate::runner_gpu_host::{GpuHostRuntime, gpu_host_call};
 use crate::runner_host_bridge::HostBridgeRuntime;
 use crate::runner_io_ops::{
     FsReadError, atomic_write_text, effective_base_dir, io_error_payload, payload_path,
-    read_file_with_optional_limit, sandbox_path_allow_missing, sandbox_path_read,
-    sandbox_path_write, write_file_no_follow,
+    sandbox_atomic_write_target, sandbox_document_read, sandbox_optional_document_read,
+    sandbox_path_allow_missing, sandbox_path_read, sandbox_path_write,
 };
 use crate::runner_pkg_payload::{
     payload_pkg_bool, payload_pkg_bridge_dep_name, payload_pkg_bridge_ecosystem,
@@ -100,6 +99,8 @@ mod runner_gc_ops;
 mod runner_remote_ops;
 #[path = "runner_replay_authority.rs"]
 mod runner_replay_authority;
+#[path = "runner_replay_migration.rs"]
+mod runner_replay_migration;
 #[path = "runner_response_budget.rs"]
 pub(crate) mod runner_response_budget;
 #[path = "runner_runtime_budget.rs"]
@@ -116,6 +117,7 @@ use runner_cleanup::finalize_run_with_runtime_cleanup;
 use runner_gc_ops::*;
 use runner_remote_ops::*;
 pub use runner_replay_authority::replay_with_selfhost_authority;
+pub use runner_replay_migration::migrate_effect_log;
 use runner_response_budget::*;
 use runner_runtime_budget::*;
 use runner_vcs_pkg_helpers::*;
@@ -181,6 +183,12 @@ pub fn run(
     toolchain: String,
 ) -> Result<RunResult, EffectsError> {
     let proto = ctx.protocol.ok_or(EffectsError::MissingProtocol)?;
+    let hash_profile = ctx.runtime_hash_profile();
+    if hash_profile != RuntimeHashProfile::CURRENT {
+        return Err(EffectsError::Log(
+            "recording requires the current runtime hash profile".to_string(),
+        ));
+    }
 
     let store = match policy.artifact_store_dir() {
         Some(sd) => Some(ArtifactStore::open(sd)?),
@@ -262,21 +270,8 @@ pub fn run(
                 );
             }
             EffectProgram::Perform { request } => {
-                let (req, sealed_token) =
-                    run_try!(unseal_effect_request(request.as_ref(), proto.effect));
-                if sealed_token != proto.effect {
-                    let task_cleanup = task_runtime.shutdown();
-                    let bridge_cleanup = bridge_runtime.shutdown();
-                    return finalize_run_with_runtime_cleanup(
-                        Err(EffectsError::BadEffectSeal),
-                        task_cleanup,
-                        bridge_cleanup,
-                    );
-                }
-
-                let payload_h = hash_term(&req.payload);
-                let cont_h = value_hash(&req.k);
-                let req_h = hash_request(&req.op, payload_h, cont_h);
+                let req = run_try!(unseal_effect_request(request.as_ref(), proto.effect));
+                let hashes = run_try!(hash_profile.hash_request(req).map_err(EffectsError::from));
 
                 let pre_limit = enforce_request_runtime_limits(
                     policy,
@@ -307,12 +302,14 @@ pub fn run(
                                 | "core/store::verify"
                         )
                     {
-                        store_authority = run_try!(
-                            policy
-                                .selfhost_authority_config()
-                                .map(StoreAuthority::load)
-                                .transpose()
-                        );
+                        store_authority = match policy.selfhost_authority_config() {
+                            Some(config) => Some(run_try!(StoreAuthority::load(config))),
+                            None if policy.parity_oracle => None,
+                            None => run_try!(Err(EffectsError::Log(format!(
+                                "{} requires the artifact-loaded GenesisCode store authority",
+                                req.op
+                            )))),
+                        };
                     }
                     if refs_authority.is_none() && RefsAuthority::required_for_request(&req.op) {
                         refs_authority = run_try!(
@@ -495,15 +492,15 @@ pub fn run(
                 let resp_logged =
                     run_try!(logged_resp(policy, &req.op, &store, &resp_val, proto.error,));
 
-                let resp_h = value_hash(&resp_val);
+                let resp_h = run_try!(hash_profile.hash_value(&resp_val));
                 let task_event = task_schedule_event_for(i, &req.op, &req.payload, &resp_val);
 
                 entries.push(EffectLogEntry {
                     i,
                     op: req.op.clone(),
-                    payload_h,
-                    cont_h,
-                    req_h,
+                    payload_h: hashes.payload,
+                    cont_h: hashes.continuation,
+                    req_h: hashes.request,
                     task_id: task_event.task_id,
                     parent_task: task_event.parent_task,
                     schedule_step: task_event.schedule_step,
@@ -540,6 +537,7 @@ pub fn replay_with_store(
     store: Option<&ArtifactStore>,
 ) -> Result<Value, EffectsError> {
     let proto = ctx.protocol.ok_or(EffectsError::MissingProtocol)?;
+    let hash_profile = log.replay_hash_profile(ctx.runtime_hash_profile())?;
     let mut cur = program;
     let mut idx: usize = 0;
     loop {
@@ -560,14 +558,8 @@ pub fn replay_with_store(
                 let entry = log.entries.get(idx).ok_or_else(|| {
                     EffectsError::ReplayMismatch("log ended before program finished".to_string())
                 })?;
-                let (req, sealed_token) = unseal_effect_request(request.as_ref(), proto.effect)?;
-                if sealed_token != proto.effect {
-                    return Err(EffectsError::BadEffectSeal);
-                }
-
-                let payload_h = hash_term(&req.payload);
-                let cont_h = value_hash(&req.k);
-                let req_h = hash_request(&req.op, payload_h, cont_h);
+                let req = unseal_effect_request(request.as_ref(), proto.effect)?;
+                let hashes = hash_profile.hash_request(req)?;
 
                 if entry.i != idx as u64 {
                     return Err(EffectsError::ReplayMismatch(format!(
@@ -581,17 +573,17 @@ pub fn replay_with_store(
                         req.op, entry.op
                     )));
                 }
-                if entry.payload_h != payload_h {
+                if entry.payload_h != hashes.payload {
                     return Err(EffectsError::ReplayMismatch(format!(
                         "payload hash mismatch at {idx}"
                     )));
                 }
-                if entry.cont_h != cont_h {
+                if entry.cont_h != hashes.continuation {
                     return Err(EffectsError::ReplayMismatch(format!(
                         "continuation hash mismatch at {idx}"
                     )));
                 }
-                if entry.req_h != req_h {
+                if entry.req_h != hashes.request {
                     return Err(EffectsError::ReplayMismatch(format!(
                         "request hash mismatch at {idx}"
                     )));
@@ -600,7 +592,7 @@ pub fn replay_with_store(
 
                 let resp_val = resp_from_log(&entry.resp, store, proto.error)?;
 
-                let resp_h = value_hash(&resp_val);
+                let resp_h = hash_profile.hash_value(&resp_val)?;
                 if entry.resp_h != resp_h {
                     return Err(EffectsError::ReplayMismatch(format!(
                         "response hash mismatch at {idx}"

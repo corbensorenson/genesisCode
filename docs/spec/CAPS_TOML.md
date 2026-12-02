@@ -19,6 +19,22 @@ Example:
 allow = ["sys/time::now", "io/fs::read"]
 ```
 
+Policy loading rejects the retired high-level operations `core/pkg::{init,add,list,info,lock,
+update,install,verify,snapshot,publish,bridge}`, `core/gpk::{export,import}`,
+`core/gc::{plan,run,pin,unpin,purge}`, and `core/vcs::{log,blame,why,diff,apply,merge3,
+resolve-conflict}`. Use the corresponding `core/pkg-low::*`, `core/gpk-low::*`,
+`core/gc-low::*`, or `core/vcs-low::*` operation. This is exact-name admission, not a
+prefix ban: application-defined operation names remain available.
+
+GenesisCode rejects a retired name in either `allow` or any per-operation table,
+including a table with `allow = false`. Loading fails even when the program is pure
+and before execution can consume the policy. Replay consumes recorded log facts
+and accepts no capability-policy file. Inventory admission checks
+the complete baseline and override-name union; direct per-operation composition
+also rejects its own retired operation. Errors use the protocol ERROR seal and
+identify the rejected name and its replacement. Rust retains syntax/type transport
+and strict result decoding; the retired native parser remains parity-only.
+
 ## Store Policy (`[store]`)
 
 Supported keys:

@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use gc_kernel::{decode_compiled_module_blob, encode_compiled_module_blob};
@@ -85,8 +86,26 @@ impl<'a> CacheDecodeCursor<'a> {
     }
 }
 
+// Bootstrap also runs on package test workers. Suppress the optional disk cache
+// across their lifetimes without changing the working directory or environment.
+static MEMORY_ONLY_SCOPES: AtomicUsize = AtomicUsize::new(0);
+
+pub fn without_disk_compiled_cache<T>(work: impl FnOnce() -> T) -> T {
+    struct Scope;
+    impl Drop for Scope {
+        fn drop(&mut self) {
+            MEMORY_ONLY_SCOPES.fetch_sub(1, Ordering::SeqCst);
+        }
+    }
+    MEMORY_ONLY_SCOPES.fetch_add(1, Ordering::SeqCst);
+    let _scope = Scope;
+    work()
+}
+
 fn resolve_compiled_cache_dir() -> Option<PathBuf> {
-    if env_truthy(SELFHOST_COMPILED_CACHE_DISABLE_ENV) {
+    if MEMORY_ONLY_SCOPES.load(Ordering::SeqCst) != 0
+        || env_truthy(SELFHOST_COMPILED_CACHE_DISABLE_ENV)
+    {
         return None;
     }
     if let Ok(raw) = std::env::var(SELFHOST_COMPILED_CACHE_DIR_ENV) {

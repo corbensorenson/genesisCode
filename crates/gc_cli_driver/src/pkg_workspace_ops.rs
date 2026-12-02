@@ -354,7 +354,7 @@ pub(crate) fn handle_env(
 
 pub(crate) fn empty_log(program_hash: [u8; 32]) -> EffectLog {
     EffectLog {
-        version: 3,
+        version: gc_effects::GCLOG_CURRENT_VERSION,
         program_hash,
         toolchain: format!("genesis {}", env!("CARGO_PKG_VERSION")),
         entries: Vec::new(),

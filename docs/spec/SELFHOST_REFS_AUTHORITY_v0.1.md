@@ -161,9 +161,9 @@ lookup MUST call the same `RefsAuthority` adapter used by direct `core/refs` eff
 loads that authority lazily for only the operations that can consume local refs. A missing
 configuration or binding fails closed when a local ref is actually requested; hash-only and
 commit-override paths do not invent a ref decision. Direct `RefsDb::{get,list}` fallback for these
-consumers is compiled only under the explicit `parity-oracle` feature, never generic `cfg(test)` or
-a production profile. Remote registry lookups remain registry observations and do not inherit this
-local refs authority claim.
+consumers is compiled only under the explicit `parity-oracle` feature. The adapter permits this
+route only for an explicitly selected Rust parity policy. Remote registry lookups remain registry
+observations and do not inherit this local refs authority claim.
 
 ## Nonclaims
 

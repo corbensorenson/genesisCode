@@ -77,26 +77,15 @@ Rewrite stats emitted by tools must be stable:
 
 ## Rewrite Set (v0.2)
 
-The v0.2 rewrite set is intentionally small and conservative:
+Integer arithmetic and comparisons fold when both operands are proven integer constants.
+This includes identities, annihilators and self-comparisons on known integers. A variable may be
+unbound or contain another type. The primitive must retain its type check and operand evaluation
+order wherever those facts are unknown.
 
-- Commutativity:
-  - `(+ a b) => (+ b a)`
-  - `(* a b) => (* b a)`
-- Identities:
-  - `(+ 0 a) => a`, `(+ a 0) => a`
-  - `(* 1 a) => a`, `(* a 1) => a`
-  - `(* 0 a) => 0`, `(* a 0) => 0`
-  - `(- a 0) => a`
-  - `(- a a) => 0`
-- Constant conditionals:
-  - `(if true t e) => t`
-  - `(if false t e) => e`
-- Trivial comparisons:
-  - `(== a a) => true`
-  - `(< a a) => false`
-
-Constant folding of arithmetic and comparisons is implemented via `egg::Analysis` and is applied
-only when both operands are literal integers.
+A conditional selects its known branch for a literal boolean or another proven literal truth
+value. A symbol in expression position performs a lookup. A symbol inside a quote is data.
+The structural folder and the e-graph must preserve the chosen branch and any failure while
+evaluating the condition.
 
 ## CLI Evidence
 
@@ -111,11 +100,38 @@ only when both operands are literal integers.
 
 ## Stage 2 Artifact Boundary
 
+The `optimize` and `eval` commands, when using a Stage 1 candidate, require evidence relating it to the
+original input. Identical CoreForm terms establish an unchanged input. For changed forms,
+the kernel must produce matching pure value hashes or matching effect-program identities.
+Each Stage 1 evaluation starts with fresh counters and the caller's full step and memory
+limits. Prelude initialization is excluded. Exhaustion on either side rejects the transform,
+including when the forms are identical or the caller only requests optimized source.
+The Stage 1 report records failures in `resource_exhaustion`, in original-then-transformed
+order. Each record identifies the `side`, `kind` (`step-limit` or `memory-limit`), and
+the kernel's `dimension`, `observed`, and `limit` when available. A host allocation
+failure can lack a numerical limit. A successful observation uses an empty failure list.
+The default library profile uses the kernel's default step limit. Explicit unlimited steps
+preserve any selected memory limits. Trusted toolchain rebuilds retain their unlimited step
+profile. A seed summary carries no memory-budget evidence, so a rebuild with explicit
+memory limits evaluates the sources again before writing the artifact.
+
+An effect observation constructs the program without running its requests. The explicit
+Stage 1 gate additionally requires a pure result. The Stage 1 JSON fields `equivalent`
+and `ok` report these two decisions respectively. A rejected transform exits with an
+obligation failure before writing optimized source or Wasm.
+
 Stage 2 is a non-authoritative Wasm candidate tier. It may internally lower an accepted subset to
 `i64`, but `Int` remains arbitrary precision. Every `emit_wasm` command must first produce a
 successful `core/obligation::translation-validation` report for the exact transformed module.
 Unsupported lowering, out-of-range values, result drift, or value-hash drift rejects emission even
 when the caller did not separately request `stage2_gate`. Direct compiler API output is a candidate
 only and has no execution, publication, or release authority without that report.
+
+The validator executes the compiled candidate using its associated result tables. On success
+the emitter writes the bytes of that same candidate.
+When a command requests both Wasm and optimized source, their destinations must identify
+distinct files. Check both destinations before replacing any existing bytes. A naming
+conflict returns `io/write`, preserves existing contents, and leaves missing outputs absent.
+The host filesystem determines whether two spellings refer to the same file.
 
 See `docs/spec/NUMERIC_PROFILE_v0.1.md` for the complete numeric contract.

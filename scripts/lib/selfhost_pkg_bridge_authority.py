@@ -11,6 +11,8 @@ import re
 import sys
 from pathlib import Path
 
+from rust_test_source import RustTestSourceError, read_test_source
+
 
 class CheckError(RuntimeError):
     pass
@@ -130,6 +132,11 @@ def validate_profile(profile, schema, check_identity=True) -> None:
 
 
 def source_text(root: Path, relative: str, overrides) -> str:
+    if relative == "crates/gc_effects/tests/sync_registry/cases_a.rs":
+        try:
+            return read_test_source(root, relative, overrides)
+        except RustTestSourceError as error:
+            fail(str(error))
     if relative in overrides:
         return overrides[relative]
     try:

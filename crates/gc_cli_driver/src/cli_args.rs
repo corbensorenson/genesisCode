@@ -234,6 +234,9 @@ enum Cmd {
         /// Artifact store directory for logs that externalize large responses.
         #[arg(long)]
         store: Option<PathBuf>,
+        /// Verify and migrate a version 3 or 4 log to a new file without executing its effects.
+        #[arg(long)]
+        migrate_to: Option<PathBuf>,
     },
 
     /// Deterministic debug/trace commands for contract dispatch root-cause loops.

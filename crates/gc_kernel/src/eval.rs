@@ -147,6 +147,7 @@ pub struct ProtocolTokens {
 pub struct EvalCtx {
     pub state: EvalState,
     pub protocol: Option<ProtocolTokens>,
+    pub(crate) runtime_hash_profile: crate::RuntimeHashProfile,
     pub steps: u64,
     pub step_limit: Option<u64>,
     pub(crate) mem_limits: MemLimits,
@@ -212,6 +213,7 @@ impl EvalCtx {
         Self {
             state,
             protocol: Some(protocol),
+            runtime_hash_profile: crate::RuntimeHashProfile::default(),
             steps: 0,
             step_limit,
             mem_limits: MemLimits::default(),

@@ -58,10 +58,44 @@ by scope-aware free-variable analysis. A closure that requires recursive or forw
 also retains the nearest marked module scope, whose binding table is updated as top-level `def`
 forms complete.
 
-Compiled closures retain only compiler-resolved lexical slots required by the body, plus the shared
-compiled module cells needed for recursive and forward module references. External bindings remain
-in an `Env`. Compiled expression and coverage tables are immutable and may be shared across any
-number of closures.
+Compiled closures retain only compiler-resolved lexical values required by the body. Their stored
+entries are ordered by lexical depth and carry immutable name-to-depth metadata; discarded depth
+holes do not allocate retained value entries. Nested captures preserve those resolved depths.
+External bindings remain in an `Env`. Compiled module slots are an immutable name view over the
+same live named module `Env` used by the reference tier, rather than a separate value table.
+Definitions update that scope once: earlier closures observe later definitions and warm updates,
+right-hand sides see the preceding binding, and missing names retain the reference unbound error.
+Parent lookup and local shadowing follow the ordinary `Env` chain.
+
+Live accounting merges captured lexical entries and selected external locals into the same single
+semantic capture frame above the module anchor as the reference tier. Captured names and values,
+parent edges and recursive backedges are charged; depth holes and compiler metadata are not.
+Representation changes cannot omit retained captures from the live limit.
+
+The `GCKM5` reader admits only canonical, unique module slot names and requires each definition's
+name to agree with its indexed slot. The inventory must contain exactly the first-occurrence
+ordering of definitions. Every variable's declared local depth/slot, module slot or external class
+must agree with its name in the nearest sequential `let`/function scope and the complete module
+inventory. Canonical binder names and compiler expression shapes are checked before admission.
+
+An independent source-grammar checker relates each closure's stored body term to its executable
+IR, including literal and quoted fields, container keys/values, conditionals, sequential bindings,
+curried functions, primitive operation identity, seals, argument order and flattened application
+step metadata. It does not recompile a candidate or use its derived capture/forward plans as proof.
+Coverage table indices retain their separate admission checks. This is structural metadata/body
+admission, not a complete source-authenticated cache or optimizer translation certificate; those
+obligations and exact cross-tier semantics remain separately governed.
+
+Every term field in the `GCKM5` writer uses the shared checked canonical-domain printer. Unsupported
+improper pairs or raw symbol text, including nested keys/values and body terms, return explicit
+`BadForm` errors instead of lossy bytes; canonical-admission work allocation failure returns
+`MemoryLimit`. Direct kernel data evaluation and pair operations remain available. Valid historical
+writer bytes and the current value/log hash profiles remain unchanged.
+
+The relation checker uses borrowed source references, iterative traversal/equality and fallible
+worklist reservations. It does not establish complete decoder/printer work, destructor, allocator
+or process bounds; the wider resource obligations remain open. Compiled expression and coverage
+tables are immutable and may be shared across any number of closures.
 
 Capture minimization is an implementation obligation, not permission to change scope. Removing an
 unreferenced binding must not change values, hashes, errors, coverage, effects, or resource charges.
@@ -70,11 +104,11 @@ correct.
 
 ### Recursive module cycles
 
-Recursive and mutually recursive definitions require a backedge. The current implementation has
-two cycle-capable anchors:
-
-1. A tree-walk module `Env` owns its binding values, while a bound closure can own that same `Env`.
-2. Compiled module cells own their values, while a compiled closure can own those same module cells.
+Recursive and mutually recursive definitions require a backedge. Both tiers use a live module
+`Env` that owns its binding values, while a bound closure can own that same `Env`. Compiled slot
+metadata also retains that scope. Every physical strong edge, including multiple owners of one
+scope and compact captured value entries, participates in tracing; immutable names do not own
+runtime values.
 
 The cycle may be indirect. For example, a module cell can own a vector, map, sealed value, contract,
 native partial application, or effect continuation that eventually owns a closure pointing back to
@@ -392,3 +426,206 @@ This hash is recorded in logs and must match during replay.
 ## Log Version Note
 
 GenesisCode v0.2 uses `.gclog :version = 3` for the current `value_hash` encoding (parser remains backward-compatible with legacy `:version = 2` logs).
+
+## Staged Lossless Runtime-Term Identity v0.3
+
+`genesis/runtime-term-hash/v0.3` is an additive, explicit host-library codec for
+finite immutable `Term` trees, including improper pairs and raw symbol text.
+It does not select the current `genesis/value-effect-hash/v0.2` profile, change
+`hash_term`, admit a value for canonical serialization, or change the effect-log
+writer or accepted readers. Production continuation/response hashing still
+uses the legacy value algorithm until the complete value-graph and log-profile
+migration is reviewed and activated. The existing runtime alias counterexamples
+therefore remain open; this codec is the term component of that repair.
+
+`gc_kernel::runtime_term_hash(term, limits)` returns BLAKE3 over the exact byte
+domain `GCvalue-v0.3\0term\0`, followed by one preorder structural encoding.
+Every `\0` in that domain denotes a single zero octet. Each term starts with
+one octet indicating its type. Counts and lengths are unsigned 64-bit
+little-endian integers. No whitespace, printer output, placeholder, implicit
+normalization, native pointer, or platform integer representation participates.
+
+| Tag | Type | Fields following the tag |
+|---|---|---|
+| 0 | Nil | none |
+| 1 | Bool | one octet: false = 0, true = 1 |
+| 2 | Int | one sign octet (zero = 0, positive = 1, negative = 2); magnitude limb count; magnitude limbs |
+| 3 | Str | UTF-8 byte length; exact UTF-8 bytes |
+| 4 | Bytes | octet length; exact octets |
+| 5 | Symbol | UTF-8 byte length; exact UTF-8 bytes |
+| 6 | Pair | complete car encoding, then complete cdr encoding |
+| 7 | Vector | element count; complete encodings in element order |
+| 8 | Map | entry count; complete key encoding then complete value encoding for each entry in normative CoreForm key order |
+
+Integer magnitude limbs are base 2^32, least significant limb first, each as four
+little-endian octets. The highest limb is nonzero. Zero has sign 0 and no limbs;
+nonzero integers have sign 1 or 2 and at least one limb. This rule is independent
+of the integer library's physical limb width. For example, 2^64 + 9 has limbs
+`[9, 0, 1]`; its negative has the same magnitude and sign 2. Strings and symbols
+are distinguished by tag even when their text is identical. Raw symbols are
+encoded exactly, including literal-looking names and embedded zero scalars;
+this does not make them legal canonical symbols or source forms.
+
+The encoding is injective before hashing: disjoint tags select a unique field
+grammar; scalar lengths identify exact byte boundaries; pair arity is fixed;
+container counts determine exactly how many recursively self-delimiting terms
+follow. Integer sign and normalized magnitude are unique. Different immutable
+trees therefore cannot alias by representation, including nested improper pair
+keys and values. This is not a mathematical claim that BLAKE3 has no collisions.
+An improper pair does not acquire wire syntax or a store identity from this
+runtime hash, and the proper list `(pair <improper>)` keeps its historical
+canonical bytes and hash.
+
+### Bounded streaming and failures
+
+The caller must supply all three `RuntimeTermHashLimits` ceilings. There are no
+ambient defaults, unlimited sentinels, or fallback algorithms:
+
+- `max_nodes`: the number of reached term occurrences, including map keys and
+  values and both pair fields. Every occurrence counts even if a future storage
+  representation shares a physical owner.
+- `max_encoded_bytes`: every encoded octet, including the domain, type tags,
+  counts, signs, limbs, and payload bytes.
+- `max_pending_frames`: the maximum number of live borrowed traversal frames.
+  A frame is a pending term or a container iterator. This is a traversal-storage
+  limit, not a language-visible term-depth or container-width limit.
+
+Equality with a limit succeeds; exceeding it returns an explicit
+`KernelErrorKind::MemoryLimit` with dimension `runtime-hash-nodes`,
+`runtime-hash-bytes`, or `runtime-hash-frames` and exact observed/limit values.
+Zero is a real ceiling. Counter/length overflow and a failed fallible stack
+reservation also return explicit memory errors, without inventing a numeric
+host-allocation ceiling. Failure exposes no partial digest and never selects
+the legacy printer-based algorithm.
+
+The implementation streams borrowed scalar data and magnitude limbs directly
+into BLAKE3. It traverses pairs and containers without host recursion, cloning
+trees, flattening containers, constructing integer byte buffers, or building a
+complete encoded byte string. A container retains an iterator and schedules one
+entry at a time; fanout does not allocate one pending frame per child. Stack
+growth uses fallible reservations bounded by the caller's frame ceiling. Node
+and byte charges precede the corresponding encoding work; an oversized scalar
+fails before its bytes are hashed. Work is O(reached nodes + admitted encoded
+bytes) and traversal storage is O(pending frames), bounded by the supplied
+ceiling. Construction, ordering, comparison, and destruction of the input term
+remain separate boundaries and are not certified by this codec.
+
+The codec corpus freezes independent Python/BLAKE3 vectors for every tag,
+multi-limb signed integers, exact Unicode and octets, raw symbol distinctions,
+improper pairs, the proper placeholder list, and nested containers. It also
+checks nested alias families, stable map ordering, exact/one-short resource
+limits, large scalar preflight, a 20,000-pair traversal on a small host stack,
+wide containers under a constant frame ceiling, and semantic mutation
+rejection. These local controls do not establish full value-graph identity,
+log migration, cross-host qualification, or independent release acceptance.
+
+## Structural Runtime-Value Identity v0.3
+
+The explicit library profile `genesis/runtime-value-hash/v0.3` uses
+`gc_kernel::runtime_value_hash`. It binds runtime values, closure captures,
+and effect continuations. Version 4 replay uses this active-path profile.
+Version 3 replay selects the legacy identity profile.
+
+The input to BLAKE3 begins with `GCvalue-v0.3\0value\0`. A string field is its
+UTF-8 byte length followed by its exact bytes. Counts, lengths, seal IDs and
+back-reference ordinals are unsigned 64-bit little-endian integers. A term
+field is the 32-byte digest under the lossless runtime-term profile above.
+The following tags are one octet each.
+
+| Tag | Value | Fields in wire order |
+| --- | --- | --- |
+| 0 | Data or inline integer | Term digest. Inline and term integers use the same term encoding. |
+| 1 | Vector | Count, then values in index order. |
+| 2 | Map | Count, then key term digest and value for each entry in canonical CoreForm key order. |
+| 3 | Closure in either tier | Parameter string, body term digest, and ordered capture records. |
+| 4 | Seal token | Seal ID. |
+| 5 | Sealed value | Seal ID and payload value. |
+| 6 | Native function | Primitive ABI name, arity, collected-argument count, and collected arguments in order. |
+| 7 | Contract | Prototype-presence octet, shape and contract IDs, override count, handler, metadata, optional prototype, then ordered override names and values. |
+| 8 | Pure effect program | Result value. |
+| 9 | Perform effect program | Sealed request value. |
+| 10 | Effect request | Operation symbol text, payload term digest, and continuation value. |
+
+The closure capture count and names come from the free variables of its body.
+The reference evaluator records its existing scope-aware free-variable set.
+The compiler records free names from validated lexical, external, and module
+resolutions. Unreferenced bindings therefore contribute no bytes. Capture
+records are ordered by name and each starts with that name as a string.
+
+- A mode octet of 0 records an unbound name.
+- A mode octet of 1 is followed by the value of a frozen lexical capture.
+- A mode octet of 2 records a live cell. A following octet of 1 introduces its
+  current value. A following octet of 0 and an ordinal refer to the same live
+  cell already on the active path. Ordinals start at zero at the shallowest
+  active live cell. The traversal drops the cell from that path when its value
+  finishes, so repeated acyclic aliases expand independently of physical sharing.
+
+The implementation uses cell addresses solely to recognize an active path.
+Address, allocation order, and compiler slot depth contribute no digest bytes.
+The contract record binds the actual handler, metadata, prototype and overrides
+in addition to its IDs. An evaluation context can explicitly select
+`StructuralV03` before it constructs contracts. The `make` and `extend`
+constructors then derive their contract ID under `GCvalue-v0.3\0contract\0`
+over the shape ID, the prototype's stored contract ID or `nil\0`, and the
+structural value digests of the handler and metadata, in that order. Each
+input digest uses the selected profile's bounds and returns its typed error
+on exhaustion. The shape ID identifies the override shape, and the built-in
+`core/contract::genesis` retains its fixed bootstrap identity. Replay selects
+the matching archived context profile before evaluating the program and its
+continuations.
+
+`RuntimeValueHashLimits` supplies node, encoded-byte and pending-frame ceilings
+for the complete operation. The value and nested term encodings share the node
+and byte counters, including the bytes used to compute each term digest. The
+frame ceiling bounds queued value actions and term work and also limits
+environment-parent lookup. Boxed wrappers are traversed without recursively
+cloning or hashing their payloads. A limit excess returns the same explicit
+typed resource error as the runtime-term codec. Exhaustion neither publishes a
+partial digest nor selects another profile.
+
+### Structural live-cell graph identity v0.4
+
+The current profile `genesis/runtime-value-hash/v0.4` starts with
+`GCvalue-v0.4\0value\0` and uses the tag and term encodings above. The live-cell
+table lasts for the entire traversal. On first encounter, a live cell gets the
+next ordinal starting from zero. Mode 2, octet 1 introduces that cell's
+current value. Mode 2, octet 0 followed by its ordinal references a previously
+introduced cell. References remain valid after the cell's value finishes,
+including in sibling branches of the graph.
+
+Two references to the same mutable cell retain their alias relation. Equal
+values in distinct mutable cells represent distinct cells that may later
+diverge. Addresses are lookup keys only. Canonical traversal order assigns the
+ordinals. Frozen lexical captures and immutable values still encode by value.
+Each live-cell edge consumes a node, and the first edge also schedules the
+cell's value. The table stores at most one entry per charged node. Contract
+construction uses the same fields as above under `GCvalue-v0.4\0contract\0`.
+
+### Effect log versions 4 and 5
+
+The writer emits `:version 5` with the required string field
+`:value-hash-profile "genesis/runtime-value-hash/v0.4"`. Version 4 pairs only
+with `"genesis/runtime-value-hash/v0.3"`. Versions 2 and 3 reject that field.
+Both structural profiles use the bounded runtime-term digest for the request
+payload and their respective value digest for the continuation and response.
+The version 5 request digest uses BLAKE3 over `GCvalue-v0.4\0effect-req\0`,
+the operation's UTF-8 byte length as a 64-bit
+little-endian integer, the operation bytes, the payload digest, and the
+continuation digest. Version 4 uses the same fields under
+`GCvalue-v0.3\0effect-req\0`. The operation name and payload remain subject to
+canonical CoreForm admission for dispatch and log serialization.
+
+Each structural hash traversal is limited to 1,048,576 nodes, 67,108,864
+encoded bytes, and 65,536 pending frames. The request digest's own encoding
+also observes the byte ceiling. These limits govern identity calculation.
+The effect runner separately enforces capability, response, and artifact
+policies. Program hashes and content-addressed store identities use their
+published canonical domains.
+
+Replay selects the profile declared by the log before evaluating its program.
+The version 3 reader uses legacy identity. Version 2 logs are available to
+inspection tools. Replay refuses them with a historical-profile diagnostic
+because their original continuation identity requires the authenticated
+original toolchain. Preserve those log bytes, the associated program and
+any response artifacts. Migration requires verified replay against the
+original source profile before producing a new-profile log.

@@ -62,7 +62,7 @@ Owner: Documentation + release maintainers.
 
 ## Operations
 
-- Live backlog: `upgrade_plan.md`
+- Live backlog: [roadmap defect register](../../ROADMAP.md#active-defect-register). `upgrade_plan.md` is its generated compatibility view.
 - Strategic roadmap: `ROADMAP.md`
 - Roadmap execution contract: `docs/spec/CHECK_UPDATE_BOUNDARY_v0.1.md` (`Roadmap Execution Manifest` section)
 - Roadmap execution schema: `docs/spec/ROADMAP_EXECUTION_MANIFEST_v0.1.schema.json`
@@ -188,4 +188,4 @@ Owner: Release ops maintainers.
    - `bash scripts/check_feature_matrix_gap_hygiene.sh`
    - `bash scripts/check_redteam_report.sh`
    - `quarto render && python3 scripts/check_quarto_site.py`
-5. Only then mark backlog items complete in `upgrade_plan.md`.
+5. Only then record closure in the canonical roadmap and regenerate its defect view.

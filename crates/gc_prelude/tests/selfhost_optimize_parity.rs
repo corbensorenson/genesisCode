@@ -77,6 +77,28 @@ fn selfhost_optimize(forms: &[Term]) -> Vec<Term> {
 }
 
 #[test]
+fn unknown_operand_types_and_lookups_survive_both_optimizers() {
+    let source = r#"
+        (let ((flag false)) (if flag "left" "right"))
+        (if unbound "left" "right")
+        (if 'symbol "left" "right")
+        (prim int/add 0 true)
+        (prim int/add "x" 0)
+        (prim int/sub v 0)
+        (prim int/mul 0 missing)
+        (prim int/mul "x" 1)
+        (prim int/sub v v)
+        (prim int/eq? false false)
+        (prim int/lt? v v)
+        (prim int/add z-error a-error)
+        (prim int/mul z-error a-error)
+    "#;
+    let forms = canonicalize_module(parse_module(source).unwrap()).unwrap();
+    assert_eq!(gc_opt::optimize_module(&forms), forms);
+    assert_eq!(selfhost_optimize(&forms), forms);
+}
+
+#[test]
 fn selfhost_core_cli_optimize_matches_gc_opt_stage1_pipeline() {
     let cases = [
         (

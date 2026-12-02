@@ -8,6 +8,10 @@ use gc_prelude::{
 };
 use num_traits::ToPrimitive;
 
+#[cfg(test)]
+#[path = "tests_policy_retired.rs"]
+mod retired_tests;
+
 use crate::error::EffectsError;
 
 use super::{

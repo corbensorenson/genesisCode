@@ -96,24 +96,38 @@ exit 42
     let bridge = bridge_path.display().to_string();
     let bridge_sha256 = file_sha256_hex(&bridge_path);
 
-    let fs_source = "fault-fs-source.txt";
-    fs::write(fs_source, "fault-source").expect("write fs source");
+    let fs_source = tmp.path().join("fault-fs-source.txt");
+    let fs_target = tmp.path().join("fault-fs-target.txt");
+    fs::write(&fs_source, b"fault-source").expect("write fs source");
+    fs::write(&fs_target, b"existing-target").expect("write existing fs target");
     let fs_src = r#"
-      (def prog (((core/fs::rename "fault-fs-source.txt") ".") false))
+      (def prog (((core/fs::rename "fault-fs-source.txt") "fault-fs-target.txt") false))
       prog
     "#;
-    let fs_policy = r#"
+    let base = toml::Value::String(
+        tmp.path()
+            .to_str()
+            .expect("fixture path is UTF-8")
+            .to_owned(),
+    );
+    let fs_policy = format!(
+        r#"
 allow = ["io/fs::rename"]
 [op."io/fs::rename"]
-base_dir = "."
-"#;
-    let (code, run_hash, replay_hash) = run_and_replay_code(fs_src, fs_policy);
-    let _ = fs::remove_file(fs_source);
-    assert!(
-        code.starts_with("core/caps/"),
-        "unexpected fs code prefix: {code}"
+base_dir = {base}
+"#
     );
+    let (code, run_hash, replay_hash) = run_and_replay_code(fs_src, &fs_policy);
+    assert_eq!(code, "core/caps/policy-error");
     assert_eq!(run_hash, replay_hash, "fs fault injection replay mismatch");
+    assert_eq!(
+        fs::read(fs_source).expect("read fs source"),
+        b"fault-source"
+    );
+    assert_eq!(
+        fs::read(fs_target).expect("read fs target"),
+        b"existing-target"
+    );
 
     let net_src = r#"
       (def prog (core/net::tcp-open "tcp://example.test:443"))

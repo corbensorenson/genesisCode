@@ -113,20 +113,15 @@ fn vcs_diff_then_apply_roundtrips_snapshot_bytes() {
             .eval(&to_h)
     );
 
-    let patch_path = dir.join("delta.patch");
+    let patch_file = "delta.patch";
+    let patch_path = dir.join(patch_file);
     let patch_h = String::from_utf8(
         cargo_bin_cmd!("genesis")
             .current_dir(dir)
             .args(["vcs", "--caps"])
             .arg(&caps)
             .args([
-                "diff",
-                "--base",
-                &base_h,
-                "--to",
-                &to_h,
-                "--out",
-                patch_path.to_str().unwrap(),
+                "diff", "--base", &base_h, "--to", &to_h, "--out", patch_file,
             ])
             .assert()
             .success()
@@ -155,7 +150,8 @@ fn vcs_diff_then_apply_roundtrips_snapshot_bytes() {
         .success()
         .stdout(format!("{patch_h}\n"));
 
-    let out_snap_path = dir.join("out-snap.gc");
+    let snapshot_file = "out-snap.gc";
+    let out_snap_path = dir.join(snapshot_file);
     let got_h = String::from_utf8(
         cargo_bin_cmd!("genesis")
             .current_dir(dir)
@@ -168,7 +164,7 @@ fn vcs_diff_then_apply_roundtrips_snapshot_bytes() {
                 "--patch",
                 &patch_h,
                 "--out",
-                out_snap_path.to_str().unwrap(),
+                snapshot_file,
             ])
             .assert()
             .success()
@@ -180,7 +176,17 @@ fn vcs_diff_then_apply_roundtrips_snapshot_bytes() {
     .trim()
     .to_string();
     assert_eq!(got_h, to_h);
-    assert!(out_snap_path.exists());
+    let expected = cargo_bin_cmd!("genesis")
+        .current_dir(dir)
+        .args(["store", "--caps"])
+        .arg(&caps)
+        .args(["get", &to_h])
+        .assert()
+        .success();
+    assert_eq!(
+        fs::read(out_snap_path).unwrap(),
+        expected.get_output().stdout.strip_suffix(b"\n").unwrap()
+    );
 
     // Apply can also take a patch file path.
     let got2_h = String::from_utf8(
@@ -188,13 +194,7 @@ fn vcs_diff_then_apply_roundtrips_snapshot_bytes() {
             .current_dir(dir)
             .args(["vcs", "--caps"])
             .arg(&caps)
-            .args([
-                "apply",
-                "--base",
-                &base_h,
-                "--patch",
-                patch_path.to_str().unwrap(),
-            ])
+            .args(["apply", "--base", &base_h, "--patch", patch_file])
             .assert()
             .success()
             .get_output()
@@ -205,6 +205,43 @@ fn vcs_diff_then_apply_roundtrips_snapshot_bytes() {
     .trim()
     .to_string();
     assert_eq!(got2_h, to_h);
+
+    let protected_file = "protected.gc";
+    let protected_path = dir.join(protected_file);
+    let original = b"existing user content";
+    fs::write(&protected_path, original).unwrap();
+    for command in [
+        ["diff", "--base", &base_h, "--to", &to_h],
+        ["apply", "--base", &base_h, "--patch", &patch_h],
+    ] {
+        cargo_bin_cmd!("genesis")
+            .current_dir(dir)
+            .args(["vcs", "--caps"])
+            .arg(&caps)
+            .args(command)
+            .arg("--out")
+            .arg(&protected_path)
+            .assert()
+            .failure()
+            .stderr(predicate::str::contains(
+                "filesystem path must be base-relative",
+            ));
+        assert_eq!(fs::read(&protected_path).unwrap(), original);
+    }
+
+    cargo_bin_cmd!("genesis")
+        .current_dir(dir)
+        .args(["vcs", "--caps"])
+        .arg(&caps)
+        .args(["apply", "--base", &base_h, "--patch"])
+        .arg(&patch_path)
+        .args(["--out", protected_file])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains(
+            "filesystem path must be base-relative",
+        ));
+    assert_eq!(fs::read(protected_path).unwrap(), original);
 }
 
 #[test]

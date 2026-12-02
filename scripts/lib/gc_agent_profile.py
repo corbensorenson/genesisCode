@@ -287,14 +287,14 @@ def validate_policy(policy: Mapping[str, Any]) -> None:
     require(compat["gpk"] == surface_by_id["gpk-bundle"]["current_writer"], "GPK profile drift")
 
     term_source = (ROOT / "crates/gc_coreform/src/term.rs").read_text(encoding="utf-8")
-    value_source = (ROOT / "crates/gc_kernel/src/value.rs").read_text(encoding="utf-8")
+    value_source = (ROOT / "crates/gc_kernel/src/runtime_value_hash.rs").read_text(encoding="utf-8")
     for key, constant in (
         ("languageProfile", "LANGUAGE_PROFILE_ID"),
         ("coreformProfile", "COREFORM_PROFILE_ID"),
         ("hashProfile", "HASH_PROFILE_ID"),
     ):
         require('{}: &str = "{}"'.format(constant, compat[key]) in term_source, key + " source identity drift")
-    require('VALUE_EFFECT_HASH_PROFILE_ID: &str = "{}"'.format(compat["valueEffectHashProfile"]) in value_source, "value/effect hash profile drift")
+    require('RUNTIME_VALUE_HASH_PROFILE_ID: &str = "{}"'.format(compat["valueEffectHashProfile"]) in value_source, "value/effect hash profile drift")
 
     rendered = json.dumps(policy, sort_keys=True, ensure_ascii=True)
     require(HOST_PATH_RE.search(rendered) is None, "agent profile policy leaks an absolute host path")

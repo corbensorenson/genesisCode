@@ -156,6 +156,11 @@ async function testViewport(browser, base, profile) {
   await inspectPage(page, base, { home: true });
   await inspectPage(page, `${base}learn/documentation-map.html`);
   await inspectPage(page, `${base}learn/quickstart.html`);
+  // The shared Quarto runtime installs working heading permalinks on nested pages.
+  const heading = page.locator("main .anchored[data-anchor-id]").first();
+  const permalink = heading.locator(".anchorjs-link");
+  await permalink.waitFor({ state: "attached" });
+  assert.equal(await permalink.getAttribute("href"), `#${await heading.getAttribute("data-anchor-id")}`);
   await inspectPage(page, `${base}reference/index.html`);
 
   await page.goto(base, { waitUntil: "networkidle" });

@@ -33,6 +33,7 @@ pub struct CapsPolicy {
     pub task: TaskPolicy,
     pub runtime: RuntimePolicy,
     selfhost_authority: Option<SelfhostAuthorityConfig>,
+    pub(crate) parity_oracle: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -412,6 +413,7 @@ impl CapsPolicy {
                 max_response_bytes_per_run: None,
             },
             selfhost_authority: None,
+            parity_oracle: false,
         }
     }
 
@@ -565,6 +567,7 @@ impl CapsPolicy {
             task,
             runtime,
             selfhost_authority: None,
+            parity_oracle: false,
         })
     }
 

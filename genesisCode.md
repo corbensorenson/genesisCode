@@ -1,5 +1,7 @@
 # Tab 1
 
+Historical design draft. Current implementation priorities and acceptance criteria are in [ROADMAP.md](ROADMAP.md).
+
 # **GenesisCode v0.2**
 
 ## **A Tiny Pure Calculus \+ Obligations \+ Provenance for Auditable, AI-Symbiotic Programming**

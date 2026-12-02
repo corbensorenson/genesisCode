@@ -60,6 +60,7 @@ fn wasi_cli_schema_production_profile_emits_selfhost_only_values() {
     assert_eq!(option_allowed_values(engine_opt), vec!["selfhost"]);
 }
 
+#[cfg(feature = "parity-harness")]
 #[test]
 fn wasi_cli_schema_parity_profile_emits_rust_compat_values() {
     let out = cargo_bin_cmd!("genesis_wasi_parity")

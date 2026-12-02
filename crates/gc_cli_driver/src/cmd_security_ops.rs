@@ -1,5 +1,7 @@
 use super::*;
 
+mod optimize_outputs;
+
 pub(super) fn cmd_transparency_verify(cli: &Cli, pkg: &Path) -> Result<CmdOut, CliError> {
     let frontend = resolved_coreform_frontend(cli)?;
     let pkg_buf = if frontend_is_rust(&frontend) {
@@ -30,7 +32,7 @@ pub(super) fn cmd_transparency_verify(cli: &Cli, pkg: &Path) -> Result<CmdOut, C
     let (_manifest, pkg_dir) = crate::pkg_manifest_authority::load(cli, pkg).map_err(|e| {
         let context =
             structured_failures::manifest_authority_context("package/transparency-verify", pkg, &e);
-        cli_err_with_context(EX_PARSE, "manifest/parse", format!("{e}"), context)
+        cli_err_with_context(EX_PARSE, "manifest/parse", e.to_string(), context)
     })?;
     let store = gc_obligations::EvidenceStore::open(&pkg_dir).map_err(obligation_err)?;
     let artifact = require_explicit_selfhost_artifact(cli, "transparency verification authority")?;
@@ -142,37 +144,44 @@ pub(super) fn cmd_optimize(
             selfhost_parse_canonicalize_module(&mut ctx, &env, &src)?
         }
     };
-    let pipeline =
-        gc_opt::optimize_command_pipeline(&forms, stage1_gate, stage2_gate, emit_wasm.is_some())
-            .map_err(|e| {
-                let context = structured_failures::optimize_context("build/optimize", &e);
-                match e {
-                    gc_opt::OptimizeCommandError::Stage1Build(msg) => {
-                        cli_err_with_context(EX_INTERNAL, "stage1/error", msg, context)
-                    }
-                    gc_opt::OptimizeCommandError::Stage1Gate(_) => cli_err_with_context(
-                        EX_OBLIGATIONS,
-                        "obligation/stage1-validation",
-                        "core/obligation::stage1-validation failed",
-                        context,
-                    ),
-                    gc_opt::OptimizeCommandError::Stage2Gate(_) => cli_err_with_context(
-                        EX_OBLIGATIONS,
-                        "obligation/translation-validation",
-                        "core/obligation::translation-validation (stage2 CoreForm->WASM) failed",
-                        context,
-                    ),
-                    gc_opt::OptimizeCommandError::Stage2Compile(e) => match e {
-                        gc_opt::Stage2CompileError::Unsupported(msg) => {
-                            cli_err_with_context(EX_OBLIGATIONS, "stage2/unsupported", msg, context)
-                        }
-                        gc_opt::Stage2CompileError::Internal(msg) => {
-                            cli_err_with_context(EX_INTERNAL, "stage2/error", msg, context)
-                        }
-                    },
+    let pipeline = gc_opt::optimize_command_pipeline_with_limits(
+        &forms,
+        stage1_gate,
+        stage2_gate,
+        emit_wasm.is_some(),
+        resolved_step_limit(cli),
+        resolved_mem_limits(cli),
+    )
+    .map_err(|e| {
+        let context = structured_failures::optimize_context("build/optimize", &e);
+        match e {
+            gc_opt::OptimizeCommandError::Stage1Build(msg) => {
+                cli_err_with_context(EX_INTERNAL, "stage1/error", msg, context)
+            }
+            gc_opt::OptimizeCommandError::Stage1Gate(_) => cli_err_with_context(
+                EX_OBLIGATIONS,
+                "obligation/stage1-validation",
+                "core/obligation::stage1-validation failed",
+                context,
+            ),
+            gc_opt::OptimizeCommandError::Stage2Gate(_) => cli_err_with_context(
+                EX_OBLIGATIONS,
+                "obligation/translation-validation",
+                "core/obligation::translation-validation (stage2 CoreForm->WASM) failed",
+                context,
+            ),
+            gc_opt::OptimizeCommandError::Stage2Compile(e) => match e {
+                gc_opt::Stage2CompileError::Unsupported(msg) => {
+                    cli_err_with_context(EX_OBLIGATIONS, "stage2/unsupported", msg, context)
                 }
-            })?;
+                gc_opt::Stage2CompileError::Internal(msg) => {
+                    cli_err_with_context(EX_INTERNAL, "stage2/error", msg, context)
+                }
+            },
+        }
+    })?;
 
+    let out_s = print_module(&pipeline.optimized_forms);
     if let Some(p) = emit_wasm {
         let art = pipeline.wasm_artifact.as_ref().ok_or_else(|| {
             cli_err_with_context(
@@ -186,14 +195,15 @@ pub(super) fn cmd_optimize(
                 ),
             )
         })?;
-        std::fs::write(p, &art.wasm_bytes)
-            .with_context(|| format!("write {}", p.display()))
-            .map_err(|e| cli_err(EX_IO, "io/write", format!("{e}")))?;
-    }
-
-    let out_s = print_module(&pipeline.optimized_forms);
-
-    if let Some(p) = out {
+        if let Some(source) = out {
+            optimize_outputs::write_pair((p, &art.wasm_bytes), (source, out_s.as_bytes()))
+                .map_err(|e| cli_err(EX_IO, "io/write", format!("{e:#}")))?;
+        } else {
+            std::fs::write(p, &art.wasm_bytes)
+                .with_context(|| format!("write {}", p.display()))
+                .map_err(|e| cli_err(EX_IO, "io/write", format!("{e}")))?;
+        }
+    } else if let Some(p) = out {
         std::fs::write(p, out_s.as_bytes())
             .with_context(|| format!("write {}", p.display()))
             .map_err(|e| cli_err(EX_IO, "io/write", format!("{e}")))?;
@@ -286,7 +296,7 @@ pub(super) fn cmd_semantic_edit_index(
     let frontend_info = coreform_frontend_json(&frontend);
     let (_manifest, pkg_dir) = crate::pkg_manifest_authority::load(cli, pkg).map_err(|e| {
         let context = structured_failures::manifest_authority_context("package/load", pkg, &e);
-        cli_err_with_context(EX_PARSE, "package/invalid", format!("{e}"), context)
+        cli_err_with_context(EX_PARSE, "package/invalid", e.to_string(), context)
     })?;
     let module_abs = pkg_dir.join(module_path);
     let src = std::fs::read_to_string(&module_abs)

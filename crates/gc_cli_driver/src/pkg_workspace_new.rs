@@ -110,7 +110,10 @@ pub(super) fn handle_new(
     })
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Check both authorized documents against the original paths, workspace and policy inputs"
+)]
 fn decode_authorized(
     value: Value,
     request_hash: &str,

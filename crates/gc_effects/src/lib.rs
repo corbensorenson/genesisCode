@@ -11,6 +11,11 @@ mod policy;
 mod refs;
 mod refs_authority;
 mod replay_authority;
+#[cfg(not(target_os = "wasi"))]
+mod rooted_fs;
+#[cfg(target_os = "wasi")]
+#[path = "rooted_fs_wasi.rs"]
+mod rooted_fs;
 mod runner;
 mod runner_browser_host;
 mod runner_editor_host;
@@ -41,11 +46,14 @@ pub use crate::commit_authority::{CommitAuthority, CommitAuthorityError};
 pub use crate::error::EffectsError;
 pub use crate::log::{
     Decision, EffectLog, EffectLogEntry, GCLOG_CURRENT_VERSION, GCLOG_LEGACY_VERSION,
-    GCLOG_PROFILE_ID, LoggedResp,
+    GCLOG_PROFILE_ID, GCLOG_V3_VERSION, GCLOG_V4_VERSION, LoggedResp,
+    runtime_hash_profile_for_log_version,
 };
 pub use crate::policy::{CapsPolicy, OpPolicy};
 pub use crate::refs::{RefEntry, RefsDb, SetResult};
-pub use crate::runner::{RunResult, replay_with_selfhost_authority, run};
+#[cfg(not(target_os = "wasi"))]
+pub use crate::rooted_fs::WorkspaceDocuments;
+pub use crate::runner::{RunResult, migrate_effect_log, replay_with_selfhost_authority, run};
 #[cfg(any(test, feature = "parity-oracle"))]
 pub use crate::runner::{replay, replay_with_store};
 pub use crate::store::ArtifactStore;
@@ -74,3 +82,7 @@ pub fn set_session_effect_ceiling(limit: Option<u64>) {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(all(test, unix))]
+#[path = "rooted_fs_wasi.rs"]
+mod wasi_rooted_descriptor_controls;

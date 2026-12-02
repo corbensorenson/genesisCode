@@ -11,6 +11,8 @@ import re
 import sys
 from pathlib import Path
 
+from rust_test_source import RustTestSourceError, read_test_source
+
 
 class CheckError(RuntimeError):
     pass
@@ -110,6 +112,11 @@ def canonical_identity(profile) -> str:
 
 
 def text(root: Path, relative: str, overrides) -> str:
+    if relative == "crates/gc_cli/tests/cli_pkg_workspace.rs":
+        try:
+            return read_test_source(root, relative, overrides)
+        except RustTestSourceError as error:
+            fail(str(error))
     if relative in overrides:
         return overrides[relative]
     try:

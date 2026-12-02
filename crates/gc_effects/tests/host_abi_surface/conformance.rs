@@ -1,5 +1,5 @@
 use super::common::{
-    allow_policy_for, documented_host_abi_ops, mk_single_effect_program, sealed_error_code,
+    allow_policy_source, documented_host_abi_ops, mk_single_effect_program, sealed_error_code,
 };
 use gc_effects::{CapsPolicy, Decision, EffectsError, run};
 use gc_kernel::{EvalCtx, eval_module};
@@ -10,7 +10,7 @@ fn every_documented_host_abi_op_is_dispatched_by_runner() {
     let ops = documented_host_abi_ops();
     assert!(!ops.is_empty(), "host ABI op list must not be empty");
 
-    let policy = allow_policy_for(&ops);
+    let policy = CapsPolicy::from_toml_str(&allow_policy_source(&ops)).expect("parse policy");
 
     for op in ops {
         let (forms, h) = mk_single_effect_program(&op);

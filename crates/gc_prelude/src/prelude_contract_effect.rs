@@ -1,5 +1,6 @@
 use super::*;
 use gc_coreform::HASH_DOMAIN_PREFIX;
+use gc_kernel::RuntimeHashProfile;
 
 pub(super) fn make_genesis() -> Value {
     let empty_overrides = Value::map(ValueMap::new());
@@ -22,7 +23,13 @@ pub(super) fn make_genesis() -> Value {
     );
 
     let shape_id = shape_id(None, &BTreeMap::new());
-    let contract_id = contract_id(&shape_id, &handler, &meta, None);
+    let contract_id = hash_contract_id(
+        HASH_DOMAIN_PREFIX,
+        &shape_id,
+        value_hash(&handler),
+        value_hash(&meta),
+        None,
+    );
     Value::contract(Contract {
         handler,
         proto: None,
@@ -49,14 +56,15 @@ fn shape_id(proto: Option<&Contract>, overrides: &BTreeMap<String, Value>) -> [u
     *h.finalize().as_bytes()
 }
 
-fn contract_id(
+fn hash_contract_id(
+    domain: &[u8],
     shape_id: &[u8; 32],
-    handler: &Value,
-    meta: &Value,
+    handler_hash: [u8; 32],
+    meta_hash: [u8; 32],
     proto: Option<&Contract>,
 ) -> [u8; 32] {
     let mut h = Hasher::new();
-    h.update(HASH_DOMAIN_PREFIX);
+    h.update(domain);
     h.update(b"contract\0");
     h.update(shape_id);
     if let Some(p) = proto {
@@ -64,9 +72,25 @@ fn contract_id(
     } else {
         h.update(b"nil\0");
     }
-    h.update(&value_hash(handler));
-    h.update(&value_hash(meta));
+    h.update(&handler_hash);
+    h.update(&meta_hash);
     *h.finalize().as_bytes()
+}
+
+fn contract_id(
+    profile: RuntimeHashProfile,
+    shape_id: &[u8; 32],
+    handler: &Value,
+    meta: &Value,
+    proto: Option<&Contract>,
+) -> Result<[u8; 32], KernelError> {
+    Ok(hash_contract_id(
+        profile.domain_prefix(),
+        shape_id,
+        profile.hash_value(handler)?,
+        profile.hash_value(meta)?,
+        proto,
+    ))
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -143,7 +167,13 @@ pub(super) fn nf_contract_make(ctx: &mut EvalCtx, args: Vec<Value>) -> Result<Va
 
     let overrides = BTreeMap::new();
     let shape_id = shape_id(proto.as_deref(), &overrides);
-    let contract_id = contract_id(&shape_id, &handler, &meta, proto.as_deref());
+    let contract_id = contract_id(
+        ctx.runtime_hash_profile(),
+        &shape_id,
+        &handler,
+        &meta,
+        proto.as_deref(),
+    )?;
 
     Ok(Value::contract(Contract {
         handler,
@@ -198,7 +228,13 @@ pub(super) fn nf_contract_extend(
     };
 
     let shape_id = shape_id(Some(base.as_ref()), &overrides);
-    let contract_id = contract_id(&shape_id, &handler, &meta, Some(base.as_ref()));
+    let contract_id = contract_id(
+        ctx.runtime_hash_profile(),
+        &shape_id,
+        &handler,
+        &meta,
+        Some(base.as_ref()),
+    )?;
     Ok(Value::contract(Contract {
         handler,
         proto: Some(base),

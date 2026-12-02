@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -81,6 +81,7 @@ pub struct ClosureData {
     pub param: Sym,
     pub body: Term,
     pub env: Env,
+    pub(crate) free_names: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -91,6 +92,7 @@ pub struct CompiledClosureData {
     pub env: Env,
     pub compiled_env: Option<crate::compiled::CompiledLexicalEnv>,
     pub module_env: Option<crate::compiled::CompiledModuleCells>,
+    pub(crate) free_names: Arc<BTreeSet<String>>,
     pub(crate) primitive_forward_plan:
         Option<std::sync::Arc<crate::compiled::PrimitiveForwardPlan>>,
 }
@@ -253,6 +255,16 @@ impl Value {
     }
 
     pub fn closure(param: String, body: Term, env: Env) -> Self {
+        let free_names = crate::free_vars::closure_free_vars(&param, &body);
+        Self::closure_with_free_names(param, body, env, free_names)
+    }
+
+    pub(crate) fn closure_with_free_names(
+        param: String,
+        body: Term,
+        env: Env,
+        free_names: BTreeSet<String>,
+    ) -> Self {
         crate::logical_heap::charge_active_with(|| {
             crate::logical_heap::closure_allocation_units(&param, &body)
         });
@@ -260,30 +272,15 @@ impl Value {
             param: Rc::<str>::from(param),
             body,
             env,
+            free_names,
         }))
     }
 
-    pub(crate) fn compiled_closure(
-        param: String,
-        body: Term,
-        body_c: CompiledExpr,
-        env: Env,
-        compiled_env: Option<crate::compiled::CompiledLexicalEnv>,
-        module_env: Option<crate::compiled::CompiledModuleCells>,
-        primitive_forward_plan: Option<std::sync::Arc<crate::compiled::PrimitiveForwardPlan>>,
-    ) -> Self {
+    pub(crate) fn compiled_closure(data: CompiledClosureData) -> Self {
         crate::logical_heap::charge_active_with(|| {
-            crate::logical_heap::closure_allocation_units(&param, &body)
+            crate::logical_heap::closure_allocation_units(&data.param, &data.body)
         });
-        Self::CompiledClosure(Shared::new(CompiledClosureData {
-            param: Rc::<str>::from(param),
-            body,
-            body_c,
-            env,
-            compiled_env,
-            module_env,
-            primitive_forward_plan,
-        }))
+        Self::CompiledClosure(Shared::new(data))
     }
 
     pub fn native_fn(f: NativeFn) -> Self {

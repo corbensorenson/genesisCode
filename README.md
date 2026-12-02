@@ -2,7 +2,7 @@
 
 GenesisCode is an AI-first language/runtime project focused on deterministic evaluation, sealed error/effect boundaries, capability-gated host effects, and reproducible execution evidence.
 
-The workspace builds a CLI binary named `genesis`.
+The workspace builds a CLI binary named `genesis`. [Build and run the CLI](#quickstart).
 
 ## Documentation site
 
@@ -50,7 +50,7 @@ provenance, and custom-404 surfaces against that commit.
 - `learn/`, `guides/`, `reference/`: Quarto learning paths and generated reference views
 - `_quarto.yml`: exhaustive documentation-site render and navigation contract
 - `scripts/`: test/health/profile gates and CI-style contract checks
-- `ROADMAP.md`: canonical v0.2-to-v1 roadmap (truthful evidence, agent SDK, bounded runtime, semantic selfhost authority, platform delivery, and post-v1 research; strategic plan, not release evidence)
+- [ROADMAP.md](ROADMAP.md): sole project planning file, including the [current repair sequence](ROADMAP.md#execution-order-and-effort), [active defects](ROADMAP.md#active-defect-register), and v0.2-to-v1 roadmap (truthful evidence, agent SDK, bounded runtime, semantic selfhost authority, platform delivery, and post-v1 research; strategic plan, not release evidence)
 - `docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json`: generated machine-readable roadmap DAG with exact readiness, risk, ownership, guards, negative controls, rollback, and evidence requirements
 - `policies/check_update_boundary_v0.1.json`: canonical check/update policy plus the generated-authority ownership DAG; use `scripts/update_generated_authority.sh` to stage, validate, and transactionally publish affected derived views
 - `docs/program/evidence/GENESIS_EVIDENCE_BUNDLE_v0.1.json`: authenticated in-toto Statement v1, Genesis predicate, and SLSA Provenance v1 conformance vector
@@ -149,30 +149,11 @@ by itself, evidence that a model has never seen it.
 
 ## Quickstart
 
-Build everything:
+Build the native CLI with the checked-in dependency versions and try it from the repository root.
 
 ```sh
-cargo build --workspace
-```
-
-Diagnose the required host tools without installing or changing anything:
-
-```sh
-bash scripts/genesis_prerequisites.sh --profile core
-```
-
-Prepare the declared dependency mirror once, then prove a clean offline build:
-
-```sh
-# genesis-doc-skip: network-enabled mirror preparation and long-running isolated rebuild
-MIRROR="$(bash scripts/update_dependency_mirror.sh --format path)"
-bash scripts/test_offline_dependency_mirror.sh --mirror "$MIRROR"
-```
-
-Run the CLI:
-
-```sh
-cargo run -p gc_cli -- --help
+cargo build --locked -p gc_cli --bin genesis
+cargo run --locked -p gc_cli --bin genesis -- --help
 ```
 
 Format CoreForm:
@@ -208,6 +189,20 @@ cargo run -p gc_cli -- apply-patch tests/spec/pkg_basic/pure.gcpatch --pkg tests
 ```
 
 ## Local development gates
+
+Diagnose the required host tools without installing or changing anything:
+
+```sh
+bash scripts/genesis_prerequisites.sh --profile core
+```
+
+Prepare the declared dependency mirror once, then prove a clean offline build:
+
+```sh
+# genesis-doc-skip: network-enabled mirror preparation and long-running isolated rebuild
+MIRROR="$(bash scripts/update_dependency_mirror.sh --format path)"
+bash scripts/test_offline_dependency_mirror.sh --mirror "$MIRROR"
+```
 
 Green front-door for a new agent session:
 

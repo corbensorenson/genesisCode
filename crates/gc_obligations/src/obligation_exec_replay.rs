@@ -33,7 +33,10 @@ pub(crate) fn replay_observations(
             })
             .collect();
 
+        let profile = gc_effects::runtime_hash_profile_for_log_version(log.version)
+            .map_err(|e| ObligationError::Test(format!("replay identity profile: {e}")))?;
         let mut ctx = mk_eval_ctx(limits);
+        ctx.set_runtime_hash_profile(profile);
         let prelude = build_prelude(&mut ctx);
         let mut base = prelude.env;
         base = eval_dependencies(&mut ctx, pkg_dir, &base, &manifest.dependencies)?;
@@ -62,7 +65,11 @@ pub(crate) fn replay_observations(
         let is_program = matches!(program, Value::EffectProgram(_));
         let replay_hash = if is_program {
             let replayed = replay_effect_program(&mut ctx, program, log, &effect_store, frontend)?;
-            Some(value_hash(&replayed))
+            Some(
+                profile
+                    .hash_value(&replayed)
+                    .map_err(|e| ObligationError::Test(format!("replay result identity: {e}")))?,
+            )
         } else {
             None
         };

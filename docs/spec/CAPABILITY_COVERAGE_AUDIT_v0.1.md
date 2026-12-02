@@ -4,7 +4,7 @@ Generated from:
 - `docs/spec/HOST_ABI_INDEX_v0.1.json`
 - `docs/spec/PRELUDE_CAPABILITY_INDEX_v0.1.json`
 - `docs/spec/CAPABILITY_COVERAGE_STATUS_v0.1.json`
-- `upgrade_plan.md`
+- `ROADMAP.md`
 
 Summary:
 - Families: 33 (implemented=32, policy-disabled=1, planned=0)

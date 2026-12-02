@@ -192,20 +192,24 @@ base_dir = "{}"
     )
     .unwrap();
 
+    let export = |policy: &CapsPolicy| {
+        let (forms, hash) = mk_prog("core/gpk-low::export", &payload);
+        let mut context = EvalCtx::new();
+        let prelude = build_prelude(&mut context);
+        let mut environment = prelude.env;
+        let program = eval_module(&mut context, &mut environment, &forms).unwrap();
+        let result = run(
+            &mut context,
+            policy,
+            program,
+            hash,
+            "gc_effects-test".to_string(),
+        )
+        .unwrap();
+        (context, result)
+    };
     let no_authority = CapsPolicy::from_toml_str(&source).unwrap();
-    let (forms, hash) = mk_prog("core/gpk-low::export", &payload);
-    let mut context = EvalCtx::new();
-    let prelude = build_prelude(&mut context);
-    let mut environment = prelude.env;
-    let program = eval_module(&mut context, &mut environment, &forms).unwrap();
-    let denied = run(
-        &mut context,
-        &no_authority,
-        program,
-        hash,
-        "gc_effects-test".to_string(),
-    )
-    .unwrap();
+    let (context, denied) = export(&no_authority);
     assert!(is_sealed_error(
         &context,
         &denied.value,
@@ -214,21 +218,21 @@ base_dir = "{}"
     assert!(!output.exists());
 
     let with_authority = selfhost_sync_caps(&source);
-    let (forms, hash) = mk_prog("core/gpk-low::export", &payload);
-    let mut context = EvalCtx::new();
-    let prelude = build_prelude(&mut context);
-    let mut environment = prelude.env;
-    let program = eval_module(&mut context, &mut environment, &forms).unwrap();
-    let result = run(
-        &mut context,
-        &with_authority,
-        program,
-        hash,
-        "gc_effects-test".to_string(),
-    )
-    .unwrap();
+    let (_, result) = export(&with_authority);
     assert!(!matches!(result.value, Value::Sealed { .. }));
     assert!(output.is_file());
+
+    #[cfg(feature = "parity-oracle")]
+    {
+        let authority_bundle = std::fs::read(&output).unwrap();
+        std::fs::remove_file(&output).unwrap();
+        let caps = td.path().join("parity.caps.toml");
+        std::fs::write(&caps, &source).unwrap();
+        let parity = CapsPolicy::load_for_parity_oracle(&caps).unwrap();
+        let (_, result) = export(&parity);
+        assert!(!matches!(result.value, Value::Sealed { .. }));
+        assert_eq!(std::fs::read(&output).unwrap(), authority_bundle);
+    }
 }
 
 #[test]

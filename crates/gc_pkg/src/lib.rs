@@ -7,12 +7,13 @@ pub const PACKAGE_PROFILE_ID: &str = "genesis/package-profile/v0.2";
 
 pub use crate::manifest::{
     Budgets, DepEntry, Limits, ManifestError, ModuleEntry, PACKAGE_MANIFEST_SCHEMA_VERSION,
-    PackageManifest, PropertyConfig,
+    PackageManifest, PropertyConfig, resolve_package_path,
 };
 pub use crate::manifest_authority::{
     PACKAGE_MANIFEST_AUTHORITY_BINDING, PACKAGE_MANIFEST_AUTHORITY_REQUEST_KIND,
     PACKAGE_MANIFEST_AUTHORITY_RESULT_KIND, PackageManifestTransport,
-    decode_authorized_package_manifest, package_manifest_authority_request,
+    SOURCE_LIMIT as PACKAGE_MANIFEST_SOURCE_LIMIT, decode_authorized_package_manifest,
+    package_manifest_authority_request, package_manifest_transport_from_bytes,
     read_package_manifest_transport,
 };
 

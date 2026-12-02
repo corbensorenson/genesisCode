@@ -509,7 +509,10 @@ states `open`, `applied`, or `aborted`.
 
 1. `session begin` recursively captures the selected package manifest, declared
    modules, declared capability policy, and base-relative local dependency
-   closure. Inputs must be regular files beneath the package root, and no path
+   closure. The recorded manifest blob determines which files belong to that
+   package. A concurrent manifest edit cannot change that list independently
+   of the recorded bytes. Shared inputs occupy one entry and count once toward
+   the snapshot limits. Inputs must be regular files beneath the package root, and no path
    component may be a symlink. Retained path material is valid UTF-8 with
    nonempty `/`-separated segments; absolute, `.`, `..`, empty, backslash, and
    control-character forms are rejected both on capture and on load.

@@ -145,3 +145,23 @@ fn package_manifest_authority_rejects_invalid_types_without_source_access() {
     assert!(error.contains("module entry must be a table"), "{error}");
     assert!(!temp.path().join("missing.gc").exists());
 }
+
+#[test]
+fn snapshot_manifest_authority_uses_the_captured_bytes_after_a_live_edit() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("package.toml");
+    let first = b"name='sample'\nversion='1'\nobligations=[]\nmodules=[{path='first.gc'}]\n";
+    let second = b"name='sample'\nversion='2'\nobligations=[]\nmodules=[{path='second.gc'}]\n";
+    std::fs::write(&path, second).unwrap();
+    let frontend = frontend();
+    let (captured, directory) = crate::package_manifest_from_snapshot(&path, first, &frontend)
+        .expect("admit captured bytes");
+    assert_eq!(directory, temp.path());
+    assert_eq!(captured.version, "1");
+    assert_eq!(captured.modules[0].path, "first.gc");
+    let (live, _) =
+        load_package_manifest_with_frontend(&path, &frontend).expect("admit live bytes");
+    assert_eq!(live.modules[0].path, "second.gc");
+    let bad = b"name='sample'\nversion='1'\nschema=2\nmodules=[]\nobligations=[]\n";
+    assert!(crate::package_manifest_from_snapshot(&path, bad, &frontend).is_err());
+}

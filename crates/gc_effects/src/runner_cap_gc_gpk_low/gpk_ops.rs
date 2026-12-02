@@ -110,6 +110,7 @@ pub(super) fn handle_gpk_export(
     };
 
     let resolved_root = match resolve_gpk_root_for_export(
+        ctx.policy,
         store,
         refs.as_ref().ok().copied(),
         ctx.refs_authority.as_deref_mut(),
@@ -177,6 +178,7 @@ pub(super) fn handle_gpk_export(
     };
     let mut all: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
     match gpk_export_closure_local(
+        CommitValidationContext::new(ctx.policy, &mut commit_authority, error_tok, op),
         store,
         &resolved_root,
         GpkClosureOptions {
@@ -187,11 +189,7 @@ pub(super) fn handle_gpk_export(
             root_snapshot_for_locked_deps: root_snapshot_for_locked_deps.as_deref(),
             root_commit_admitted: root_commit.is_some(),
         },
-        ctx.policy,
-        &mut commit_authority,
         &mut all,
-        error_tok,
-        op,
     ) {
         Ok(()) => {}
         Err(v) => return Ok(v),
@@ -252,18 +250,22 @@ pub(super) fn handle_gpk_export(
             }
         };
         for name in &embed_refnames {
-            let cur =
-                match RefsAuthority::consumer_get(ctx.refs_authority.as_deref_mut(), refs, name) {
-                    Ok(h) => h,
-                    Err(e) => {
-                        return Ok(mk_error(
-                            error_tok,
-                            "core/gpk/refs-io-error",
-                            e.to_string(),
-                            Some(op),
-                        ));
-                    }
-                };
+            let cur = match RefsAuthority::consumer_get(
+                ctx.policy,
+                ctx.refs_authority.as_deref_mut(),
+                refs,
+                name,
+            ) {
+                Ok(h) => h,
+                Err(e) => {
+                    return Ok(mk_error(
+                        error_tok,
+                        "core/gpk/refs-io-error",
+                        e.to_string(),
+                        Some(op),
+                    ));
+                }
+            };
             let Some(h) = cur else {
                 return Ok(mk_error(
                     error_tok,

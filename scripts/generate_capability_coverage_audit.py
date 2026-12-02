@@ -15,9 +15,21 @@ def load_json(path: pathlib.Path) -> dict:
         raise SystemExit(f"capability-coverage-audit: invalid JSON in {path}: {exc}") from exc
 
 
-def parse_open_upgrade_ids(plan_path: pathlib.Path) -> set[str]:
-    text = plan_path.read_text(encoding="utf-8")
-    return set(re.findall(r"^- \[ \] (P\d+\.\d+)\b", text, flags=re.MULTILINE))
+def render_defect_register(roadmap: pathlib.Path) -> str:
+    text = roadmap.read_text(encoding="utf-8")
+    sections = re.split(r"^## Active defect register$", text, flags=re.MULTILINE)
+    if len(sections) != 2:
+        raise SystemExit("capability-coverage-audit: expected one roadmap defect register")
+    body = re.split(r"^## ", sections[1], maxsplit=1, flags=re.MULTILINE)[0].strip()
+    ids = re.findall(r"^- \[ \] (P[01]\.\d+)\b", body, flags=re.MULTILINE)
+    declared = re.findall(r"^Open checklist items: (\d+)$", body, flags=re.MULTILINE)
+    if declared != [str(len(ids))] or len(ids) != len(set(ids)):
+        raise SystemExit("capability-coverage-audit: roadmap defect count or IDs inconsistent")
+    return (
+        "# GenesisCode active defects\n\n"
+        "Generated from the [canonical roadmap](ROADMAP.md#active-defect-register). "
+        "Edit the register there.\n\n" + re.sub(r"^### ", "## ", body, flags=re.MULTILINE) + "\n"
+    )
 
 
 def ensure_script_exists(root: pathlib.Path, rel: str) -> None:
@@ -54,6 +66,8 @@ def main() -> int:
     ap.add_argument("--prelude-index", type=pathlib.Path, required=True)
     ap.add_argument("--status", type=pathlib.Path, required=True)
     ap.add_argument("--upgrade-plan", type=pathlib.Path, required=True)
+    ap.add_argument("--roadmap", type=pathlib.Path, default=pathlib.Path("ROADMAP.md"))
+    ap.add_argument("--out-upgrade-plan", type=pathlib.Path)
     ap.add_argument("--out-json", type=pathlib.Path, required=True)
     ap.add_argument("--out-md", type=pathlib.Path, required=True)
     args = ap.parse_args()
@@ -62,7 +76,13 @@ def main() -> int:
     host_index = load_json(root / args.host_index)
     prelude_index = load_json(root / args.prelude_index)
     status_doc = load_json(root / args.status)
-    open_ids = parse_open_upgrade_ids(root / args.upgrade_plan)
+    if args.out_upgrade_plan is None:
+        plan_source = args.upgrade_plan
+        plan = (root / plan_source).read_text(encoding="utf-8")
+    else:
+        plan_source = args.roadmap
+        plan = render_defect_register(root / plan_source)
+    open_ids = set(re.findall(r"^- \[ \] (P\d+\.\d+)\b", plan, flags=re.MULTILINE))
 
     host_ops = sorted(set(host_index.get("operations", [])))
     prelude_ops = sorted(set(prelude_index.get("operations", [])))
@@ -159,7 +179,7 @@ def main() -> int:
             "host_index": args.host_index.as_posix(),
             "prelude_index": args.prelude_index.as_posix(),
             "status_overrides": args.status.as_posix(),
-            "upgrade_plan": args.upgrade_plan.as_posix(),
+            "upgrade_plan": plan_source.as_posix(),
         },
         "summary": {
             "family_count": len(rows),
@@ -180,7 +200,7 @@ def main() -> int:
     md_lines.append(f"- `{args.host_index.as_posix()}`")
     md_lines.append(f"- `{args.prelude_index.as_posix()}`")
     md_lines.append(f"- `{args.status.as_posix()}`")
-    md_lines.append(f"- `{args.upgrade_plan.as_posix()}`")
+    md_lines.append(f"- `{plan_source.as_posix()}`")
     md_lines.append("")
     md_lines.append("Summary:")
     md_lines.append(
@@ -206,6 +226,8 @@ def main() -> int:
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(audit, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if args.out_upgrade_plan is not None:
+        (root / args.out_upgrade_plan).write_text(plan, encoding="utf-8")
     out_md.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     print(
         "capability-coverage-audit: generated "

@@ -218,20 +218,10 @@ impl CostFunction<PureLang> for DetCostFn {
 
 fn pure_rules() -> Vec<Rewrite<PureLang, ConstAnalysis>> {
     vec![
-        rewrite!("add-comm"; "(+ ?a ?b)" => "(+ ?b ?a)"),
-        rewrite!("mul-comm"; "(* ?a ?b)" => "(* ?b ?a)"),
-        rewrite!("add-zero-l"; "(+ 0 ?a)" => "?a"),
-        rewrite!("add-zero-r"; "(+ ?a 0)" => "?a"),
-        rewrite!("mul-one-l"; "(* 1 ?a)" => "?a"),
-        rewrite!("mul-one-r"; "(* ?a 1)" => "?a"),
-        rewrite!("mul-zero-l"; "(* 0 ?a)" => "0"),
-        rewrite!("mul-zero-r"; "(* ?a 0)" => "0"),
-        rewrite!("sub-zero"; "(- ?a 0)" => "?a"),
-        rewrite!("sub-self"; "(- ?a ?a)" => "0"),
+        // ConstAnalysis already folds proven integer operands. Algebraic rewrites
+        // on free operands can discard a type check or reorder lookup failures.
         rewrite!("if-true"; "(if true ?t ?e)" => "?t"),
         rewrite!("if-false"; "(if false ?t ?e)" => "?e"),
-        rewrite!("eq-self"; "(== ?a ?a)" => "true"),
-        rewrite!("lt-self"; "(< ?a ?a)" => "false"),
     ]
 }
 

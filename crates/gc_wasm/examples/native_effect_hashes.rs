@@ -1,6 +1,6 @@
 use gc_coreform::{canonicalize_module, hash_module, parse_module};
 use gc_effects::CapsPolicy;
-use gc_kernel::{EvalCtx, eval_module, value_hash};
+use gc_kernel::{EvalCtx, eval_module};
 use gc_prelude::build_prelude;
 
 fn hex_lower(bytes: &[u8]) -> String {
@@ -51,7 +51,11 @@ fn main() {
         hex_lower(&e.cont_h),
         hex_lower(&e.req_h),
         hex_lower(&e.resp_h),
-        hex_lower(&value_hash(&r.value)),
+        hex_lower(
+            &ctx.runtime_hash_profile()
+                .hash_value(&r.value)
+                .expect("value hash")
+        ),
     );
 
     print!("{out}");

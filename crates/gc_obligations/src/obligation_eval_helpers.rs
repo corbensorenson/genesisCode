@@ -55,7 +55,7 @@ pub(super) fn eval_modules(
     let mut out = Vec::new();
     let mut cur_base = base.clone();
     for m in modules {
-        let eval = eval_one_module(ctx, &cur_base, &m.forms, &m.entry.path, &m.abs_path)?;
+        let mut eval = eval_one_module(ctx, &cur_base, &m.forms, &m.entry.path, &m.abs_path)?;
         // Export-only merge for next modules.
         let mut exports = BTreeMap::new();
         for e in &eval.exports {
@@ -64,6 +64,7 @@ pub(super) fn eval_modules(
             }
         }
         cur_base = Env::with_bindings(&cur_base, exports);
+        eval.export_scope = Some(cur_base.clone());
         out.push(eval);
     }
     Ok(out)
@@ -118,6 +119,7 @@ pub(super) fn eval_one_module(
         env,
         defined,
         exports,
+        export_scope: None,
     })
 }
 

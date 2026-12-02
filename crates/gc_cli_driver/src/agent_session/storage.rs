@@ -1,5 +1,6 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 use serde_json::json;
@@ -8,6 +9,7 @@ use super::model::{
     SESSION_SCHEMA, SNAPSHOT_SCHEMA, SessionRecord, SnapshotFile, WorkspaceSnapshot,
 };
 use super::*;
+use crate::atomic_file::write_atomic;
 
 const MAX_SNAPSHOT_FILES: usize = 4096;
 const MAX_SNAPSHOT_BYTES: u64 = 256 * 1024 * 1024;
@@ -174,7 +176,7 @@ fn validated_snapshot_input(
             ));
         }
     }
-    let canonical = candidate.canonicalize().map_err(|error| {
+    let canonical = gc_pkg::resolve_package_path(&candidate).map_err(|error| {
         session_error(
             "session/snapshot-read",
             format!("cannot resolve snapshot input: {error}"),
@@ -191,53 +193,7 @@ fn validated_snapshot_input(
     Ok((relative, canonical))
 }
 
-fn add_manifest_closure(
-    cli: &Cli,
-    manifest_path: &Path,
-    root: &Path,
-    session: &str,
-    visited: &mut BTreeSet<PathBuf>,
-    files: &mut BTreeSet<PathBuf>,
-) -> Result<(), CliError> {
-    let canonical_manifest = manifest_path.canonicalize().map_err(|error| {
-        session_error(
-            "session/snapshot-read",
-            format!("cannot resolve snapshot manifest: {error}"),
-            session,
-        )
-    })?;
-    if !canonical_manifest.starts_with(root) {
-        return Err(session_error(
-            "session/snapshot-escape",
-            "package dependency escapes the transaction root",
-            session,
-        ));
-    }
-    if !visited.insert(canonical_manifest.clone()) {
-        return Ok(());
-    }
-    let (manifest, package_root) = crate::pkg_manifest_authority::load(cli, &canonical_manifest)
-        .map_err(|error| session_error("session/package-invalid", error, session))?;
-    files.insert(canonical_manifest);
-    for module in manifest.modules {
-        files.insert(package_root.join(module.path));
-    }
-    if let Some(caps) = manifest.caps_policy {
-        files.insert(package_root.join(caps));
-    }
-    for dependency in manifest.dependencies {
-        let candidate = package_root.join(dependency.path);
-        let dependency_manifest = if candidate.is_dir() {
-            candidate.join("package.toml")
-        } else {
-            candidate
-        };
-        add_manifest_closure(cli, &dependency_manifest, root, session, visited, files)?;
-    }
-    Ok(())
-}
-
-fn blob_identity(bytes: &[u8]) -> String {
+pub(super) fn blob_identity(bytes: &[u8]) -> String {
     let mut hasher = blake3::Hasher::new();
     hasher.update(b"GCv0.2\0agent-session-blob-v0.1\0");
     hasher.update(bytes);
@@ -253,18 +209,30 @@ fn snapshot_identity(files: &[SnapshotFile]) -> String {
 }
 
 pub(super) fn read_object(
-    paths: &SessionPaths,
+    store_root: &Path,
     blob: &str,
     expected_bytes: u64,
     session: &str,
 ) -> Result<Vec<u8>, CliError> {
-    let bytes = fs::read(paths.store_root.join("objects").join(blob)).map_err(|error| {
+    let read_error = |error| {
         session_error(
             "session/snapshot-missing",
             format!("cannot read snapshot object: {error}"),
             session,
         )
-    })?;
+    };
+    if expected_bytes > MAX_SNAPSHOT_BYTES {
+        return Err(session_error(
+            "session/snapshot-limit",
+            "snapshot object exceeds the byte limit",
+            session,
+        ));
+    }
+    let file = fs::File::open(store_root.join("objects").join(blob)).map_err(read_error)?;
+    let mut bytes = Vec::new();
+    file.take(expected_bytes + 1)
+        .read_to_end(&mut bytes)
+        .map_err(read_error)?;
     if blob_identity(&bytes) != blob || bytes.len() as u64 != expected_bytes {
         return Err(session_error(
             "session/snapshot-mismatch",
@@ -275,19 +243,107 @@ pub(super) fn read_object(
     Ok(bytes)
 }
 
-pub(super) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let parent = path.parent().ok_or_else(|| {
-        std::io::Error::new(std::io::ErrorKind::InvalidInput, "path has no parent")
-    })?;
-    fs::create_dir_all(parent)?;
-    let tmp = parent.join(format!(
-        ".{}.genesis-tmp",
-        path.file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or("file")
-    ));
-    fs::write(&tmp, bytes)?;
-    fs::rename(tmp, path)
+struct ClosureCapture<'a> {
+    root: &'a Path,
+    store_root: &'a Path,
+    session: &'a str,
+    records: BTreeMap<String, SnapshotFile>,
+    remaining: u64,
+}
+
+impl ClosureCapture<'_> {
+    fn file_limit(&self) -> CliError {
+        session_error(
+            "session/snapshot-limit",
+            format!("snapshot exceeds {MAX_SNAPSHOT_FILES} files"),
+            self.session,
+        )
+    }
+
+    fn file(&mut self, input: &Path, max_file_bytes: u64) -> Result<SnapshotFile, CliError> {
+        let (relative, path) = validated_snapshot_input(self.root, input, self.session)?;
+        let input_limit = || {
+            session_error(
+                "session/snapshot-limit",
+                format!("snapshot input exceeds its {max_file_bytes}-byte limit"),
+                self.session,
+            )
+        };
+        if let Some(record) = self.records.get(&relative) {
+            if record.bytes > max_file_bytes {
+                return Err(input_limit());
+            }
+            return Ok(record.clone());
+        }
+        if self.records.len() >= MAX_SNAPSHOT_FILES {
+            return Err(self.file_limit());
+        }
+        let read_error = |error| {
+            session_error(
+                "session/snapshot-read",
+                format!("cannot read snapshot input: {error}"),
+                self.session,
+            )
+        };
+        if !fs::symlink_metadata(&path).map_err(read_error)?.is_file() {
+            return Err(session_error(
+                "session/snapshot-file",
+                "snapshot inputs must be regular files",
+                self.session,
+            ));
+        }
+        let file = fs::File::open(&path).map_err(read_error)?;
+        let metadata = file.metadata().map_err(read_error)?;
+        if !metadata.is_file() {
+            return Err(session_error(
+                "session/snapshot-file",
+                "snapshot inputs must be regular files",
+                self.session,
+            ));
+        }
+        let byte_limit = || {
+            session_error(
+                "session/snapshot-limit",
+                format!("snapshot exceeds {MAX_SNAPSHOT_BYTES} bytes"),
+                self.session,
+            )
+        };
+        if metadata.len() > max_file_bytes {
+            return Err(input_limit());
+        }
+        if metadata.len() > self.remaining {
+            return Err(byte_limit());
+        }
+        let mut bytes = Vec::new();
+        file.take(self.remaining.min(max_file_bytes) + 1)
+            .read_to_end(&mut bytes)
+            .map_err(read_error)?;
+        let size = bytes.len() as u64;
+        if size > max_file_bytes {
+            return Err(input_limit());
+        }
+        self.remaining = self.remaining.checked_sub(size).ok_or_else(byte_limit)?;
+        let blob = blob_identity(&bytes);
+        let object = self.store_root.join("objects").join(&blob);
+        if object.exists() {
+            read_object(self.store_root, &blob, size, self.session)?;
+        } else {
+            write_atomic(&object, &bytes).map_err(|error| {
+                session_error(
+                    "session/store-write",
+                    format!("cannot persist snapshot object: {error}"),
+                    self.session,
+                )
+            })?;
+        }
+        let record = SnapshotFile {
+            path: relative.clone(),
+            blob,
+            bytes: size,
+        };
+        self.records.insert(relative, record.clone());
+        Ok(record)
+    }
 }
 
 pub(super) fn capture_snapshot(
@@ -297,82 +353,80 @@ pub(super) fn capture_snapshot(
     package_manifest: &str,
     session: &str,
 ) -> Result<WorkspaceSnapshot, CliError> {
-    let source_root = source_root.canonicalize().map_err(|error| {
+    capture_package_closure(
+        &resolved_coreform_frontend(cli)?,
+        &paths.store_root,
+        source_root,
+        package_manifest,
+        session,
+    )
+    .map(|closure| closure.snapshot)
+}
+
+pub(super) struct PackageClosure {
+    pub(super) snapshot: WorkspaceSnapshot,
+    pub(super) manifests: BTreeSet<String>,
+}
+
+pub(super) fn capture_package_closure(
+    frontend: &gc_obligations::CoreformFrontend,
+    store_root: &Path,
+    source_root: &Path,
+    package_manifest: &str,
+    session: &str,
+) -> Result<PackageClosure, CliError> {
+    let source_root = gc_pkg::resolve_package_path(source_root).map_err(|error| {
         session_error(
             "session/snapshot-read",
             format!("cannot resolve snapshot root: {error}"),
             session,
         )
     })?;
-    let mut inputs = BTreeSet::new();
-    add_manifest_closure(
-        cli,
-        &source_root.join(package_manifest),
-        &source_root,
+    let mut capture = ClosureCapture {
+        root: &source_root,
+        store_root,
         session,
-        &mut BTreeSet::new(),
-        &mut inputs,
-    )?;
-    if inputs.len() > MAX_SNAPSHOT_FILES {
-        return Err(session_error(
-            "session/snapshot-limit",
-            format!("snapshot exceeds {MAX_SNAPSHOT_FILES} files"),
-            session,
-        ));
+        records: BTreeMap::new(),
+        remaining: MAX_SNAPSHOT_BYTES,
+    };
+    // Manifest dependencies are portable, package-relative paths. Resolve each unique
+    // manifest once, and charge files shared by multiple packages only once.
+    let mut manifests = BTreeSet::from([source_root.join(package_manifest)]);
+    let mut visited = BTreeSet::new();
+    let mut manifest_paths = BTreeSet::new();
+    while let Some(path) = manifests.pop_first() {
+        if !visited.insert(path.clone()) {
+            continue;
+        }
+        let record = capture.file(&path, gc_pkg::PACKAGE_MANIFEST_SOURCE_LIMIT)?;
+        let bytes = read_object(store_root, &record.blob, record.bytes, session)?;
+        let (manifest, package_root) = gc_obligations::package_manifest_from_snapshot(
+            &path, &bytes, frontend,
+        )
+        .map_err(|error| session_error("session/package-invalid", error.to_string(), session))?;
+        manifest_paths.insert(record.path);
+        for module in &manifest.modules {
+            capture.file(&package_root.join(&module.path), MAX_SNAPSHOT_BYTES)?;
+        }
+        if let Some(caps) = manifest.caps_policy {
+            capture.file(&package_root.join(caps), MAX_SNAPSHOT_BYTES)?;
+        }
+        for dependency in manifest.dependencies {
+            let path = package_root.join(dependency.path);
+            let path = if path.is_dir() {
+                path.join("package.toml")
+            } else {
+                path
+            };
+            if !visited.contains(&path) {
+                manifests.insert(path);
+            }
+        }
+        if manifests.len() + visited.len() > MAX_SNAPSHOT_FILES {
+            return Err(capture.file_limit());
+        }
     }
-    let mut total = 0_u64;
-    let mut records = Vec::with_capacity(inputs.len());
-    for input in inputs {
-        let (relative, input) = validated_snapshot_input(&source_root, &input, session)?;
-        let metadata = fs::symlink_metadata(&input).map_err(|error| {
-            session_error(
-                "session/snapshot-read",
-                format!("cannot inspect snapshot input: {error}"),
-                session,
-            )
-        })?;
-        if metadata.file_type().is_symlink() || !metadata.is_file() {
-            return Err(session_error(
-                "session/snapshot-file",
-                "snapshot inputs must be regular, non-symlink files",
-                session,
-            ));
-        }
-        let bytes = fs::read(&input).map_err(|error| {
-            session_error(
-                "session/snapshot-read",
-                format!("cannot read snapshot input: {error}"),
-                session,
-            )
-        })?;
-        total = total.saturating_add(bytes.len() as u64);
-        if total > MAX_SNAPSHOT_BYTES {
-            return Err(session_error(
-                "session/snapshot-limit",
-                format!("snapshot exceeds {MAX_SNAPSHOT_BYTES} bytes"),
-                session,
-            ));
-        }
-        let blob = blob_identity(&bytes);
-        let object = paths.store_root.join("objects").join(&blob);
-        if object.exists() {
-            read_object(paths, &blob, bytes.len() as u64, session)?;
-        } else {
-            write_atomic(&object, &bytes).map_err(|error| {
-                session_error(
-                    "session/store-write",
-                    format!("cannot persist snapshot object: {error}"),
-                    session,
-                )
-            })?;
-        }
-        records.push(SnapshotFile {
-            path: relative,
-            blob,
-            bytes: bytes.len() as u64,
-        });
-    }
-    records.sort_by(|left, right| left.path.cmp(&right.path));
+    let records = capture.records.into_values().collect::<Vec<_>>();
     let identity = snapshot_identity(&records);
     let snapshot = WorkspaceSnapshot {
         schema: SNAPSHOT_SCHEMA.to_string(),
@@ -390,8 +444,7 @@ pub(super) fn capture_snapshot(
         })?)
     );
     write_atomic(
-        &paths
-            .store_root
+        &store_root
             .join("snapshots")
             .join(format!("{identity}.json")),
         encoded.as_bytes(),
@@ -403,7 +456,10 @@ pub(super) fn capture_snapshot(
             session,
         )
     })?;
-    Ok(snapshot)
+    Ok(PackageClosure {
+        snapshot,
+        manifests: manifest_paths,
+    })
 }
 
 pub(super) fn load_snapshot(
@@ -468,7 +524,7 @@ pub(super) fn load_snapshot(
 }
 
 pub(super) fn materialize_snapshot(
-    paths: &SessionPaths,
+    store_root: &Path,
     snapshot: &WorkspaceSnapshot,
     destination: &Path,
     session: &str,
@@ -497,7 +553,7 @@ pub(super) fn materialize_snapshot(
                 session,
             ));
         }
-        let bytes = read_object(paths, &file.blob, file.bytes, session)?;
+        let bytes = read_object(store_root, &file.blob, file.bytes, session)?;
         write_atomic(&destination.join(&file.path), &bytes).map_err(|error| {
             session_error(
                 "session/workspace-write",

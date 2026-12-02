@@ -25,7 +25,7 @@ pub(crate) fn build_pkg_ai_report(
             out_dir,
         } => Some(build_build_report(caps, pkg, target, out_dir, value)),
         PkgCmd::SelfOptimize { pkg, dry_run, .. } => {
-            Some(build_self_optimize_report(value, caps, pkg, *dry_run))
+            Some(build_self_optimize_report(value, caps, pkg, *dry_run, None))
         }
         PkgCmd::Install {
             lock,
@@ -148,11 +148,12 @@ fn build_remove_report(caps: &Path, name: &str, lock: &Path, value: &Value) -> s
     })
 }
 
-fn build_self_optimize_report(
+pub(crate) fn build_self_optimize_report(
     value: &Value,
     caps: &Path,
     pkg: &Path,
     dry_run: bool,
+    preview_store: Option<&Path>,
 ) -> serde_json::Value {
     let promoted = map_get_bool(value, ":promoted").unwrap_or(false);
     let promotable = map_get_bool(value, ":promotable").unwrap_or(false);
@@ -161,36 +162,59 @@ fn build_self_optimize_report(
     let translation_artifact = map_get_str(value, ":translation-artifact");
     let report_artifact = map_get_str(value, ":report-artifact");
 
+    let report_path = preview_store
+        .zip(report_artifact.as_ref())
+        .map(|(dir, hash)| dir.join(hash));
+    let shell_path = |path: &Path| format!("'{}'", path.to_string_lossy().replace('\'', "'\\''"));
+    let rerun = format!(
+        "genesis gcpm --caps {} self-optimize --pkg {}{}",
+        shell_path(caps),
+        shell_path(pkg),
+        if dry_run { " --dry-run" } else { "" }
+    );
+    let show_report = match (&report_path, &report_artifact) {
+        (Some(path), _) => format!("genesis parse {}", shell_path(path)),
+        (_, Some(hash)) => format!(
+            "genesis store --caps {} get {} --out self-optimize-report.gc",
+            shell_path(caps),
+            hash
+        ),
+        _ => rerun.clone(),
+    };
+
     serde_json::json!({
         "schema": "genesis/pkg-self-optimize-report-v0.1",
         "workflow": "self-optimize",
         "pkg": pkg.display().to_string(),
         "dry_run": dry_run,
+        "preview_store": preview_store,
         "proposed_count": proposed_count,
         "promotable": promotable,
         "promoted": promoted,
         "acceptance_artifact": acceptance_artifact,
         "translation_artifact": translation_artifact,
         "report_artifact": report_artifact,
-        "why": if promoted {
+        "why": if proposed_count == 0 {
+            "the optimizer proposed no changes"
+        } else if promoted {
             "promoted optimized module rewrites after translation-validation and obligation success"
         } else if promotable {
             "candidate rewrites are promotable but were not applied (dry-run)"
+        } else if dry_run {
+            "candidate validation failed in the private preview"
         } else {
             "candidate rewrites failed obligation gate and were rolled back"
         },
         "fix_options": [
             {
                 "id": "show-report",
-                "command": report_artifact
-                    .as_ref()
-                    .map(|h| format!("genesis store --caps {} get {} --out self-optimize-report.gc", caps.display(), h))
-                    .unwrap_or_else(|| "genesis gcpm self-optimize --pkg package.toml".to_string()),
+                "path": report_path,
+                "command": show_report,
                 "why": "inspect deterministic self-optimization evidence/proof payload"
             },
             {
                 "id": "rerun",
-                "command": format!("genesis gcpm --caps {} self-optimize --pkg {}", caps.display(), pkg.display()),
+                "command": rerun,
                 "why": "retry optimization promotion with current package state"
             }
         ]

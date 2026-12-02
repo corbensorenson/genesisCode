@@ -3,8 +3,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::Duration;
 
-use gc_coreform::{Term, TermOrdKey, hash_term};
-use gc_kernel::{Apply, EvalCtx, Value, eval_term, value_hash};
+use gc_coreform::{Term, TermOrdKey};
+use gc_kernel::{Apply, EvalCtx, Value, eval_term};
 use gc_prelude::build_prelude;
 use num_bigint::BigInt;
 use num_traits::ToPrimitive;
@@ -60,7 +60,6 @@ fn execute_task_eval(
     let mut ctx = EvalCtx::new();
     let prelude = build_prelude(&mut ctx);
     let env = prelude.env;
-    let expr_hash = hash_term(&expr);
 
     let mut current = match eval_term(&mut ctx, &env, &expr) {
         Ok(v) => v,
@@ -105,12 +104,11 @@ fn execute_task_eval(
         };
     }
 
-    resolve_task_value(current, expr_hash, cancel_flag, policy, &mut ctx)
+    resolve_task_value(current, cancel_flag, policy, &mut ctx)
 }
 
 fn resolve_task_value(
     mut current: Value,
-    expr_hash: [u8; 32],
     cancel_flag: &AtomicBool,
     policy: &CapsPolicy,
     ctx: &mut EvalCtx,
@@ -121,16 +119,20 @@ fn resolve_task_value(
         }
         match current {
             Value::EffectProgram(_) => {
-                let program_hash = value_hash(&current);
+                let program_hash = match ctx.runtime_hash_profile().hash_value(&current) {
+                    Ok(hash) => hash,
+                    Err(error) => {
+                        return TaskOutcome::Failed(task_program_error(
+                            0,
+                            format!("task program identity: {error}"),
+                        ));
+                    }
+                };
                 let out = run(
                     ctx,
                     policy,
                     current,
-                    if program_hash == [0u8; 32] {
-                        expr_hash
-                    } else {
-                        program_hash
-                    },
+                    program_hash,
                     "gc_effects-task".to_string(),
                 );
                 let run_out = match out {

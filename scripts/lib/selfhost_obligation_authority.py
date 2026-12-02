@@ -448,8 +448,11 @@ def static_check(root: Path, profile):
         fail("stage1 authority production dispatch drift")
     if types_api.count("obligation_coverage(CoverageRunArgs {") != 3:
         fail("coverage authority production dispatch drift")
-    if types_api.count("obligation_translation_validation(") != 1:
-        fail("translation authority production dispatch drift")
+    if (
+        types_api.count("obligation_translation_validation(") != 1
+        or types_api.count("validate_proposed_translation(") != 1
+    ):
+        fail("translation authority standalone or proposal dispatch drift")
     if types_api.count(
         "obligation_gfx_api_stability(&store, &manifest, &modules, &frontend, limits)"
     ) != 1:
@@ -551,8 +554,22 @@ def static_check(root: Path, profile):
         fail("stage1 authority invocation drift")
     if coverage_host.count("evaluate_coverage_obligation_with_authority(") != 1:
         fail("coverage authority invocation drift")
-    if translation_host.count("evaluate_translation_obligation_with_authority(") != 2:
-        fail("translation authority invocation drift")
+    standalone, separator, proposed = translation_host.partition(
+        "pub(super) fn validate_proposed_translation("
+    )
+    if (
+        not separator
+        or standalone.count("evaluate_translation_obligation_with_authority(") != 2
+        or proposed.count("evaluate_translation_obligation_with_authority(") != 1
+    ):
+        fail("translation authority standalone or proposal invocation drift")
+    for token in (
+        "load_modules(&original_dir, &original.modules, frontend, limits)?",
+        "if pairs.is_empty() || &pairs != changed_modules",
+        "original_tests: original_tests",
+    ):
+        if token not in proposed:
+            fail(f"translation proposal lost the captured baseline: {token}")
     if "store.put_term(" in translation_host:
         fail("reachable host translation report persistence restored")
     for token in (

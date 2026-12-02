@@ -95,6 +95,8 @@ wasmtime --dir . target/wasm32-wasip1/release/genesis_wasi.wasm --help
 wasmtime --dir . target/wasm32-wasip1/release/genesis_wasi.wasm fmt tests/spec/coreform/app_sugar.in.gc --check
 ```
 
+For a package preview, grant a writable scratch directory outside the package. With sibling directories `project/` and `scratch/` under the same preopen, pass `--env TMPDIR=scratch` to Wasmtime and `--pkg project/package.toml --dry-run` to `gcpm self-optimize`. The reported evidence and log paths use the guest filesystem namespace.
+
 ## Smoke / Equivalence
 
 Run the deterministic smoke test, which asserts equivalence with the native `genesis` CLI:

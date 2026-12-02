@@ -124,20 +124,15 @@ fn wasi_vcs_diff_then_apply_roundtrips_snapshot_bytes() {
             .eval(&to_h)
     );
 
-    let patch_path = dir.join("delta.patch");
+    let patch_file = "delta.patch";
+    let patch_path = dir.join(patch_file);
     let patch_h = String::from_utf8(
         cargo_bin_cmd!("genesis_wasi")
             .current_dir(dir)
             .args(["vcs", "--caps"])
             .arg(&caps)
             .args([
-                "diff",
-                "--base",
-                &base_h,
-                "--to",
-                &to_h,
-                "--out",
-                patch_path.to_str().unwrap(),
+                "diff", "--base", &base_h, "--to", &to_h, "--out", patch_file,
             ])
             .assert()
             .success()
@@ -165,7 +160,8 @@ fn wasi_vcs_diff_then_apply_roundtrips_snapshot_bytes() {
         .success()
         .stdout(format!("{patch_h}\n"));
 
-    let out_snap_path = dir.join("out-snap.gc");
+    let snapshot_file = "out-snap.gc";
+    let out_snap_path = dir.join(snapshot_file);
     let got_h = String::from_utf8(
         cargo_bin_cmd!("genesis_wasi")
             .current_dir(dir)
@@ -178,7 +174,7 @@ fn wasi_vcs_diff_then_apply_roundtrips_snapshot_bytes() {
                 "--patch",
                 &patch_h,
                 "--out",
-                out_snap_path.to_str().unwrap(),
+                snapshot_file,
             ])
             .assert()
             .success()
@@ -190,7 +186,17 @@ fn wasi_vcs_diff_then_apply_roundtrips_snapshot_bytes() {
     .trim()
     .to_string();
     assert_eq!(got_h, to_h);
-    assert!(out_snap_path.exists());
+    let expected = cargo_bin_cmd!("genesis_wasi")
+        .current_dir(dir)
+        .args(["store", "--caps"])
+        .arg(&caps)
+        .args(["get", &to_h])
+        .assert()
+        .success();
+    assert_eq!(
+        fs::read(out_snap_path).unwrap(),
+        expected.get_output().stdout.strip_suffix(b"\n").unwrap()
+    );
 }
 
 #[test]

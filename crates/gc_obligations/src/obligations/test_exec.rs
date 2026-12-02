@@ -42,7 +42,7 @@ fn run_test_batch_with_frontend(
     pkg_dir: &Path,
     manifest: &PackageManifest,
     modules: &[LoadedModule],
-    caps: &CapsPolicy,
+    caps: Option<&CapsPolicy>,
     limits: KernelLimits,
     frontend: &CoreformFrontend,
     batch: Vec<(usize, TestId)>,
@@ -80,7 +80,7 @@ fn run_tests_with_frontend(
     pkg_dir: &Path,
     manifest: &PackageManifest,
     modules: &[LoadedModule],
-    caps: &CapsPolicy,
+    caps: Option<&CapsPolicy>,
     limits: KernelLimits,
     frontend: &CoreformFrontend,
 ) -> Result<Vec<TestRun>, ObligationError> {
@@ -130,7 +130,6 @@ fn run_tests_with_frontend(
     let pkg_dir = pkg_dir.to_path_buf();
     let manifest = manifest.clone();
     let modules = modules.to_vec();
-    let caps = caps.clone();
     let frontend = frontend.clone();
     let mut worker_results: Vec<Vec<(usize, TestRun)>> = Vec::new();
     std::thread::scope(|scope| -> Result<(), ObligationError> {
@@ -142,11 +141,10 @@ fn run_tests_with_frontend(
             let pkg_dir = pkg_dir.clone();
             let manifest = manifest.clone();
             let modules = modules.clone();
-            let caps = caps.clone();
             let frontend = frontend.clone();
             handles.push(scope.spawn(move || {
                 run_test_batch_with_frontend(
-                    &pkg_dir, &manifest, &modules, &caps, limits, &frontend, batch,
+                    &pkg_dir, &manifest, &modules, caps, limits, &frontend, batch,
                 )
             }));
         }
@@ -191,7 +189,7 @@ fn run_tests_with_frontend(
 fn run_test_from_package(
     ctx: &mut EvalCtx,
     pkg: &PackageEval,
-    caps: &CapsPolicy,
+    caps: Option<&CapsPolicy>,
     id: TestId,
 ) -> Result<TestRun, ObligationError> {
     let suite_v = pkg.lookup_any(&id.suite_sym).ok_or_else(|| {
@@ -216,13 +214,33 @@ fn run_test_from_package(
         .apply(ctx, Value::data(Term::Nil))
         .map_err(|e| ObligationError::Test(format!("test apply failed: {e}")))?;
 
+    let profile = ctx.runtime_hash_profile();
+    let hash = |value: &Value| {
+        profile
+            .hash_value(value)
+            .map_err(|e| ObligationError::Test(format!("test runtime identity: {e}")))
+    };
     let (final_value, effect_log) = match value {
-        Value::EffectProgram(_) => {
-            let prog_h = value_hash(&value);
+        Value::EffectProgram(ref program) => {
+            let prog_h = hash(&value)?;
             let toolchain = format!("genesis {}", env!("CARGO_PKG_VERSION"));
-            let r = gc_effects::run(ctx, caps, value, prog_h, toolchain)
+            let empty;
+            let policy = match caps {
+                Some(policy) => policy,
+                None if matches!(program.as_ref(), gc_kernel::EffectProgram::Pure(_)) => {
+                    empty = CapsPolicy::empty();
+                    &empty
+                }
+                None => {
+                    return Err(ObligationError::Test(format!(
+                        "preview requires an isolated host observation for {} / {}",
+                        id.suite_sym, id.test_name
+                    )));
+                }
+            };
+            let run = gc_effects::run(ctx, policy, value, prog_h, toolchain)
                 .map_err(|e| ObligationError::Test(format!("effect run failed: {e}")))?;
-            (r.value, Some(r.log))
+            (run.value, Some(run.log))
         }
         other => (other, None),
     };
@@ -240,8 +258,10 @@ fn run_test_from_package(
         .protocol
         .is_some_and(|p| matches!(final_value, Value::Sealed { token, .. } if token == p.error));
 
-    let fv_hash = value_hash(&final_value);
-    let expected_hash = expect.map(|expected| value_hash(&Value::data(expected)));
+    let fv_hash = hash(&final_value)?;
+    let expected_hash = expect
+        .map(|expected| hash(&Value::data(expected)))
+        .transpose()?;
     Ok(TestRun {
         id,
         sealed_error: is_error,
@@ -254,34 +274,34 @@ fn run_test_from_package(
     })
 }
 
-fn run_one_test(
-    pkg_dir: &Path,
-    manifest: &PackageManifest,
-    modules: &[LoadedModule],
-    caps: &CapsPolicy,
-    id: TestId,
-    limits: KernelLimits,
-) -> Result<TestRun, ObligationError> {
-    run_one_test_with_frontend(
-        pkg_dir,
-        manifest,
-        modules,
-        caps,
-        id,
-        limits,
-        &default_coreform_frontend(),
-    )
-}
-
 fn run_one_test_with_frontend(
     pkg_dir: &Path,
     manifest: &PackageManifest,
     modules: &[LoadedModule],
-    caps: &CapsPolicy,
+    caps: Option<&CapsPolicy>,
     id: TestId,
     limits: KernelLimits,
     frontend: &CoreformFrontend,
 ) -> Result<TestRun, ObligationError> {
+    let (run, _) =
+        observe_test_with_frontend(pkg_dir, manifest, modules, caps, id, limits, frontend, None)?;
+    Ok(run)
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "retain one isolated test execution path"
+)]
+fn observe_test_with_frontend(
+    pkg_dir: &Path,
+    manifest: &PackageManifest,
+    modules: &[LoadedModule],
+    caps: Option<&CapsPolicy>,
+    id: TestId,
+    limits: KernelLimits,
+    frontend: &CoreformFrontend,
+    tracked: Option<&BTreeSet<String>>,
+) -> Result<(TestRun, BTreeSet<String>), ObligationError> {
     let mut ctx = mk_eval_ctx(limits);
     let prelude = build_prelude(&mut ctx);
     let mut base = prelude.env;
@@ -300,7 +320,16 @@ fn run_one_test_with_frontend(
     let evals = eval_modules(&mut ctx, &base, modules)?;
     let pkg = PackageEval::from_modules(base, evals)?;
     ctx.reset_counters();
-    run_test_from_package(&mut ctx, &pkg, caps, id)
+    if let Some(symbols) = tracked {
+        ctx.enable_binding_coverage(pkg.binding_scopes(symbols));
+    }
+    let run = run_test_from_package(&mut ctx, &pkg, caps, id)?;
+    let hits = ctx
+        .coverage_hits()
+        .into_iter()
+        .flat_map(|hits| hits.keys().cloned())
+        .collect();
+    Ok((run, hits))
 }
 
 fn eval_package_once(

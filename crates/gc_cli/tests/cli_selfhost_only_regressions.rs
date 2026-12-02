@@ -602,5 +602,93 @@ allow = ["core/pkg::init"]
         ])
         .assert()
         .failure()
-        .code(10);
+        .code(10)
+        .stdout(predicate::str::contains(
+            "legacy high-level op `core/pkg::init` is retired; use `core/pkg-low::init`",
+        ));
+}
+
+#[test]
+fn retired_policy_names_fail_before_pure_run_and_preserve_replay_log() {
+    let dir = tempdir().unwrap();
+    let artifact = build_selfhost_artifact(dir.path());
+    let file = dir.path().join("pure.gc");
+    std::fs::write(&file, "(core/effect::pure 1)\n").unwrap();
+    let caps = dir.path().join("caps.toml");
+    let log = dir.path().join("pure.gclog");
+    std::fs::write(
+        &caps,
+        "allow = [\"core/pkg-low::init\", \"core/gpk-low::import\", \"core/gc-low::pin\", \"core/vcs-low::diff\", \"core/pkg::custom\", \"core/pkg::init-extra\"]\n",
+    )
+    .unwrap();
+    cargo_bin_cmd!("genesis")
+        .timeout(std::time::Duration::from_secs(30))
+        .args([
+            "--json",
+            "--selfhost-artifact",
+            artifact.to_str().unwrap(),
+            "run",
+            file.to_str().unwrap(),
+            "--engine",
+            "selfhost",
+            "--caps",
+            caps.to_str().unwrap(),
+            "--log",
+            log.to_str().unwrap(),
+        ])
+        .assert()
+        .success();
+    let valid_log = std::fs::read(&log).unwrap();
+    for (old, replacement) in [
+        ("core/pkg::init", "core/pkg-low::init"),
+        ("core/gpk::import", "core/gpk-low::import"),
+        ("core/gc::pin", "core/gc-low::pin"),
+        ("core/vcs::diff", "core/vcs-low::diff"),
+    ] {
+        for source in [
+            format!("allow = [\"sys/time::now\", \"{old}\"]\n"),
+            format!("allow = []\n[op.\"{old}\"]\nallow = true\n"),
+            format!("allow = []\n[op.\"{old}\"]\nallow = false\n"),
+        ] {
+            std::fs::write(&caps, source).unwrap();
+            cargo_bin_cmd!("genesis")
+                .timeout(std::time::Duration::from_secs(30))
+                .args([
+                    "--json",
+                    "--selfhost-artifact",
+                    artifact.to_str().unwrap(),
+                    "run",
+                    file.to_str().unwrap(),
+                    "--engine",
+                    "selfhost",
+                    "--caps",
+                    caps.to_str().unwrap(),
+                    "--log",
+                    log.to_str().unwrap(),
+                ])
+                .assert()
+                .failure()
+                .code(10)
+                .stdout(predicate::str::contains(format!(
+                    "legacy high-level op `{old}` is retired; use `{replacement}`"
+                )));
+            assert_eq!(std::fs::read(&log).unwrap(), valid_log);
+        }
+    }
+    cargo_bin_cmd!("genesis")
+        .timeout(std::time::Duration::from_secs(30))
+        .args([
+            "--json",
+            "--selfhost-artifact",
+            artifact.to_str().unwrap(),
+            "replay",
+            file.to_str().unwrap(),
+            "--engine",
+            "selfhost",
+            "--log",
+            log.to_str().unwrap(),
+        ])
+        .assert()
+        .success();
+    assert_eq!(std::fs::read(&log).unwrap(), valid_log);
 }

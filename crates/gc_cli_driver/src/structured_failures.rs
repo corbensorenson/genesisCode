@@ -407,6 +407,10 @@ pub(super) fn optimize_context(
             FailureContext::new("build", "stage1-gate", operation)
                 .fact("obligation", outcome.gate_report.obligation.clone())
                 .fact("errors", json!(outcome.gate_report.errors))
+                .fact(
+                    "resource_exhaustion",
+                    outcome.gate_report.resource_exhaustion_json(),
+                )
                 .into_value()
         }
         gc_opt::OptimizeCommandError::Stage2Gate(report) => {

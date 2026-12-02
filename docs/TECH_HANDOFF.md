@@ -3,7 +3,7 @@
 
 > **Status (2026-08-03): historical architecture reference, not current execution authority.** This document records the original v0.2 implementation plan and still contains useful kernel, Prelude, effect, format, and module-boundary rationale. Its day-zero milestones, proposed repository layout, agent template, and task ordering describe the project at inception and must not be used to infer current completion or priority.
 >
-> Start with root `AGENTS.md` for the working agreement, `ROADMAP.md` for canonical strategy and task dependencies, `upgrade_plan.md` for active defects, `docs/spec/TEST_EXECUTION_PROFILES_v0.1.md` for governed checks, and `docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json` for the generated execution graph. Query the bounded current slice with `python3 scripts/lib/roadmap_execution_manifest.py --slice`. Normative current behavior lives in the versioned authorities indexed by `docs/INDEX.md`; where this handoff conflicts with them, the current authority wins.
+> Start with root `AGENTS.md` for the working agreement, `ROADMAP.md` for canonical strategy, task dependencies and active defects, `docs/spec/TEST_EXECUTION_PROFILES_v0.1.md` for governed checks, and `docs/program/ROADMAP_EXECUTION_MANIFEST_v0.1.json` for the generated execution graph. Query the bounded current slice with `python3 scripts/lib/roadmap_execution_manifest.py --slice`. Normative current behavior lives in the versioned authorities indexed by `docs/INDEX.md`; where this handoff conflicts with them, the current authority wins.
 
 The original handoff follows unchanged except for this status framing so its design history remains reviewable.
 

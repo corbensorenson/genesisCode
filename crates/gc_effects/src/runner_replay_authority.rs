@@ -1,12 +1,11 @@
 use std::path::Path;
 
-use gc_coreform::hash_term;
-use gc_kernel::{Apply, EffectProgram, EvalCtx, Value, value_hash};
+use gc_kernel::{Apply, EffectProgram, EffectRequest, EvalCtx, Value};
 use gc_prelude::SelfhostBootstrapMode;
 
-use super::runner_response_budget::{hash_request, resp_from_log, unseal_effect_request};
+use super::runner_response_budget::{resp_from_log, unseal_effect_request};
 use crate::error::EffectsError;
-use crate::log::EffectLog;
+use crate::log::{EffectLog, EffectLogEntry};
 use crate::replay_authority::{ExpectedReplayObservation, ReplayAuthority, ReplayDecision};
 use crate::store::ArtifactStore;
 
@@ -23,9 +22,38 @@ pub fn replay_with_selfhost_authority(
     bootstrap_mode: SelfhostBootstrapMode,
     artifact: Option<&Path>,
 ) -> Result<Value, EffectsError> {
+    replay_observing(
+        ctx,
+        program,
+        log,
+        ReplayInputs {
+            store,
+            expected_program_hash,
+            bootstrap_mode,
+            artifact,
+        },
+        |_, _, _| Ok(()),
+    )
+}
+
+pub(super) struct ReplayInputs<'a> {
+    pub(super) store: Option<&'a ArtifactStore>,
+    pub(super) expected_program_hash: [u8; 32],
+    pub(super) bootstrap_mode: SelfhostBootstrapMode,
+    pub(super) artifact: Option<&'a Path>,
+}
+
+pub(super) fn replay_observing(
+    ctx: &mut EvalCtx,
+    program: Value,
+    log: &EffectLog,
+    inputs: ReplayInputs<'_>,
+    mut observe: impl FnMut(&EffectRequest, &EffectLogEntry, &Value) -> Result<(), EffectsError>,
+) -> Result<Value, EffectsError> {
     let proto = ctx.protocol.ok_or(EffectsError::MissingProtocol)?;
-    let mut authority = ReplayAuthority::load(bootstrap_mode, artifact)?;
-    require_accept(authority.header(expected_program_hash, log.program_hash)?)?;
+    let hash_profile = log.replay_hash_profile(ctx.runtime_hash_profile())?;
+    let mut authority = ReplayAuthority::load(inputs.bootstrap_mode, inputs.artifact)?;
+    require_accept(authority.header(inputs.expected_program_hash, log.program_hash)?)?;
 
     let mut cur = program;
     let mut idx: usize = 0;
@@ -39,22 +67,14 @@ pub fn replay_with_selfhost_authority(
                 return Ok((*value.as_ref()).clone());
             }
             EffectProgram::Perform { request } => {
-                let (effect_request, sealed_token) =
-                    unseal_effect_request(request.as_ref(), proto.effect)?;
-                if sealed_token != proto.effect {
-                    return Err(EffectsError::BadEffectSeal);
-                }
-
-                let payload_hash = hash_term(&effect_request.payload);
-                let continuation_hash = value_hash(&effect_request.k);
-                let request_hash =
-                    hash_request(&effect_request.op, payload_hash, continuation_hash);
+                let effect_request = unseal_effect_request(request.as_ref(), proto.effect)?;
+                let hashes = hash_profile.hash_request(effect_request)?;
                 let expected = ExpectedReplayObservation {
                     op: &effect_request.op,
                     payload: &effect_request.payload,
-                    payload_hash,
-                    continuation_hash,
-                    request_hash,
+                    payload_hash: hashes.payload,
+                    continuation_hash: hashes.continuation,
+                    request_hash: hashes.request,
                 };
 
                 let Some(entry) = log.entries.get(idx) else {
@@ -64,7 +84,7 @@ pub fn replay_with_selfhost_authority(
                     ));
                 };
 
-                let response = match resp_from_log(&entry.resp, store, proto.error) {
+                let response = match resp_from_log(&entry.resp, inputs.store, proto.error) {
                     Ok(response) => response,
                     Err(load_error) => {
                         const MESSAGE: &str =
@@ -81,7 +101,7 @@ pub fn replay_with_selfhost_authority(
                         )));
                     }
                 };
-                let response_hash = value_hash(&response);
+                let response_hash = hash_profile.hash_value(&response)?;
                 require_accept(authority.entry(
                     idx,
                     log.version,
@@ -90,6 +110,7 @@ pub fn replay_with_selfhost_authority(
                     &response,
                     response_hash,
                 )?)?;
+                observe(effect_request, entry, &response)?;
 
                 let continuation = (*effect_request.k).clone();
                 let next = continuation.apply(ctx, response)?;
