@@ -32,8 +32,8 @@ EXPECTED_STABLE_IDS = {
 EXPECTED_CANDIDATES = {
     "language-profile": "genesis/language-profile/v0.2",
     "coreform": "genesis/coreform/v0.2",
-    "value-effect-hash": "genesis/runtime-value-hash/v0.3",
-    "effect-log": "genesis/effect-log/v4",
+    "value-effect-hash": "genesis/runtime-value-hash/v0.4",
+    "effect-log": "genesis/effect-log/v5",
     "evidence": "genesis/evidence-profile/v0.1",
     "package": "genesis/package-profile/v0.2",
     "patch": "genesis/patch-profile/v0.2",

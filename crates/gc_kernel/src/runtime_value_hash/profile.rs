@@ -1,4 +1,6 @@
-use super::{RuntimeValueHashLimits, runtime_value_hash};
+use gc_coreform::HASH_DOMAIN_PREFIX;
+
+use super::{LOG_LIMITS, RuntimeValueHashLimits, runtime_value_graph_hash, runtime_value_hash};
 use crate::{
     EvalCtx, KernelError, RuntimeTermHashLimits, Term, Value, runtime_term_hash, value_hash,
 };
@@ -8,26 +10,33 @@ use crate::{
 pub enum RuntimeHashProfile {
     LegacyV02,
     StructuralV03(RuntimeValueHashLimits),
+    StructuralV04(RuntimeValueHashLimits),
 }
 
 impl RuntimeHashProfile {
-    pub const CURRENT: Self = Self::StructuralV03(RuntimeValueHashLimits {
-        max_nodes: 1 << 20,
-        max_encoded_bytes: 64 << 20,
-        max_pending_frames: 1 << 16,
-    });
+    pub const V03: Self = Self::StructuralV03(LOG_LIMITS);
+    pub const CURRENT: Self = Self::StructuralV04(LOG_LIMITS);
+
+    pub fn domain_prefix(self) -> &'static [u8] {
+        match self {
+            Self::LegacyV02 => HASH_DOMAIN_PREFIX,
+            Self::StructuralV03(_) => b"GCvalue-v0.3\0",
+            Self::StructuralV04(_) => b"GCvalue-v0.4\0",
+        }
+    }
 
     pub fn hash_value(self, value: &Value) -> Result<[u8; 32], KernelError> {
         match self {
             Self::LegacyV02 => Ok(value_hash(value)),
             Self::StructuralV03(limits) => runtime_value_hash(value, limits),
+            Self::StructuralV04(limits) => runtime_value_graph_hash(value, limits),
         }
     }
 
     pub fn hash_term(self, term: &Term) -> Result<[u8; 32], KernelError> {
         match self {
             Self::LegacyV02 => Ok(gc_coreform::hash_term(term)),
-            Self::StructuralV03(limits) => runtime_term_hash(
+            Self::StructuralV03(limits) | Self::StructuralV04(limits) => runtime_term_hash(
                 term,
                 RuntimeTermHashLimits {
                     max_nodes: limits.max_nodes,

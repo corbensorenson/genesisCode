@@ -523,8 +523,8 @@ log migration, cross-host qualification, or independent release acceptance.
 
 The explicit library profile `genesis/runtime-value-hash/v0.3` uses
 `gc_kernel::runtime_value_hash`. It binds runtime values, closure captures,
-and effect continuations. The current runtime and effect log writer use this
-profile. Version 3 replay selects the legacy identity profile.
+and effect continuations. Version 4 replay uses this active-path profile.
+Version 3 replay selects the legacy identity profile.
 
 The input to BLAKE3 begins with `GCvalue-v0.3\0value\0`. A string field is its
 UTF-8 byte length followed by its exact bytes. Counts, lengths, seal IDs and
@@ -570,9 +570,9 @@ over the shape ID, the prototype's stored contract ID or `nil\0`, and the
 structural value digests of the handler and metadata, in that order. Each
 input digest uses the selected profile's bounds and returns its typed error
 on exhaustion. The shape ID identifies the override shape, and the built-in
-`core/contract::genesis` retains its fixed bootstrap identity. The default
-library context selects `LegacyV02`. Recording and replay select their context
-profiles before evaluating the program and its continuations.
+`core/contract::genesis` retains its fixed bootstrap identity. Replay selects
+the matching archived context profile before evaluating the program and its
+continuations.
 
 `RuntimeValueHashLimits` supplies node, encoded-byte and pending-frame ceilings
 for the complete operation. The value and nested term encodings share the node
@@ -583,16 +583,36 @@ cloning or hashing their payloads. A limit excess returns the same explicit
 typed resource error as the runtime-term codec. Exhaustion neither publishes a
 partial digest nor selects another profile.
 
-### Effect log version 4
+### Structural live-cell graph identity v0.4
 
-The writer emits `:version 4` with the required string field
-`:value-hash-profile "genesis/runtime-value-hash/v0.3"`. Version 2 and 3
-headers reject that field. The version 4 request payload uses the bounded
-runtime-term digest. Its continuation and reconstructed response use the
-structural runtime-value digest. The request digest uses BLAKE3 over
-`GCvalue-v0.3\0effect-req\0`, the operation's UTF-8 byte length as a 64-bit
+The current profile `genesis/runtime-value-hash/v0.4` starts with
+`GCvalue-v0.4\0value\0` and uses the tag and term encodings above. The live-cell
+table lasts for the entire traversal. On first encounter, a live cell gets the
+next ordinal starting from zero. Mode 2, octet 1 introduces that cell's
+current value. Mode 2, octet 0 followed by its ordinal references a previously
+introduced cell. References remain valid after the cell's value finishes,
+including in sibling branches of the graph.
+
+Two references to the same mutable cell retain their alias relation. Equal
+values in distinct mutable cells represent distinct cells that may later
+diverge. Addresses are lookup keys only. Canonical traversal order assigns the
+ordinals. Frozen lexical captures and immutable values still encode by value.
+Each live-cell edge consumes a node, and the first edge also schedules the
+cell's value. The table stores at most one entry per charged node. Contract
+construction uses the same fields as above under `GCvalue-v0.4\0contract\0`.
+
+### Effect log versions 4 and 5
+
+The writer emits `:version 5` with the required string field
+`:value-hash-profile "genesis/runtime-value-hash/v0.4"`. Version 4 pairs only
+with `"genesis/runtime-value-hash/v0.3"`. Versions 2 and 3 reject that field.
+Both structural profiles use the bounded runtime-term digest for the request
+payload and their respective value digest for the continuation and response.
+The version 5 request digest uses BLAKE3 over `GCvalue-v0.4\0effect-req\0`,
+the operation's UTF-8 byte length as a 64-bit
 little-endian integer, the operation bytes, the payload digest, and the
-continuation digest. The operation name and payload remain subject to
+continuation digest. Version 4 uses the same fields under
+`GCvalue-v0.3\0effect-req\0`. The operation name and payload remain subject to
 canonical CoreForm admission for dispatch and log serialization.
 
 Each structural hash traversal is limited to 1,048,576 nodes, 67,108,864

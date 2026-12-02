@@ -8,7 +8,7 @@
     "test": "exact-two-sided-mcnemar-binomial-v0.1",
     "unsupportedPairwiseDecimalRanksAllowed": false
   },
-  "contentIdentitySha256": "f94a9f5d47f6ba86d9b5891bb0da1b6a3f7329df1f84f77ab9d7c77da79e75d0",
+  "contentIdentitySha256": "df1f4a6139a06bbb310d93460cea41dd7b8d240576e1490fdf947d55739f63af",
   "intervals": {
     "confidenceBasisPoints": 9500,
     "pairedEffect": "newcombe-wilson-risk-difference-v0.1",
@@ -70,7 +70,7 @@
   "status": "predeclared",
   "taskBenchmark": {
     "id": "GC-AGENT-TASK-BENCHMARK-v0.1",
-    "identitySha256": "92874273ca25abebd7115a3b24f1610186b1d72aab54c735488b67bd610b3dfa",
+    "identitySha256": "164cca32efcfce6e9555932e3b57885be952604d47899509b7b28f951b7498cb",
     "independentLineages": 9,
     "repeatedConditions": 27
   },

@@ -191,7 +191,7 @@ fn runtime_steps_effect_program_and_resumes_with_data() {
     let profile = rt.ctx.runtime_hash_profile();
     let expected_payload_h = profile.hash_term(&Term::Nil).unwrap();
     let expected_cont_h = profile.hash_value(&pending_k).unwrap();
-    let mut request_bytes = b"GCvalue-v0.3\0effect-req\0".to_vec();
+    let mut request_bytes = b"GCvalue-v0.4\0effect-req\0".to_vec();
     request_bytes.extend_from_slice(&13_u64.to_le_bytes());
     request_bytes.extend_from_slice(b"sys/time::now");
     request_bytes.extend_from_slice(&expected_payload_h);

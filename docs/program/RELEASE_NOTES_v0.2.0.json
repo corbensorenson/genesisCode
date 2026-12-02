@@ -4,7 +4,7 @@
     "runtimeGateClaims": "requirements-only-unverified",
     "unqualifiedCapabilityRule": "L5 on every tier-1 platform with immutable E3 or E4 evidence"
   },
-  "contentIdentitySha256": "1cfe4dd8babf4af1370b5fafa79626612b750b5958dc065d57c74c9365cc9eda",
+  "contentIdentitySha256": "450fb46ffceed3c3aa860686021cf31d91d6a20689687a6f6030d942e884cfa3",
   "kind": "genesis/release-notes-v0.1",
   "releaseTrain": "0.2.0",
   "sections": {
@@ -1447,18 +1447,20 @@
           "state": "candidate"
         },
         {
-          "candidateId": "genesis/runtime-value-hash/v0.3",
+          "candidateId": "genesis/runtime-value-hash/v0.4",
           "compatibilityClass": "identity",
           "components": [
             {
               "acceptedReaders": [
                 "genesis/value-effect-hash/v0.2",
-                "genesis/runtime-value-hash/v0.3"
+                "genesis/runtime-value-hash/v0.3",
+                "genesis/runtime-value-hash/v0.4"
               ],
-              "currentWriter": "genesis/runtime-value-hash/v0.3",
+              "currentWriter": "genesis/runtime-value-hash/v0.4",
               "id": "value-and-effect-request-hash",
               "migrationRecords": [
-                "M-GCLOG-3-TO-4"
+                "M-VALUE-HASH-V02-TO-V04",
+                "M-VALUE-HASH-V03-TO-V04"
               ],
               "missingDiscriminator": "profile-selected-by-log-or-toolchain"
             }
@@ -1471,20 +1473,22 @@
           "state": "candidate"
         },
         {
-          "candidateId": "genesis/effect-log/v4",
+          "candidateId": "genesis/effect-log/v5",
           "compatibilityClass": "wire-and-replay",
           "components": [
             {
               "acceptedReaders": [
                 "2",
                 "3",
-                "4"
+                "4",
+                "5"
               ],
-              "currentWriter": "4",
+              "currentWriter": "5",
               "id": "gclog",
               "migrationRecords": [
-                "M-GCLOG-2-TO-4",
-                "M-GCLOG-3-TO-4"
+                "M-GCLOG-2-TO-5",
+                "M-GCLOG-3-TO-5",
+                "M-GCLOG-4-TO-5"
               ],
               "missingDiscriminator": "reject"
             }
@@ -1716,14 +1720,30 @@
           "acceptedReaders": [
             "2",
             "3",
-            "4"
+            "4",
+            "5"
           ],
-          "currentWriter": "4",
+          "currentWriter": "5",
           "id": "effect-log",
           "kind": "coreform-version",
           "migrations": [
-            "M-GCLOG-2-TO-4",
-            "M-GCLOG-3-TO-4"
+            "M-GCLOG-2-TO-5",
+            "M-GCLOG-3-TO-5",
+            "M-GCLOG-4-TO-5"
+          ]
+        },
+        {
+          "acceptedReaders": [
+            "genesis/value-effect-hash/v0.2",
+            "genesis/runtime-value-hash/v0.3",
+            "genesis/runtime-value-hash/v0.4"
+          ],
+          "currentWriter": "genesis/runtime-value-hash/v0.4",
+          "id": "runtime-value-hash",
+          "kind": "hash-domain",
+          "migrations": [
+            "M-VALUE-HASH-V02-TO-V04",
+            "M-VALUE-HASH-V03-TO-V04"
           ]
         },
         {
@@ -2610,34 +2630,80 @@
         },
         {
           "from": "2",
-          "id": "M-GCLOG-2-TO-4",
+          "id": "M-GCLOG-2-TO-5",
           "reader": "Decode explicit version 2 with the current reader and replay with the authenticated original runtime profile.",
           "retirement": "Retain original version 2 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.",
-          "semantic_delta": "Version 2 continuations reflect the original reference evaluator and Prelude. Version 4 binds structural captures, the hash profile and deterministic task scheduling metadata.",
+          "semantic_delta": "Version 2 continuations reflect the original reference evaluator and Prelude. Version 5 binds structural captures, the live-cell graph and deterministic task scheduling metadata.",
           "surface": "effect-log",
           "tests": [
             "crates/gc_effects/src/log.rs",
             "crates/gc_cli/tests/cli_selfhost_only.rs",
             "crates/gc_cli/tests/cli_selfhost_only/effect_log_history/README.md"
           ],
-          "to": "4",
+          "to": "5",
           "user_action": "Keep the original log, program, toolchain and artifact store. Use the authenticated original toolchain for replay and keep its result with any later recording.",
-          "writer": "Every runtime log emits version 4."
+          "writer": "Every runtime log emits version 5."
         },
         {
           "from": "3",
-          "id": "M-GCLOG-3-TO-4",
+          "id": "M-GCLOG-3-TO-5",
           "reader": "Select the legacy profile for explicit version 3 logs and verify their facts against the original digest encoding.",
           "retirement": "Retain version 3 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.",
-          "semantic_delta": "Version 4 binds named captures, lossless term digests and a length-delimited operation without changing program or store identities.",
+          "semantic_delta": "Version 5 binds named captures, the live-cell graph, lossless term digests and a length-delimited operation without changing program or store identities.",
           "surface": "effect-log",
           "tests": [
             "crates/gc_effects/src/log.rs",
             "crates/gc_cli/tests/cli_selfhost_only.rs"
           ],
-          "to": "4",
+          "to": "5",
           "user_action": "Keep original version 3 logs. Use genesis replay --migrate-to with the original program and response store to migrate offline, or replay the original directly.",
-          "writer": "Every runtime log emits version 4 with the structural hash profile."
+          "writer": "Every runtime log emits version 5 with the live-cell graph hash profile."
+        },
+        {
+          "from": "4",
+          "id": "M-GCLOG-4-TO-5",
+          "reader": "Select structural v0.3 only for a version 4 log with its matching discriminator and verify the original ordered facts.",
+          "retirement": "Retain version 4 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.",
+          "semantic_delta": "Version 5 defines each reachable live cell once and records its deterministic ordinal on every subsequent reference. Version 4 expands every repeated cell outside the active recursion path.",
+          "surface": "effect-log",
+          "tests": [
+            "crates/gc_effects/src/log.rs",
+            "crates/gc_cli/tests/cli_selfhost_only.rs",
+            "crates/gc_cli/tests/cli_selfhost_only/effect_log_history/README.md"
+          ],
+          "to": "5",
+          "user_action": "Keep the original version 4 log. Replay it directly or use genesis replay --migrate-to with its original program and response store.",
+          "writer": "Every runtime log emits version 5 with structural v0.4."
+        },
+        {
+          "from": "genesis/value-effect-hash/v0.2",
+          "id": "M-VALUE-HASH-V02-TO-V04",
+          "reader": "Use the legacy v0.2 value and effect digests for replay of an explicit version 3 log.",
+          "retirement": "Retain for the version 3 log support window.",
+          "semantic_delta": "The new profile binds lossless terms, named captures, and the reachable mutable cell graph.",
+          "surface": "runtime-value-hash",
+          "tests": [
+            "crates/gc_kernel/src/runtime_value_hash/tests.rs",
+            "crates/gc_cli/tests/cli_selfhost_only.rs"
+          ],
+          "to": "genesis/runtime-value-hash/v0.4",
+          "user_action": "Verify and re-encode a version 3 log through M-GCLOG-3-TO-5 using the original program and response artifacts.",
+          "writer": "Version 5 records the v0.4 value, continuation and request digests."
+        },
+        {
+          "from": "genesis/runtime-value-hash/v0.3",
+          "id": "M-VALUE-HASH-V03-TO-V04",
+          "reader": "Use the active-path structural v0.3 encoding for replay of an explicit version 4 log.",
+          "retirement": "Retain for the version 4 log support window.",
+          "semantic_delta": "The new profile preserves reachable live-cell aliasing and bounds traversal without expanding shared live-cell subgraphs again.",
+          "surface": "runtime-value-hash",
+          "tests": [
+            "crates/gc_kernel/src/runtime_value_hash/tests.rs",
+            "crates/gc_cli/tests/cli_selfhost_only.rs"
+          ],
+          "to": "genesis/runtime-value-hash/v0.4",
+          "user_action": "Verify and re-encode a version 4 log through M-GCLOG-4-TO-5 using the original program and response artifacts.",
+          "writer": "Version 5 records the v0.4 value, continuation and request digests."
         },
         {
           "from": "1",
@@ -2768,10 +2834,10 @@
     "docs/program/evidence/roadmap-baselines/roadmap-baseline-fixture-key-sha256-f942d973dd550ff9b95e0a61f47e8cee9580e8bb8d43f0226408d57bde2d113f.pub": "f942d973dd550ff9b95e0a61f47e8cee9580e8bb8d43f0226408d57bde2d113f",
     "docs/program/evidence/roadmap-baselines/roadmap-workloads-v0.1-sha256-4fdb7f57fdf68a0ef33dcdf075c3697c8213317958e354c1d55e518784f69dea.json": "3eeb4593d1a0c89e90ad95c381e15c231fde5bec11a6fb61b0a0c550f398be61",
     "docs/spec/CAPABILITY_EVIDENCE_LEDGER_v0.1.json": "964448dccb186efe8c6be371a455748f53ecdb80363884b716693b2b789b3e0c",
-    "genesis.compatibility.json": "27c53272151b0fe1c476a7262040e91d3a3c383cc13edf6d8d80817fe1beb530",
+    "genesis.compatibility.json": "d94413fb738cf1955f91ae597fcae50e9f8344391bb7d085ce4688a9225606d1",
     "genesis.dependency-mirror.json": "15dc59a3fce87403aa8a25e61c9c089c7a47f15c9bce0cae4e8b48e6a02fb42f",
     "genesis.lock": "a34951c3a8058835c3555bae3f212315ac4c143db2932fbf2567e6b2855f0d09",
-    "genesis.version-surfaces.json": "660c6577eb5f81cd17f40f041a2373810c2918a845a4ebb0f007b1d1ccde5a45",
+    "genesis.version-surfaces.json": "38da5c53462b58a1d02585686bb6c9720c985d6e63303acb0286aa41a26ef504",
     "package-lock.json": "f5b2fa938c2c572fa8172b0f57418c10dca846791855fbd25b1b662b188097ed",
     "policies/evidence_storage_classes_v0.1.json": "b492fabe76d9f20a54f7488d9a6715225bdd1ee789dbe30df8aa2810e1da6459",
     "policies/release_notes_v0.1.json": "19bab59aa31dcbb7fdad9a234feb94958587481646f022952651416cb454d7c7",

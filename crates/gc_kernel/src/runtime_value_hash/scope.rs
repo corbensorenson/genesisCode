@@ -1,6 +1,8 @@
 use std::collections::BTreeSet;
 
-use super::{Action, Env, KernelError, KernelErrorKind, Term, ValueEncoder, storage_error};
+use super::{
+    Action, Env, KernelError, KernelErrorKind, LiveCellEncoding, Term, ValueEncoder, storage_error,
+};
 use crate::compiled::CompiledLexicalEnv;
 use crate::fallible_alloc::clone_str;
 
@@ -12,6 +14,13 @@ fn unavailable_scope() -> KernelError {
 }
 
 impl ValueEncoder {
+    pub(super) fn name_prefix(&mut self, name: &str) -> Result<Vec<u8>, KernelError> {
+        let mut prefix = Vec::new();
+        self.prefix(&mut prefix, &(name.len() as u64).to_le_bytes())?;
+        self.prefix(&mut prefix, name.as_bytes())?;
+        Ok(prefix)
+    }
+
     pub(super) fn closure(
         &mut self,
         param: &str,
@@ -81,20 +90,22 @@ impl ValueEncoder {
                 "runtime hash live binding disappeared",
             )
         })?;
-        // Only an ordinal on the active logical path is emitted. The frame and key
-        // pointers identify the live cell locally while the input graph stays borrowed.
+        // The input graph keeps the immutable lookup key alive throughout encoding.
+        // Only its deterministic traversal ordinal enters the digest.
         let key = (env.0.identity_ptr(), stored_name.as_ptr());
-        if let Some(ancestor) = self.active_bindings.get(&key).copied() {
+        if let Some(ordinal) = self.live_cells.get(&key).copied() {
             self.write(&[2, 0])?;
-            return self.count(ancestor);
+            return self.count(ordinal);
         }
 
-        self.active_bindings
+        self.live_cells
             .try_reserve(1)
             .map_err(|_| storage_error())?;
-        self.active_bindings.insert(key, self.active_bindings.len());
+        self.live_cells.insert(key, self.live_cells.len());
         self.write(&[2, 1])?;
-        self.push(Vec::new(), Action::ExitBinding(key))?;
+        if self.live_cell_encoding == LiveCellEncoding::ActivePath {
+            self.push(Vec::new(), Action::ExitBinding(key))?;
+        }
         self.schedule_value(value, Vec::new())
     }
 }

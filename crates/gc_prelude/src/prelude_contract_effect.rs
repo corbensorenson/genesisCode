@@ -84,12 +84,8 @@ fn contract_id(
     meta: &Value,
     proto: Option<&Contract>,
 ) -> Result<[u8; 32], KernelError> {
-    let domain = match profile {
-        RuntimeHashProfile::LegacyV02 => HASH_DOMAIN_PREFIX,
-        RuntimeHashProfile::StructuralV03(_) => b"GCvalue-v0.3\0",
-    };
     Ok(hash_contract_id(
-        domain,
+        profile.domain_prefix(),
         shape_id,
         profile.hash_value(handler)?,
         profile.hash_value(meta)?,

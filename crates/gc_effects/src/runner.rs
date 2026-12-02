@@ -117,7 +117,7 @@ use runner_cleanup::finalize_run_with_runtime_cleanup;
 use runner_gc_ops::*;
 use runner_remote_ops::*;
 pub use runner_replay_authority::replay_with_selfhost_authority;
-pub use runner_replay_migration::migrate_v3_effect_log;
+pub use runner_replay_migration::migrate_effect_log;
 use runner_response_budget::*;
 use runner_runtime_budget::*;
 use runner_vcs_pkg_helpers::*;

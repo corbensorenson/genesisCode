@@ -43,6 +43,7 @@ expected_kernel_surface_files = [
   "logical_heap/captures.rs",
   "runtime_term_hash.rs",
   "runtime_value_hash.rs",
+  "runtime_value_hash/contract.rs",
   "runtime_value_hash/effect.rs",
   "runtime_value_hash/profile.rs",
   "runtime_value_hash/scope.rs",
@@ -206,6 +207,7 @@ required_test_markers = [
 "logical_heap/captures.rs" = "shared-semantics"
 "runtime_term_hash.rs" = "shared-semantics"
 "runtime_value_hash.rs" = "shared-semantics"
+"runtime_value_hash/contract.rs" = "shared-semantics"
 "runtime_value_hash/effect.rs" = "shared-semantics"
 "runtime_value_hash/profile.rs" = "shared-semantics"
 "runtime_value_hash/scope.rs" = "shared-semantics"
@@ -269,6 +271,7 @@ optimized-tier = [
 "crates/gc_kernel/src/logical_heap/captures.rs" = 80
 "crates/gc_kernel/src/runtime_term_hash.rs" = 240
 "crates/gc_kernel/src/runtime_value_hash.rs" = 360
+"crates/gc_kernel/src/runtime_value_hash/contract.rs" = 45
 "crates/gc_kernel/src/runtime_value_hash/effect.rs" = 70
 "crates/gc_kernel/src/runtime_value_hash/profile.rs" = 70
 "crates/gc_kernel/src/runtime_value_hash/scope.rs" = 165

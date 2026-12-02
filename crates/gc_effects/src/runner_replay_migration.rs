@@ -7,12 +7,12 @@ use super::RunResult;
 use super::runner_replay_authority::{ReplayInputs, replay_observing};
 use super::runner_response_budget::unseal_effect_request;
 use crate::error::EffectsError;
-use crate::log::{EffectLog, GCLOG_CURRENT_VERSION, GCLOG_V3_VERSION};
+use crate::log::{EffectLog, GCLOG_CURRENT_VERSION, GCLOG_V3_VERSION, GCLOG_V4_VERSION};
 use crate::store::ArtifactStore;
 
-/// Verify an archived version 3 log while executing the same program under current identity.
+/// Verify an archived version 3 or 4 log while executing the same program under current identity.
 /// Reuse only responses from accepted source entries. No effect is dispatched by migration.
-pub fn migrate_v3_effect_log(
+pub fn migrate_effect_log(
     source: (&mut EvalCtx, Value),
     destination: (&mut EvalCtx, Value),
     log: &EffectLog,
@@ -21,8 +21,10 @@ pub fn migrate_v3_effect_log(
     bootstrap_mode: SelfhostBootstrapMode,
     artifact: Option<&Path>,
 ) -> Result<RunResult, EffectsError> {
-    if log.version != GCLOG_V3_VERSION {
-        return Err(migration_mismatch("expected an archived version 3 log"));
+    if !matches!(log.version, GCLOG_V3_VERSION | GCLOG_V4_VERSION) {
+        return Err(migration_mismatch(
+            "expected an archived version 3 or 4 log",
+        ));
     }
     let (source_ctx, source_program) = source;
     let (current_ctx, mut current_program) = destination;

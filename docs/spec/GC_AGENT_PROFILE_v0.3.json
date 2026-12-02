@@ -4,7 +4,7 @@
     "cliEnvelope": "genesis/error-v0.2",
     "coreformProfile": "genesis/coreform/v0.2",
     "diagnostics": "genesis/diagnostics-schema-v1",
-    "effectLog": "genesis/effect-log/v4",
+    "effectLog": "genesis/effect-log/v5",
     "genesisLock": "2",
     "gpk": "2",
     "hashProfile": "genesis/hash-profile/gcv0.2-blake3",
@@ -12,7 +12,7 @@
     "packageManifest": "1",
     "releaseTrain": "0.2.0",
     "v1ReleaseClaim": "reserved-not-stable",
-    "valueEffectHashProfile": "genesis/runtime-value-hash/v0.3"
+    "valueEffectHashProfile": "genesis/runtime-value-hash/v0.4"
   },
   "conformance": {
     "evaluatorCases": [
@@ -911,8 +911,8 @@
         "genesis/language-profile/v0.2",
         "genesis/coreform/v0.2",
         "genesis/hash-profile/gcv0.2-blake3",
-        "genesis/runtime-value-hash/v0.3",
-        "genesis/effect-log/v4",
+        "genesis/runtime-value-hash/v0.4",
+        "genesis/effect-log/v5",
         "genesis/error-v0.2",
         "genesis/diagnostics-schema-v1",
         "package-schema-1",
@@ -924,7 +924,7 @@
   ],
   "kind": "genesis/gc-agent-profile-v0.3",
   "profileId": "GC-AGENT-v0.3",
-  "profileIdentitySha256": "7c70046438dcae038844079547754f5f97919ea7319f127f5eef331a1b2480c1",
+  "profileIdentitySha256": "bf6f8fda1f0784dfd1d9c00669cae6e7dfdb76f666fbcfe6dff591dca5a83a08",
   "sourceIdentities": {
     "crates/gc_cli/tests/gc_agent_profile_v03.rs": "f261a94bef8434873d7125fdea44c314c1cb6649873d6eaac497aaeaee1555ce",
     "crates/gc_cli_driver/src/diagnostics.rs": "57f4f8b7e9057a81c5f641ea8c3a96f3668c0f6935e4b5613637483903802307",
@@ -955,9 +955,9 @@
     "docs/spec/PACKAGE_TOML.md": "518fd5bda289d3e9f88a5a9b6e5ae73185ecae6ac9fe08f8fdb158bf4b7c0c88",
     "docs/spec/SEALS_DISPATCH_REPLAY.md": "650e098a561400a4ab0a7bbc5136a0d6e063edd996223f180c24eff5f54a261c",
     "docs/spec/TEXT_PATH_PROFILE_v0.1.json": "c2eedb2c40d4f4f263bebda1cd5f558b00cb3bb8ada1f5b05d0eb98aa727c53f",
-    "genesis.compatibility.json": "27c53272151b0fe1c476a7262040e91d3a3c383cc13edf6d8d80817fe1beb530",
-    "genesis.version-surfaces.json": "660c6577eb5f81cd17f40f041a2373810c2918a845a4ebb0f007b1d1ccde5a45",
-    "policies/gc_agent_profile_v0.3.json": "e9739372834d15d30366881b4bcbf9478007d0e40b1f7d56c4b45aed3100eacf",
+    "genesis.compatibility.json": "d94413fb738cf1955f91ae597fcae50e9f8344391bb7d085ce4688a9225606d1",
+    "genesis.version-surfaces.json": "38da5c53462b58a1d02585686bb6c9720c985d6e63303acb0286aa41a26ef504",
+    "policies/gc_agent_profile_v0.3.json": "e01a54388ed5e62913e86d1258448c7ef72479c869cc76a35466b2b5ad1f7c77",
     "scripts/check_agent_authoring_bundle.sh": "f265b2dd9c89d403f66902dda21efb08372bea1457081404a928590a0b6b4238",
     "scripts/check_cli_diagnostics_contract.sh": "08969ab30ebda815ad82c1170bcd3235d1b3c0b8dc87ab4cfe99b6a08f271984",
     "scripts/check_evidence_adversarial_matrix.sh": "7aadaa6a2d865739e264674b6dd757ab8d50afb1f33362d0c0482c62ae13d0c1",

@@ -14,7 +14,7 @@ Pure evaluation is deterministic. Host work requires explicit deny-by-default ef
 - packages: schema name version modules dependencies obligations tests property_tests caps_policy limits budgets property gfx
 - errors: BadForm Unbound Type NotCallable Internal StepLimit MemoryLimit UNHANDLED EFFECT ERROR genesis/error-v0.2 genesis/diagnostics-schema-v1 genesis/diagnostic-catalog-v0.1 genesis/diagnostic/v1
 - resource-limits: step_limit allow_unlimited max_alloc_units max_live_units max_pair_cells max_vec_len max_map_len max_bytes_len max_string_len max_steps_per_test max_effect_entries_per_test max_effect_log_bytes_per_test max_effect_ops max_payload_bytes_per_op max_payload_bytes_per_run max_response_bytes_per_op max_response_bytes_per_run
-- compatibility-identifiers: GC-AGENT-v0.3 genesis/language-profile/v0.2 genesis/coreform/v0.2 genesis/hash-profile/gcv0.2-blake3 genesis/runtime-value-hash/v0.3 genesis/effect-log/v4 genesis/error-v0.2 genesis/diagnostics-schema-v1 package-schema-1 genesis-lock-v2 gpk-v2 reserved-not-stable
+- compatibility-identifiers: GC-AGENT-v0.3 genesis/language-profile/v0.2 genesis/coreform/v0.2 genesis/hash-profile/gcv0.2-blake3 genesis/runtime-value-hash/v0.4 genesis/effect-log/v5 genesis/error-v0.2 genesis/diagnostics-schema-v1 package-schema-1 genesis-lock-v2 gpk-v2 reserved-not-stable
 
 ## Examples
 - positive eval-arithmetic => 42: `(prim int/add 20 22)`
@@ -25,7 +25,7 @@ Pure evaluation is deterministic. Host work requires explicit deny-by-default ef
 - negative vector-limit => MemoryLimit: `[1 2]`
 
 Negative examples are valid syntax that must fail at the named semantic/resource boundary.
-Compatibility: agentProfile=GC-AGENT-v0.3 cliEnvelope=genesis/error-v0.2 coreformProfile=genesis/coreform/v0.2 diagnostics=genesis/diagnostics-schema-v1 effectLog=genesis/effect-log/v4 genesisLock=2 gpk=2 hashProfile=genesis/hash-profile/gcv0.2-blake3 languageProfile=genesis/language-profile/v0.2 packageManifest=1 releaseTrain=0.2.0 v1ReleaseClaim=reserved-not-stable valueEffectHashProfile=genesis/runtime-value-hash/v0.3
+Compatibility: agentProfile=GC-AGENT-v0.3 cliEnvelope=genesis/error-v0.2 coreformProfile=genesis/coreform/v0.2 diagnostics=genesis/diagnostics-schema-v1 effectLog=genesis/effect-log/v5 genesisLock=2 gpk=2 hashProfile=genesis/hash-profile/gcv0.2-blake3 languageProfile=genesis/language-profile/v0.2 packageManifest=1 releaseTrain=0.2.0 v1ReleaseClaim=reserved-not-stable valueEffectHashProfile=genesis/runtime-value-hash/v0.4
 Unsupported classes: experimental-syntax host-only-operation unavailable-target nondeterministic-facility out-of-profile-capability
-Authority: docs/spec/GC_AGENT_PROFILE_v0.3.json profile-sha256=7c70046438dcae038844079547754f5f97919ea7319f127f5eef331a1b2480c1
+Authority: docs/spec/GC_AGENT_PROFILE_v0.3.json profile-sha256=bf6f8fda1f0784dfd1d9c00669cae6e7dfdb76f666fbcfe6dff591dca5a83a08
 Verify: bash scripts/check_gc_agent_core_card.sh

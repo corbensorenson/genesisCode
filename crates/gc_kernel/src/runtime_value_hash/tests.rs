@@ -114,6 +114,62 @@ fn live_recursive_module_scopes_hash_by_structure() {
 }
 
 #[test]
+fn live_binding_graph_does_not_expand_shared_dependency_paths() {
+    let mut source = String::from("(def leaf (fn (x) 7))\n");
+    let mut dependency = String::from("leaf");
+    for depth in 0..12 {
+        use std::fmt::Write;
+        writeln!(source, "(def left{depth} (fn (x) ({dependency} x)))").unwrap();
+        writeln!(source, "(def right{depth} (fn (x) ({dependency} x)))").unwrap();
+        writeln!(
+            source,
+            "(def join{depth} (fn (x) (prim int/add (left{depth} x) (right{depth} x))))"
+        )
+        .unwrap();
+        dependency = format!("join{depth}");
+    }
+    source.push_str(&dependency);
+
+    let reference = evaluate(&source, false);
+    let compiled = evaluate(&source, true);
+    let old = runtime_value_hash(&reference, LIMITS).unwrap_err();
+    assert_eq!(old.resource_limit.unwrap().dimension, "runtime-hash-nodes");
+    let current = |value: &Value| runtime_value_graph_hash(value, LIMITS).unwrap();
+    assert_eq!(current(&reference), current(&compiled));
+    let changed = evaluate(&source.replace("(fn (x) 7)", "(fn (x) 8)"), true);
+    assert_ne!(current(&compiled), current(&changed));
+}
+
+#[test]
+fn graph_ordinals_bind_live_aliases_independently_of_allocation() {
+    let source = "(def held 7) (fn (ignored) held)";
+    let pair = |left, right| Value::vector([left, right].into_iter().collect());
+    let shared_reference = evaluate(source, false);
+    let shared_compiled = evaluate(source, true);
+    let aliased = pair(shared_reference.clone(), shared_reference);
+    let copied = pair(evaluate(source, false), evaluate(source, false));
+    let current = |value: &Value| runtime_value_graph_hash(value, LIMITS).unwrap();
+    // Independently encoded Python/BLAKE3 vectors for the same pair of closures.
+    let expanded =
+        blake3::Hash::from_hex("ab2f990ee5a666ca5ec5458a73ecdb78b12a97de540c5ce83833e609b9b63344")
+            .unwrap();
+    let graph =
+        blake3::Hash::from_hex("38e8a76faa6c593bcd32216b2c7343c740312f459b01ec85a9cd2989c7a9c9a3")
+            .unwrap();
+    assert_eq!(digest(&aliased), *expanded.as_bytes());
+    assert_eq!(current(&aliased), *graph.as_bytes());
+    assert_eq!(
+        current(&aliased),
+        current(&pair(shared_compiled.clone(), shared_compiled))
+    );
+    assert_eq!(
+        current(&copied),
+        current(&pair(evaluate(source, true), evaluate(source, true)))
+    );
+    assert_ne!(current(&aliased), current(&copied));
+}
+
+#[test]
 fn module_identity_tracks_only_the_live_bindings_the_closure_uses() {
     let source = "(def used 1) (def unused 99) (fn (ignored) used)";
     let forms = parse_module(source).expect("live module fixture");

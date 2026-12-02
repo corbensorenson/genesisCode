@@ -28,8 +28,8 @@ pub use runtime_term_hash::{
     RUNTIME_TERM_HASH_PROFILE_ID, RuntimeTermHashLimits, runtime_term_hash,
 };
 pub use runtime_value_hash::{
-    RUNTIME_VALUE_HASH_PROFILE_ID, RuntimeHashProfile, RuntimeRequestHashes,
-    RuntimeValueHashLimits, runtime_value_hash,
+    RUNTIME_VALUE_HASH_PROFILE_ID, RUNTIME_VALUE_HASH_V03_PROFILE_ID, RuntimeHashProfile,
+    RuntimeRequestHashes, RuntimeValueHashLimits, runtime_value_graph_hash, runtime_value_hash,
 };
 pub use value::{
     Apply, Contract, EffectProgram, EffectRequest, NativeFn, SealId, Sym,

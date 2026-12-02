@@ -1,4 +1,4 @@
-//! Explicit v0.3 runtime value identity. Selecting a log profile is a separate decision.
+//! Bounded structural runtime value identity for current and archived log profiles.
 
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, DefaultHasher};
@@ -12,6 +12,7 @@ use crate::{
     Shared, Term, Value, ValueMap, ValueVector,
 };
 
+mod contract;
 mod effect;
 mod profile;
 mod scope;
@@ -19,8 +20,14 @@ mod scope;
 pub use effect::RuntimeRequestHashes;
 pub use profile::RuntimeHashProfile;
 
-pub const RUNTIME_VALUE_HASH_PROFILE_ID: &str = "genesis/runtime-value-hash/v0.3";
-const DOMAIN: &[u8] = b"GCvalue-v0.3\0value\0";
+pub const RUNTIME_VALUE_HASH_PROFILE_ID: &str = "genesis/runtime-value-hash/v0.4";
+pub const RUNTIME_VALUE_HASH_V03_PROFILE_ID: &str = "genesis/runtime-value-hash/v0.3";
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LiveCellEncoding {
+    ActivePath,
+    Graph,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct RuntimeValueHashLimits {
@@ -28,6 +35,12 @@ pub struct RuntimeValueHashLimits {
     pub max_encoded_bytes: u64,
     pub max_pending_frames: usize,
 }
+
+const LOG_LIMITS: RuntimeValueHashLimits = RuntimeValueHashLimits {
+    max_nodes: 1 << 20,
+    max_encoded_bytes: 64 << 20,
+    max_pending_frames: 1 << 16,
+};
 
 struct Prepared {
     prefix: Vec<u8>,
@@ -57,13 +70,30 @@ struct ValueEncoder {
     nodes: u64,
     bytes: u64,
     pending: Vec<Prepared>,
-    active_bindings: HashMap<BindingKey, usize, BuildHasherDefault<DefaultHasher>>,
+    live_cells: HashMap<BindingKey, usize, BuildHasherDefault<DefaultHasher>>,
+    live_cell_encoding: LiveCellEncoding,
 }
 
-/// Hash one value using bounded logical traversal and lossless term leaves.
+/// Hash a value with the archived v0.3 active-path encoding.
 pub fn runtime_value_hash(
     value: &Value,
     limits: RuntimeValueHashLimits,
+) -> Result<[u8; 32], KernelError> {
+    hash_value(value, limits, LiveCellEncoding::ActivePath)
+}
+
+/// Hash a value with the v0.4 encoding, defining each reachable live cell once.
+pub fn runtime_value_graph_hash(
+    value: &Value,
+    limits: RuntimeValueHashLimits,
+) -> Result<[u8; 32], KernelError> {
+    hash_value(value, limits, LiveCellEncoding::Graph)
+}
+
+fn hash_value(
+    value: &Value,
+    limits: RuntimeValueHashLimits,
+    live_cell_encoding: LiveCellEncoding,
 ) -> Result<[u8; 32], KernelError> {
     let mut encoder = ValueEncoder {
         digest: Hasher::new(),
@@ -71,9 +101,13 @@ pub fn runtime_value_hash(
         nodes: 0,
         bytes: 0,
         pending: Vec::new(),
-        active_bindings: HashMap::default(),
+        live_cells: HashMap::default(),
+        live_cell_encoding,
     };
-    encoder.write(DOMAIN)?;
+    encoder.write(match live_cell_encoding {
+        LiveCellEncoding::ActivePath => b"GCvalue-v0.3\0value\0",
+        LiveCellEncoding::Graph => b"GCvalue-v0.4\0value\0",
+    })?;
     encoder.schedule_value(value, Vec::new())?;
     while let Some(prepared) = encoder.pending.pop() {
         encoder.digest.update(&prepared.prefix);
@@ -302,7 +336,7 @@ impl ValueEncoder {
             Action::UnboundCapture => self.write(&[0]),
             Action::LiveBinding(env, name) => self.live_binding(&env, &name),
             Action::ExitBinding(key) => {
-                self.active_bindings.remove(&key);
+                self.live_cells.remove(&key);
                 Ok(())
             }
         }
@@ -318,37 +352,6 @@ impl ValueEncoder {
         }
         self.pending[first..].reverse();
         Ok(())
-    }
-
-    fn contract(&mut self, contract: &Contract) -> Result<(), KernelError> {
-        self.write(&[7, u8::from(contract.proto.is_some())])?;
-        self.write(&contract.shape_id)?;
-        self.write(&contract.contract_id)?;
-        self.count(contract.overrides.len())?;
-        let first = self.pending.len();
-        self.schedule_value(&contract.handler, Vec::new())?;
-        self.schedule_value(&contract.meta, Vec::new())?;
-        if let Some(proto) = &contract.proto {
-            self.node()?;
-            self.push(Vec::new(), Action::Contract(proto.clone()))?;
-        }
-        for (name, value) in &contract.overrides {
-            self.schedule_named(name, value)?;
-        }
-        self.pending[first..].reverse();
-        Ok(())
-    }
-
-    fn schedule_named(&mut self, name: &str, value: &Value) -> Result<(), KernelError> {
-        let prefix = self.name_prefix(name)?;
-        self.schedule_value(value, prefix)
-    }
-
-    fn name_prefix(&mut self, name: &str) -> Result<Vec<u8>, KernelError> {
-        let mut prefix = Vec::new();
-        self.prefix(&mut prefix, &(name.len() as u64).to_le_bytes())?;
-        self.prefix(&mut prefix, name.as_bytes())?;
-        Ok(prefix)
     }
 }
 

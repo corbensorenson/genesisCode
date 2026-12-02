@@ -275,7 +275,7 @@
       "required": ["protocolId", "transport", "catalogArtifact", "programArtifact", "policyArtifact", "transcriptArtifact", "effectLogArtifact", "operations", "localModelEffect"],
       "properties": {
         "protocolId": {"const": "GC-AGENT-TOOL-PROTOCOL-v0.1"},
-        "transport": {"enum": ["genesis-effect-log-v3", "genesis-effect-log-v4"]},
+        "transport": {"enum": ["genesis-effect-log-v3", "genesis-effect-log-v4", "genesis-effect-log-v5"]},
         "catalogArtifact": {"$ref": "#/$defs/artifactKey"},
         "programArtifact": {"$ref": "#/$defs/artifactKey"},
         "policyArtifact": {"$ref": "#/$defs/artifactKey"},

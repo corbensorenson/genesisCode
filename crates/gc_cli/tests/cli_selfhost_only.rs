@@ -908,7 +908,7 @@ fn selfhost_only_accepts_run_and_replay_with_selfhost_artifact() {
     let structural = read_log(&log);
     let legacy_log = fixture.join("run.gclog");
     let legacy = read_log(&legacy_log);
-    assert_eq!(structural.version, 4);
+    assert_eq!(structural.version, gc_effects::GCLOG_CURRENT_VERSION);
     assert_eq!(legacy.version, 3);
     assert_eq!(structural.program_hash, legacy.program_hash);
     let [entry] = structural.entries.as_slice() else {
@@ -923,15 +923,13 @@ fn selfhost_only_accepts_run_and_replay_with_selfhost_artifact() {
     std::fs::remove_file(dir.path().join("data.txt")).unwrap();
     let migrated = dir.path().join("migrated.gclog");
     let original = std::fs::read(&legacy_log).unwrap();
-    let migrate = || {
+    let migrate = |archive: &Path, destination: &Path| {
         let mut command = cli();
-        command
-            .args(["replay", "program.gc", "--log"])
-            .arg(&legacy_log);
-        command.arg("--migrate-to").arg(&migrated);
+        command.args(["replay", "program.gc", "--log"]).arg(archive);
+        command.arg("--migrate-to").arg(destination);
         command
     };
-    let replay = migrate().assert().success();
+    let replay = migrate(&legacy_log, &migrated).assert().success();
     let replay: JsonValue = serde_json::from_slice(&replay.get_output().stdout).unwrap();
     assert_eq!(replay["data"]["value"], "22");
     let fresh = std::fs::read(&log).unwrap();
@@ -944,9 +942,24 @@ fn selfhost_only_accepts_run_and_replay_with_selfhost_artifact() {
     let replay: JsonValue = serde_json::from_slice(&replay.get_output().stdout).unwrap();
     assert_eq!(replay["data"]["value"], "22");
 
-    migrate().assert().code(70);
+    migrate(&legacy_log, &migrated).assert().code(70);
     assert_eq!(original, std::fs::read(&legacy_log).unwrap());
     assert_eq!(fresh, std::fs::read(&migrated).unwrap());
+
+    let v4_archive = support::repo_root()
+        .join("crates/gc_cli/tests/cli_selfhost_only/effect_log_history/canonical-read-v4.gclog");
+    let v4_destination = dir.path().join("migrated-v4.gclog");
+    let archived_v4 = read_log(&v4_archive);
+    assert_eq!(archived_v4.version, 4);
+    migrate(&v4_archive, &v4_destination).assert().success();
+    let mut migrated_v4 = read_log(&v4_destination);
+    assert_eq!(migrated_v4.toolchain, archived_v4.toolchain);
+    // Migration preserves the source's WASI toolchain provenance.
+    migrated_v4.toolchain = structural.toolchain;
+    assert_eq!(
+        fresh,
+        (migrated_v4.to_string_canonical() + "\n").into_bytes()
+    );
 
     let refused = dir.path().join("refused.gclog");
     cli()

@@ -563,7 +563,7 @@ pub(super) fn cmd_replay(
                         structured_failures::evaluator_context("replay/migrate-evaluate", &e),
                     )
                 })?;
-                gc_effects::migrate_v3_effect_log(
+                gc_effects::migrate_effect_log(
                     (&mut ctx, prog),
                     (&mut current_ctx, current_program),
                     &log,

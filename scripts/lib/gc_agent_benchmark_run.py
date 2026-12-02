@@ -32,7 +32,8 @@ BENCHMARK = ROOT / "benchmarks/agent_tasks/v0.1/suite.json"
 SCORING = ROOT / "docs/spec/GC_AGENT_BENCHMARK_SCORING_v0.1.json"
 MODEL_EFFECT_PROFILE = ROOT / "docs/spec/GC_AGENT_MODEL_RUNNER_EFFECT_v0.1.json"
 LEGACY_EFFECT_LOG_TRANSPORT = "genesis-effect-log-v3"
-CURRENT_EFFECT_LOG_TRANSPORT = "genesis-effect-log-v4"
+V4_EFFECT_LOG_TRANSPORT = "genesis-effect-log-v4"
+CURRENT_EFFECT_LOG_TRANSPORT = "genesis-effect-log-v5"
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 HOST_PATH_RE = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\\\Users\\\\)")
@@ -397,7 +398,7 @@ def validate_document(document: Any, run_path: Path = EXAMPLE, *, check_files: b
     protocol = closed(doc["toolProtocol"], {"protocolId", "transport", "catalogArtifact", "programArtifact", "policyArtifact", "transcriptArtifact", "effectLogArtifact", "operations", "localModelEffect"}, "tool protocol")
     require(
         protocol["protocolId"] == "GC-AGENT-TOOL-PROTOCOL-v0.1"
-        and protocol["transport"] in (LEGACY_EFFECT_LOG_TRANSPORT, CURRENT_EFFECT_LOG_TRANSPORT),
+        and protocol["transport"] in (LEGACY_EFFECT_LOG_TRANSPORT, V4_EFFECT_LOG_TRANSPORT, CURRENT_EFFECT_LOG_TRANSPORT),
         "tool protocol drift",
     )
     require(protocol["operations"] == ["host/plugin::command"], "tool operation broadening")
@@ -533,6 +534,10 @@ def effect_log_transport(log_text: str) -> str:
         return LEGACY_EFFECT_LOG_TRANSPORT
     if log_text.rstrip().endswith("\n  :version 4}") and header_profiles == [
         ':value-hash-profile "genesis/runtime-value-hash/v0.3"'
+    ]:
+        return V4_EFFECT_LOG_TRANSPORT
+    if log_text.rstrip().endswith("\n  :version 5}") and header_profiles == [
+        ':value-hash-profile "genesis/runtime-value-hash/v0.4"'
     ]:
         return CURRENT_EFFECT_LOG_TRANSPORT
     raise RunError("unsupported or mixed effect log profile")

@@ -52,11 +52,21 @@
       "id": "effect-log",
       "kind": "coreform-version",
       "discriminator": ":version",
-      "current_writer": "4",
-      "accepted_readers": ["2", "3", "4"],
+      "current_writer": "5",
+      "accepted_readers": ["2", "3", "4", "5"],
       "authorities": ["crates/gc_effects/src/log.rs", "crates/gc_effects/src/runner.rs"],
       "specs": ["docs/spec/GCLOG.md"],
-      "migrations": ["M-GCLOG-2-TO-4", "M-GCLOG-3-TO-4"]
+      "migrations": ["M-GCLOG-2-TO-5", "M-GCLOG-3-TO-5", "M-GCLOG-4-TO-5"]
+    },
+    {
+      "id": "runtime-value-hash",
+      "kind": "hash-domain",
+      "discriminator": "log version and :value-hash-profile",
+      "current_writer": "genesis/runtime-value-hash/v0.4",
+      "accepted_readers": ["genesis/value-effect-hash/v0.2", "genesis/runtime-value-hash/v0.3", "genesis/runtime-value-hash/v0.4"],
+      "authorities": ["crates/gc_kernel/src/runtime_value_hash.rs", "crates/gc_kernel/src/runtime_value_hash/profile.rs", "crates/gc_effects/src/log.rs"],
+      "specs": ["docs/spec/VALUE_EFFECT_HASH.md", "docs/spec/GCLOG.md"],
+      "migrations": ["M-VALUE-HASH-V02-TO-V04", "M-VALUE-HASH-V03-TO-V04"]
     },
     {
       "id": "gpk-bundle",
@@ -136,28 +146,64 @@
       "retirement": "Retain v1 reads through the 0.x train; remove only with an offline migrator and a release-note deprecation cycle."
     },
     {
-      "id": "M-GCLOG-2-TO-4",
+      "id": "M-GCLOG-2-TO-5",
       "surface": "effect-log",
       "from": "2",
-      "to": "4",
+      "to": "5",
       "reader": "Decode explicit version 2 with the current reader and replay with the authenticated original runtime profile.",
-      "writer": "Every runtime log emits version 4.",
-      "semantic_delta": "Version 2 continuations reflect the original reference evaluator and Prelude. Version 4 binds structural captures, the hash profile and deterministic task scheduling metadata.",
+      "writer": "Every runtime log emits version 5.",
+      "semantic_delta": "Version 2 continuations reflect the original reference evaluator and Prelude. Version 5 binds structural captures, the live-cell graph and deterministic task scheduling metadata.",
       "user_action": "Keep the original log, program, toolchain and artifact store. Use the authenticated original toolchain for replay and keep its result with any later recording.",
       "tests": ["crates/gc_effects/src/log.rs", "crates/gc_cli/tests/cli_selfhost_only.rs", "crates/gc_cli/tests/cli_selfhost_only/effect_log_history/README.md"],
       "retirement": "Retain original version 2 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus."
     },
     {
-      "id": "M-GCLOG-3-TO-4",
+      "id": "M-GCLOG-3-TO-5",
       "surface": "effect-log",
       "from": "3",
-      "to": "4",
+      "to": "5",
       "reader": "Select the legacy profile for explicit version 3 logs and verify their facts against the original digest encoding.",
-      "writer": "Every runtime log emits version 4 with the structural hash profile.",
-      "semantic_delta": "Version 4 binds named captures, lossless term digests and a length-delimited operation without changing program or store identities.",
+      "writer": "Every runtime log emits version 5 with the live-cell graph hash profile.",
+      "semantic_delta": "Version 5 binds named captures, the live-cell graph, lossless term digests and a length-delimited operation without changing program or store identities.",
       "user_action": "Keep original version 3 logs. Use genesis replay --migrate-to with the original program and response store to migrate offline, or replay the original directly.",
       "tests": ["crates/gc_effects/src/log.rs", "crates/gc_cli/tests/cli_selfhost_only.rs"],
       "retirement": "Retain version 3 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus."
+    },
+    {
+      "id": "M-GCLOG-4-TO-5",
+      "surface": "effect-log",
+      "from": "4",
+      "to": "5",
+      "reader": "Select structural v0.3 only for a version 4 log with its matching discriminator and verify the original ordered facts.",
+      "writer": "Every runtime log emits version 5 with structural v0.4.",
+      "semantic_delta": "Version 5 defines each reachable live cell once and records its deterministic ordinal on every subsequent reference. Version 4 expands every repeated cell outside the active recursion path.",
+      "user_action": "Keep the original version 4 log. Replay it directly or use genesis replay --migrate-to with its original program and response store.",
+      "tests": ["crates/gc_effects/src/log.rs", "crates/gc_cli/tests/cli_selfhost_only.rs", "crates/gc_cli/tests/cli_selfhost_only/effect_log_history/README.md"],
+      "retirement": "Retain version 4 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus."
+    },
+    {
+      "id": "M-VALUE-HASH-V02-TO-V04",
+      "surface": "runtime-value-hash",
+      "from": "genesis/value-effect-hash/v0.2",
+      "to": "genesis/runtime-value-hash/v0.4",
+      "reader": "Use the legacy v0.2 value and effect digests for replay of an explicit version 3 log.",
+      "writer": "Version 5 records the v0.4 value, continuation and request digests.",
+      "semantic_delta": "The new profile binds lossless terms, named captures, and the reachable mutable cell graph.",
+      "user_action": "Verify and re-encode a version 3 log through M-GCLOG-3-TO-5 using the original program and response artifacts.",
+      "tests": ["crates/gc_kernel/src/runtime_value_hash/tests.rs", "crates/gc_cli/tests/cli_selfhost_only.rs"],
+      "retirement": "Retain for the version 3 log support window."
+    },
+    {
+      "id": "M-VALUE-HASH-V03-TO-V04",
+      "surface": "runtime-value-hash",
+      "from": "genesis/runtime-value-hash/v0.3",
+      "to": "genesis/runtime-value-hash/v0.4",
+      "reader": "Use the active-path structural v0.3 encoding for replay of an explicit version 4 log.",
+      "writer": "Version 5 records the v0.4 value, continuation and request digests.",
+      "semantic_delta": "The new profile preserves reachable live-cell aliasing and bounds traversal without expanding shared live-cell subgraphs again.",
+      "user_action": "Verify and re-encode a version 4 log through M-GCLOG-4-TO-5 using the original program and response artifacts.",
+      "tests": ["crates/gc_kernel/src/runtime_value_hash/tests.rs", "crates/gc_cli/tests/cli_selfhost_only.rs"],
+      "retirement": "Retain for the version 4 log support window."
     },
     {
       "id": "M-GPK-1-TO-2",
