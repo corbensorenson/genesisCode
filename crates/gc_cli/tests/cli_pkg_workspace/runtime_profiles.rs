@@ -1,11 +1,6 @@
 #[test]
 fn gcpm_env_runtime_backend_profile_contract_is_machine_readable() {
     let td = tempfile::tempdir().unwrap();
-    let dir = td.path();
-    let caps = write_caps(dir);
-    fs::write(dir.join("caps.ci.toml"), "allow = []\n").unwrap();
-    fs::write(dir.join("caps.release.toml"), "allow = []\n").unwrap();
-
     let mut workspace = WorkspaceConfig::empty("ws");
     workspace.defaults.registry = Some("gen://registry".to_string());
     workspace.defaults.runtime_backend = Some("headless".to_string());
@@ -25,28 +20,11 @@ fn gcpm_env_runtime_backend_profile_contract_is_machine_readable() {
             },
         );
     }
-    fs::write(
-        dir.join("genesis.workspace.toml"),
-        workspace.to_toml_canonical(),
-    )
-    .unwrap();
+    let workspace = workspace.to_toml_canonical();
     let mut lock = GenesisLock::empty("ws");
     lock.registries
         .insert("default".to_string(), "gen://registry".to_string());
-    fs::write(dir.join("genesis.lock"), lock.to_toml_canonical()).unwrap();
-
-    let out_default = cargo_bin_cmd!("genesis")
-        .current_dir(dir)
-        .args(["--json", "gcpm", "--caps"])
-        .arg(&caps)
-        .args(["env", "--profile", "dev"])
-        .assert()
-        .success()
-        .get_output()
-        .stdout
-        .clone();
-    let map_default = parse_coreform_value_map(&out_default);
-    let active = map_string(&map_default, ":active-runtime-backend-profile");
+    let lock = lock.to_toml_canonical();
     let expected_active = if cfg!(feature = "profile-backend") {
         "backend"
     } else if cfg!(feature = "profile-gpu") {
@@ -56,7 +34,50 @@ fn gcpm_env_runtime_backend_profile_contract_is_machine_readable() {
     } else {
         "headless"
     };
-    assert_eq!(active, expected_active);
+
+    let cache_var = "GENESIS_SELFHOST_COMPILED_CACHE_DIR";
+    let cache = std::env::var_os(cache_var)
+        .map(|path| td.path().join(path))
+        .unwrap_or_else(|| td.path().join("compiled-cache"));
+    let probe = |backend: Option<&str>| {
+        // Each command may materialize an environment. Give it the same input
+        // bytes in a private workspace and share only the compiled toolchain.
+        let fixture = tempfile::tempdir_in(td.path()).unwrap();
+        let dir = fixture.path();
+        let caps = write_caps(dir);
+        fs::write(dir.join("caps.ci.toml"), "allow = []\n").unwrap();
+        fs::write(dir.join("caps.release.toml"), "allow = []\n").unwrap();
+        fs::write(dir.join("genesis.workspace.toml"), &workspace).unwrap();
+        fs::write(dir.join("genesis.lock"), &lock).unwrap();
+        let mut cli = cargo_bin_cmd!("genesis");
+        cli.current_dir(dir)
+            .env(cache_var, &cache)
+            .args(["--json", "gcpm", "--caps"])
+            .arg(caps)
+            .args(["env", "--profile", "dev"]);
+        if let Some(backend) = backend {
+            cli.args(["--runtime-backend", backend]);
+        }
+        cli.assert()
+    };
+    let (default, overridden, incompatible) = std::thread::scope(|scope| {
+        let default = scope.spawn(|| probe(None));
+        let overridden = scope.spawn(|| probe(Some("profile-headless")));
+        let incompatible =
+            (expected_active != "backend").then(|| scope.spawn(|| probe(Some("backend"))));
+        (
+            default.join().unwrap(),
+            overridden.join().unwrap(),
+            incompatible.map(|child| child.join().unwrap()),
+        )
+    });
+
+    let out_default = default.success();
+    let map_default = parse_coreform_value_map(&out_default.get_output().stdout);
+    assert_eq!(
+        map_string(&map_default, ":active-runtime-backend-profile"),
+        expected_active
+    );
     assert_eq!(
         map_string(&map_default, ":runtime-backend-profile"),
         "headless"
@@ -66,23 +87,8 @@ fn gcpm_env_runtime_backend_profile_contract_is_machine_readable() {
         Some(&Term::Bool(true))
     );
 
-    let out_override = cargo_bin_cmd!("genesis")
-        .current_dir(dir)
-        .args(["--json", "gcpm", "--caps"])
-        .arg(&caps)
-        .args([
-            "env",
-            "--profile",
-            "dev",
-            "--runtime-backend",
-            "profile-headless",
-        ])
-        .assert()
-        .success()
-        .get_output()
-        .stdout
-        .clone();
-    let map_override = parse_coreform_value_map(&out_override);
+    let out_override = overridden.success();
+    let map_override = parse_coreform_value_map(&out_override.get_output().stdout);
     assert_eq!(
         map_override.get(&TermOrdKey(Term::symbol(":runtime-backend-profile"))),
         Some(&Term::Str("headless".to_string()))
@@ -92,17 +98,10 @@ fn gcpm_env_runtime_backend_profile_contract_is_machine_readable() {
         Some(&Term::Bool(true))
     );
 
-    if active != "backend" {
-        cargo_bin_cmd!("genesis")
-            .current_dir(dir)
-            .args(["--json", "gcpm", "--caps"])
-            .arg(&caps)
-            .args(["env", "--profile", "dev", "--runtime-backend", "backend"])
-            .assert()
-            .code(10)
-            .stdout(predicates::str::contains(
-                "incompatible with active runtime backend",
-            ));
+    if let Some(incompatible) = incompatible {
+        incompatible.code(10).stdout(predicates::str::contains(
+            "incompatible with active runtime backend",
+        ));
     }
 }
 
