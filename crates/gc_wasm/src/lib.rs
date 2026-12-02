@@ -5,9 +5,7 @@ use gc_coreform::{
     Term, TermOrdKey, canonicalize_module, hash_module, hash_term, parse_module, parse_term,
     print_module, print_term,
 };
-use gc_kernel::{
-    Apply, EffectProgram, EffectRequest, Env, EvalCtx, SealId, Value, eval_module, value_hash,
-};
+use gc_kernel::{Apply, EffectProgram, EffectRequest, Env, EvalCtx, SealId, Value, eval_module};
 use gc_prelude::{
     build_prelude, load_selfhost_coreform_toolchain_v1,
     load_selfhost_coreform_toolchain_v1_from_artifact_source,
@@ -23,7 +21,7 @@ use coreform_bridge::{
 };
 pub use runtime::Runtime;
 #[cfg(test)]
-pub(crate) use runtime::{StepResult, hash_request, mk_caps_denied};
+pub(crate) use runtime::{StepResult, mk_caps_denied};
 
 fn require_wasm_selfhost_artifact(api: &str) -> Result<(), JsValue> {
     if cfg!(target_arch = "wasm32") {

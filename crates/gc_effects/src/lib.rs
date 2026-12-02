@@ -46,13 +46,13 @@ pub use crate::commit_authority::{CommitAuthority, CommitAuthorityError};
 pub use crate::error::EffectsError;
 pub use crate::log::{
     Decision, EffectLog, EffectLogEntry, GCLOG_CURRENT_VERSION, GCLOG_LEGACY_VERSION,
-    GCLOG_PROFILE_ID, LoggedResp,
+    GCLOG_PROFILE_ID, GCLOG_V3_VERSION, LoggedResp, runtime_hash_profile_for_log_version,
 };
 pub use crate::policy::{CapsPolicy, OpPolicy};
 pub use crate::refs::{RefEntry, RefsDb, SetResult};
 #[cfg(not(target_os = "wasi"))]
 pub use crate::rooted_fs::WorkspaceDocuments;
-pub use crate::runner::{RunResult, replay_with_selfhost_authority, run};
+pub use crate::runner::{RunResult, migrate_v3_effect_log, replay_with_selfhost_authority, run};
 #[cfg(any(test, feature = "parity-oracle"))]
 pub use crate::runner::{replay, replay_with_store};
 pub use crate::store::ArtifactStore;

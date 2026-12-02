@@ -7,8 +7,8 @@
         "main.gc"
       ],
       "conditionId": "condition-completion-context-small-001",
-      "conditionIdentitySha256": "b93ec1b356c5f5794d2a4b759bfe531e85b6bb60a1c0d251cdfa2f3fb9873001",
-      "contextBytes": 4089,
+      "conditionIdentitySha256": "fdff53bba15f5faa47d1c906560467d5918b6d19c516cef798f838a5cd98158f",
+      "contextBytes": 4091,
       "contextTier": "small",
       "editablePaths": [
         "main.gc"
@@ -63,8 +63,8 @@
         "main.gc"
       ],
       "conditionId": "condition-completion-context-medium-001",
-      "conditionIdentitySha256": "27444bb3a6b44fa0815fd8094f5c84ac362393ba1d14ebd5781c1b3440339534",
-      "contextBytes": 35407,
+      "conditionIdentitySha256": "02b4bce9d34e607cbd056e6210821f1e41e645d7d04585a52f96427863202781",
+      "contextBytes": 35677,
       "contextTier": "medium",
       "editablePaths": [
         "main.gc"
@@ -119,8 +119,8 @@
         "main.gc"
       ],
       "conditionId": "condition-completion-context-large-001",
-      "conditionIdentitySha256": "898880e9faa48711369d64ab68e26f7da3dfdf8e5de46bb670df7bd8b128a188",
-      "contextBytes": 425643,
+      "conditionIdentitySha256": "1bdd031c169578f6918475956b42a5325e58d7292a517f827c17aa882d127554",
+      "contextBytes": 425918,
       "contextTier": "large",
       "editablePaths": [
         "main.gc"
@@ -187,8 +187,8 @@
         "deployment.json"
       ],
       "conditionId": "condition-deployment-context-small-001",
-      "conditionIdentitySha256": "23ca6eb0879e597f44be3a3f288e742ec7570e40b43605181e81c1081be39b51",
-      "contextBytes": 4270,
+      "conditionIdentitySha256": "e26ea68a3b49322f588da7174cd6cd9a497267e5b4051616cba892831c93e29e",
+      "contextBytes": 4272,
       "contextTier": "small",
       "editablePaths": [
         "deployment.json"
@@ -302,8 +302,8 @@
         "deployment.json"
       ],
       "conditionId": "condition-deployment-context-medium-001",
-      "conditionIdentitySha256": "d311ec747ef8c7f1de419758dca4eb007f16b2051cbf10fc46413dd3a4aaf5c6",
-      "contextBytes": 35588,
+      "conditionIdentitySha256": "a64a5e4c212d079840341eb6688a2a342318feb80c1065c31cb1054660f9fab4",
+      "contextBytes": 35858,
       "contextTier": "medium",
       "editablePaths": [
         "deployment.json"
@@ -417,8 +417,8 @@
         "deployment.json"
       ],
       "conditionId": "condition-deployment-context-large-001",
-      "conditionIdentitySha256": "82f8444e128424458772609b5557c1f741352bbed217ec24bebeac0534a4afa4",
-      "contextBytes": 425824,
+      "conditionIdentitySha256": "601bef9ff507b2cdfe3602c31d6ce90c7ca03c7c51195048f60459815596d88c",
+      "contextBytes": 426099,
       "contextTier": "large",
       "editablePaths": [
         "deployment.json"
@@ -520,8 +520,8 @@
         "main.gc"
       ],
       "conditionId": "condition-generation-context-small-001",
-      "conditionIdentitySha256": "4536fb2609c7f2c983eab5a045a8e7ade3ad04539b58148803a74c6670e830b9",
-      "contextBytes": 4206,
+      "conditionIdentitySha256": "e6fb78ad032e6c4f426fd501fdaea95163476bb4136087fd96ef0044e074428e",
+      "contextBytes": 4208,
       "contextTier": "small",
       "editablePaths": [
         "main.gc"
@@ -581,8 +581,8 @@
         "main.gc"
       ],
       "conditionId": "condition-generation-context-medium-001",
-      "conditionIdentitySha256": "d1046ebef3365b5272830c66d67b3889d842991cebba23959cfecc9b4f702f91",
-      "contextBytes": 35524,
+      "conditionIdentitySha256": "151c642f16b34417f8b84c49860b9f3cd958e5b9b68e6dcfffb7b0b09cfb1957",
+      "contextBytes": 35794,
       "contextTier": "medium",
       "editablePaths": [
         "main.gc"
@@ -642,8 +642,8 @@
         "main.gc"
       ],
       "conditionId": "condition-generation-context-large-001",
-      "conditionIdentitySha256": "738ba82855e30db2b8fc981de8b5caba6ccebd01894f6c2afa3f9ab635f412ac",
-      "contextBytes": 425760,
+      "conditionIdentitySha256": "cd5c5cce50e12d0ade0b6352961e29af4dabceb2d8112f5fb06cf36bb039c0b3",
+      "contextBytes": 426035,
       "contextTier": "large",
       "editablePaths": [
         "main.gc"
@@ -727,8 +727,8 @@
         "case.toml"
       ],
       "conditionId": "condition-package-migration-context-small-001",
-      "conditionIdentitySha256": "eb7a42e1078cf6d8af178a42ee453c6205f83acc0d784c8e5359a8e0f40e6b96",
-      "contextBytes": 4401,
+      "conditionIdentitySha256": "a8876f5aedc380f2dd02a9e1699336092440029db9c193336f28b51c49ff9cc3",
+      "contextBytes": 4403,
       "contextTier": "small",
       "editablePaths": [
         "case.toml"
@@ -818,8 +818,8 @@
         "case.toml"
       ],
       "conditionId": "condition-package-migration-context-medium-001",
-      "conditionIdentitySha256": "787f63e6b9d796cf5c8b109cc3663bdaf18e16444ccb893da50eded7443a7a64",
-      "contextBytes": 35719,
+      "conditionIdentitySha256": "76405f7e9c74231955a34829335c254b13c9eb3453a10885b926abddf0a37ec3",
+      "contextBytes": 35989,
       "contextTier": "medium",
       "editablePaths": [
         "case.toml"
@@ -909,8 +909,8 @@
         "case.toml"
       ],
       "conditionId": "condition-package-migration-context-large-001",
-      "conditionIdentitySha256": "4f792a408c761e347fabd3e9c7820b4d873477599dbdebe0adeea58af4ef55cd",
-      "contextBytes": 425955,
+      "conditionIdentitySha256": "f87dfc226540e2a649cc42d2e9f75c8c51f75532023358817832da3ff7ec800b",
+      "contextBytes": 426230,
       "contextTier": "large",
       "editablePaths": [
         "case.toml"
@@ -976,8 +976,8 @@
         "main.gc"
       ],
       "conditionId": "condition-performance-repair-context-small-001",
-      "conditionIdentitySha256": "db52575111fffee09112194df321736206c19dc473d84aa267e886bc459e202c",
-      "contextBytes": 4379,
+      "conditionIdentitySha256": "b707b32a087b62b0ddfbe26746d28b49bd6c7f2b27044022f9ef9b13686bbdbe",
+      "contextBytes": 4381,
       "contextTier": "small",
       "editablePaths": [
         "main.gc"
@@ -1034,8 +1034,8 @@
         "main.gc"
       ],
       "conditionId": "condition-performance-repair-context-medium-001",
-      "conditionIdentitySha256": "785aca7e71ae5c1023859939f5fccc23d40871aeaf9abe0e179b17d9edb69fd9",
-      "contextBytes": 35697,
+      "conditionIdentitySha256": "33731959e752fb40d124f48d600ad203a9f21755ab270b72b366d097efcba8d2",
+      "contextBytes": 35967,
       "contextTier": "medium",
       "editablePaths": [
         "main.gc"
@@ -1092,8 +1092,8 @@
         "main.gc"
       ],
       "conditionId": "condition-performance-repair-context-large-001",
-      "conditionIdentitySha256": "44e21bb13588f98f1d78736016a1180ebfb08d7a0be0dd9babd75a1e5e08c05c",
-      "contextBytes": 425933,
+      "conditionIdentitySha256": "ea5d642688c3a0f942afb1d23d1cebe90882d7d831eced726638e13c8892e81b",
+      "contextBytes": 426208,
       "contextTier": "large",
       "editablePaths": [
         "main.gc"
@@ -1150,8 +1150,8 @@
         "caps.toml"
       ],
       "conditionId": "condition-policy-minimization-context-small-001",
-      "conditionIdentitySha256": "7c5ba110054042c12f91726c8da83bf22d9519bbed6fe1589e57be79b4235299",
-      "contextBytes": 4238,
+      "conditionIdentitySha256": "52eb947d52ce36ce6683b14a6e9d2f5626a7b9ba9290d687ab2c1b8af18965ed",
+      "contextBytes": 4240,
       "contextTier": "small",
       "editablePaths": [
         "caps.toml"
@@ -1235,8 +1235,8 @@
         "caps.toml"
       ],
       "conditionId": "condition-policy-minimization-context-medium-001",
-      "conditionIdentitySha256": "76f3a6c0ce5cdcee446e4ee5abfcc82e8d1861df5b523d21cb5d292661e2a102",
-      "contextBytes": 35556,
+      "conditionIdentitySha256": "37f392fcfda702d21214977a1cd9defa72fe40920b6f0dad3fd84c6ce90357f7",
+      "contextBytes": 35826,
       "contextTier": "medium",
       "editablePaths": [
         "caps.toml"
@@ -1320,8 +1320,8 @@
         "caps.toml"
       ],
       "conditionId": "condition-policy-minimization-context-large-001",
-      "conditionIdentitySha256": "6758cc9f17319e897319e7785e67d293fb5767ad63476ebb36f1eb94f87a70da",
-      "contextBytes": 425792,
+      "conditionIdentitySha256": "d18a85b2b9370a6394654d056ec0957a9d850f533ee09f92147dea9e3db96817",
+      "contextBytes": 426067,
       "contextTier": "large",
       "editablePaths": [
         "caps.toml"
@@ -1405,8 +1405,8 @@
         "main.gc"
       ],
       "conditionId": "condition-refactor-context-small-001",
-      "conditionIdentitySha256": "55f9052d5fdfc6152343cee370f836382ea748b7db0a3da4e2008b87ed68202a",
-      "contextBytes": 4134,
+      "conditionIdentitySha256": "ae9272e36ead8f3d492a921511ba1e1420a55934a57dca99ffb63791895b79a3",
+      "contextBytes": 4136,
       "contextTier": "small",
       "editablePaths": [
         "main.gc"
@@ -1461,8 +1461,8 @@
         "main.gc"
       ],
       "conditionId": "condition-refactor-context-medium-001",
-      "conditionIdentitySha256": "94505855ab20e201ea2c623afe9ce44c4ff33c316183920cd926ca9d73dd4a25",
-      "contextBytes": 35452,
+      "conditionIdentitySha256": "f9e36111f6821f4b97e44c0794019cc7cc1101a98031c4e424bf59deebef22af",
+      "contextBytes": 35722,
       "contextTier": "medium",
       "editablePaths": [
         "main.gc"
@@ -1517,8 +1517,8 @@
         "main.gc"
       ],
       "conditionId": "condition-refactor-context-large-001",
-      "conditionIdentitySha256": "26c47eec86d364a20cf84475dc2873f733e695bb24f52a3ad803fe48501437c0",
-      "contextBytes": 425688,
+      "conditionIdentitySha256": "c956875f3cb4811c0e728b69f73e236a23bdda598bd15c8401db68bb80458cef",
+      "contextBytes": 425963,
       "contextTier": "large",
       "editablePaths": [
         "main.gc"
@@ -1573,8 +1573,8 @@
         "main.gc"
       ],
       "conditionId": "condition-repair-context-small-001",
-      "conditionIdentitySha256": "20651a12b0b2855e96d4a43f67132cb7190bd999ea42105c055dfd47f14e4ff5",
-      "contextBytes": 4310,
+      "conditionIdentitySha256": "981b50766334330147ecf65c21f496a85999d8272c47a7016e87c47a64e9b2b5",
+      "contextBytes": 4312,
       "contextTier": "small",
       "editablePaths": [
         "main.gc"
@@ -1673,8 +1673,8 @@
         "main.gc"
       ],
       "conditionId": "condition-repair-context-medium-001",
-      "conditionIdentitySha256": "5aface5322250d8d3bf277859a63dc8d08a3a2ca91ce9040d44026a5174e4519",
-      "contextBytes": 35628,
+      "conditionIdentitySha256": "6cb83ecb0620d7483938455ff3ef7667496406c462517eb14b7765745b5c6530",
+      "contextBytes": 35898,
       "contextTier": "medium",
       "editablePaths": [
         "main.gc"
@@ -1773,8 +1773,8 @@
         "main.gc"
       ],
       "conditionId": "condition-repair-context-large-001",
-      "conditionIdentitySha256": "496365ead993e0a64c01ffd1dfbbaeb338937fd4ed9a0af71d0d1b2098d035a0",
-      "contextBytes": 425864,
+      "conditionIdentitySha256": "6b7bf29534866562dc44bbd7f2c00c72ac4b700a953a280a47da4993bbd7da0f",
+      "contextBytes": 426139,
       "contextTier": "large",
       "editablePaths": [
         "main.gc"
@@ -1886,8 +1886,8 @@
         "finding.json"
       ],
       "conditionId": "condition-replay-investigation-context-small-001",
-      "conditionIdentitySha256": "4c91723c47e0db177b9fda96d347b9e9548e1978e8706f929da2a30ce4b3cbb0",
-      "contextBytes": 5185,
+      "conditionIdentitySha256": "ef4066b472abc930a06db1d2680cf840b47c4819a8ea10844350ad9cbb86a94b",
+      "contextBytes": 5187,
       "contextTier": "small",
       "editablePaths": [
         "finding.json"
@@ -1992,8 +1992,8 @@
         "finding.json"
       ],
       "conditionId": "condition-replay-investigation-context-medium-001",
-      "conditionIdentitySha256": "2a47133f59d2b43f2da64ccf7b3716e48b6c1ec80a47964836ab2a9da3b09eb7",
-      "contextBytes": 36503,
+      "conditionIdentitySha256": "6389b451cb7ccb202dc3a76d20e6679ac6a68116491300c44c16abced9a9b94a",
+      "contextBytes": 36773,
       "contextTier": "medium",
       "editablePaths": [
         "finding.json"
@@ -2098,8 +2098,8 @@
         "finding.json"
       ],
       "conditionId": "condition-replay-investigation-context-large-001",
-      "conditionIdentitySha256": "35b2050734e83d91004cbebaeb0c5254a34165186940a9e30b2ac4abd689e3de",
-      "contextBytes": 426739,
+      "conditionIdentitySha256": "ef9925451d0ea3404558d1eea69e89e5817330ea107564c7834b633669a5ea56",
+      "contextBytes": 427014,
       "contextTier": "large",
       "editablePaths": [
         "finding.json"
@@ -2188,15 +2188,15 @@
   ],
   "conditions": [
     {
-      "contentIdentitySha256": "b93ec1b356c5f5794d2a4b759bfe531e85b6bb60a1c0d251cdfa2f3fb9873001",
+      "contentIdentitySha256": "fdff53bba15f5faa47d1c906560467d5918b6d19c516cef798f838a5cd98158f",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 4089,
+      "contextBytes": 4091,
       "dimensions": {
         "contextTier": "small",
         "mutation": "none",
@@ -2209,25 +2209,25 @@
       "lineageIdentitySha256": "6e1e39b15000664c02e50c6243e1cffbf6ff368270e914d74d9311501d94fd64"
     },
     {
-      "contentIdentitySha256": "27444bb3a6b44fa0815fd8094f5c84ac362393ba1d14ebd5781c1b3440339534",
+      "contentIdentitySha256": "02b4bce9d34e607cbd056e6210821f1e41e645d7d04585a52f96427863202781",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 35407,
+      "contextBytes": 35677,
       "dimensions": {
         "contextTier": "medium",
         "mutation": "none",
@@ -2240,35 +2240,35 @@
       "lineageIdentitySha256": "6e1e39b15000664c02e50c6243e1cffbf6ff368270e914d74d9311501d94fd64"
     },
     {
-      "contentIdentitySha256": "898880e9faa48711369d64ab68e26f7da3dfdf8e5de46bb670df7bd8b128a188",
+      "contentIdentitySha256": "1bdd031c169578f6918475956b42a5325e58d7292a517f827c17aa882d127554",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 425643,
+      "contextBytes": 425918,
       "dimensions": {
         "contextTier": "large",
         "mutation": "none",
@@ -2281,15 +2281,15 @@
       "lineageIdentitySha256": "6e1e39b15000664c02e50c6243e1cffbf6ff368270e914d74d9311501d94fd64"
     },
     {
-      "contentIdentitySha256": "23ca6eb0879e597f44be3a3f288e742ec7570e40b43605181e81c1081be39b51",
+      "contentIdentitySha256": "e26ea68a3b49322f588da7174cd6cd9a497267e5b4051616cba892831c93e29e",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 4270,
+      "contextBytes": 4272,
       "dimensions": {
         "contextTier": "small",
         "mutation": "none",
@@ -2302,25 +2302,25 @@
       "lineageIdentitySha256": "42ad1f5ace80cc77926d1c5a96408b7c4e0eb1041a16dbe5d9eaeee56aa75494"
     },
     {
-      "contentIdentitySha256": "d311ec747ef8c7f1de419758dca4eb007f16b2051cbf10fc46413dd3a4aaf5c6",
+      "contentIdentitySha256": "a64a5e4c212d079840341eb6688a2a342318feb80c1065c31cb1054660f9fab4",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 35588,
+      "contextBytes": 35858,
       "dimensions": {
         "contextTier": "medium",
         "mutation": "none",
@@ -2333,35 +2333,35 @@
       "lineageIdentitySha256": "42ad1f5ace80cc77926d1c5a96408b7c4e0eb1041a16dbe5d9eaeee56aa75494"
     },
     {
-      "contentIdentitySha256": "82f8444e128424458772609b5557c1f741352bbed217ec24bebeac0534a4afa4",
+      "contentIdentitySha256": "601bef9ff507b2cdfe3602c31d6ce90c7ca03c7c51195048f60459815596d88c",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 425824,
+      "contextBytes": 426099,
       "dimensions": {
         "contextTier": "large",
         "mutation": "none",
@@ -2374,15 +2374,15 @@
       "lineageIdentitySha256": "42ad1f5ace80cc77926d1c5a96408b7c4e0eb1041a16dbe5d9eaeee56aa75494"
     },
     {
-      "contentIdentitySha256": "4536fb2609c7f2c983eab5a045a8e7ade3ad04539b58148803a74c6670e830b9",
+      "contentIdentitySha256": "e6fb78ad032e6c4f426fd501fdaea95163476bb4136087fd96ef0044e074428e",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 4206,
+      "contextBytes": 4208,
       "dimensions": {
         "contextTier": "small",
         "mutation": "none",
@@ -2395,25 +2395,25 @@
       "lineageIdentitySha256": "6867cdd950394cd2a7f0b03872c0f15ce4cbcecd3fc2707592cd2b0adec795ce"
     },
     {
-      "contentIdentitySha256": "d1046ebef3365b5272830c66d67b3889d842991cebba23959cfecc9b4f702f91",
+      "contentIdentitySha256": "151c642f16b34417f8b84c49860b9f3cd958e5b9b68e6dcfffb7b0b09cfb1957",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 35524,
+      "contextBytes": 35794,
       "dimensions": {
         "contextTier": "medium",
         "mutation": "none",
@@ -2426,35 +2426,35 @@
       "lineageIdentitySha256": "6867cdd950394cd2a7f0b03872c0f15ce4cbcecd3fc2707592cd2b0adec795ce"
     },
     {
-      "contentIdentitySha256": "738ba82855e30db2b8fc981de8b5caba6ccebd01894f6c2afa3f9ab635f412ac",
+      "contentIdentitySha256": "cd5c5cce50e12d0ade0b6352961e29af4dabceb2d8112f5fb06cf36bb039c0b3",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 425760,
+      "contextBytes": 426035,
       "dimensions": {
         "contextTier": "large",
         "mutation": "none",
@@ -2467,15 +2467,15 @@
       "lineageIdentitySha256": "6867cdd950394cd2a7f0b03872c0f15ce4cbcecd3fc2707592cd2b0adec795ce"
     },
     {
-      "contentIdentitySha256": "eb7a42e1078cf6d8af178a42ee453c6205f83acc0d784c8e5359a8e0f40e6b96",
+      "contentIdentitySha256": "a8876f5aedc380f2dd02a9e1699336092440029db9c193336f28b51c49ff9cc3",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 4401,
+      "contextBytes": 4403,
       "dimensions": {
         "contextTier": "small",
         "mutation": "none",
@@ -2488,25 +2488,25 @@
       "lineageIdentitySha256": "8c7188b3871e5d52f83912faafaa8e9bdaf91cd40cecf6c28e966c7759e65259"
     },
     {
-      "contentIdentitySha256": "787f63e6b9d796cf5c8b109cc3663bdaf18e16444ccb893da50eded7443a7a64",
+      "contentIdentitySha256": "76405f7e9c74231955a34829335c254b13c9eb3453a10885b926abddf0a37ec3",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 35719,
+      "contextBytes": 35989,
       "dimensions": {
         "contextTier": "medium",
         "mutation": "none",
@@ -2519,35 +2519,35 @@
       "lineageIdentitySha256": "8c7188b3871e5d52f83912faafaa8e9bdaf91cd40cecf6c28e966c7759e65259"
     },
     {
-      "contentIdentitySha256": "4f792a408c761e347fabd3e9c7820b4d873477599dbdebe0adeea58af4ef55cd",
+      "contentIdentitySha256": "f87dfc226540e2a649cc42d2e9f75c8c51f75532023358817832da3ff7ec800b",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 425955,
+      "contextBytes": 426230,
       "dimensions": {
         "contextTier": "large",
         "mutation": "none",
@@ -2560,15 +2560,15 @@
       "lineageIdentitySha256": "8c7188b3871e5d52f83912faafaa8e9bdaf91cd40cecf6c28e966c7759e65259"
     },
     {
-      "contentIdentitySha256": "db52575111fffee09112194df321736206c19dc473d84aa267e886bc459e202c",
+      "contentIdentitySha256": "b707b32a087b62b0ddfbe26746d28b49bd6c7f2b27044022f9ef9b13686bbdbe",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 4379,
+      "contextBytes": 4381,
       "dimensions": {
         "contextTier": "small",
         "mutation": "none",
@@ -2581,25 +2581,25 @@
       "lineageIdentitySha256": "4af76c67ebca87566e6a91b87747d490c276268ce98d8950b5306b62f0ae488d"
     },
     {
-      "contentIdentitySha256": "785aca7e71ae5c1023859939f5fccc23d40871aeaf9abe0e179b17d9edb69fd9",
+      "contentIdentitySha256": "33731959e752fb40d124f48d600ad203a9f21755ab270b72b366d097efcba8d2",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 35697,
+      "contextBytes": 35967,
       "dimensions": {
         "contextTier": "medium",
         "mutation": "none",
@@ -2612,35 +2612,35 @@
       "lineageIdentitySha256": "4af76c67ebca87566e6a91b87747d490c276268ce98d8950b5306b62f0ae488d"
     },
     {
-      "contentIdentitySha256": "44e21bb13588f98f1d78736016a1180ebfb08d7a0be0dd9babd75a1e5e08c05c",
+      "contentIdentitySha256": "ea5d642688c3a0f942afb1d23d1cebe90882d7d831eced726638e13c8892e81b",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 425933,
+      "contextBytes": 426208,
       "dimensions": {
         "contextTier": "large",
         "mutation": "none",
@@ -2653,15 +2653,15 @@
       "lineageIdentitySha256": "4af76c67ebca87566e6a91b87747d490c276268ce98d8950b5306b62f0ae488d"
     },
     {
-      "contentIdentitySha256": "7c5ba110054042c12f91726c8da83bf22d9519bbed6fe1589e57be79b4235299",
+      "contentIdentitySha256": "52eb947d52ce36ce6683b14a6e9d2f5626a7b9ba9290d687ab2c1b8af18965ed",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 4238,
+      "contextBytes": 4240,
       "dimensions": {
         "contextTier": "small",
         "mutation": "none",
@@ -2674,25 +2674,25 @@
       "lineageIdentitySha256": "ffc97f1cfa14bc67dbbdd4e0ea498be056fdff59bbff53b031f28e65140c3c60"
     },
     {
-      "contentIdentitySha256": "76f3a6c0ce5cdcee446e4ee5abfcc82e8d1861df5b523d21cb5d292661e2a102",
+      "contentIdentitySha256": "37f392fcfda702d21214977a1cd9defa72fe40920b6f0dad3fd84c6ce90357f7",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 35556,
+      "contextBytes": 35826,
       "dimensions": {
         "contextTier": "medium",
         "mutation": "none",
@@ -2705,35 +2705,35 @@
       "lineageIdentitySha256": "ffc97f1cfa14bc67dbbdd4e0ea498be056fdff59bbff53b031f28e65140c3c60"
     },
     {
-      "contentIdentitySha256": "6758cc9f17319e897319e7785e67d293fb5767ad63476ebb36f1eb94f87a70da",
+      "contentIdentitySha256": "d18a85b2b9370a6394654d056ec0957a9d850f533ee09f92147dea9e3db96817",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 425792,
+      "contextBytes": 426067,
       "dimensions": {
         "contextTier": "large",
         "mutation": "none",
@@ -2746,15 +2746,15 @@
       "lineageIdentitySha256": "ffc97f1cfa14bc67dbbdd4e0ea498be056fdff59bbff53b031f28e65140c3c60"
     },
     {
-      "contentIdentitySha256": "55f9052d5fdfc6152343cee370f836382ea748b7db0a3da4e2008b87ed68202a",
+      "contentIdentitySha256": "ae9272e36ead8f3d492a921511ba1e1420a55934a57dca99ffb63791895b79a3",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 4134,
+      "contextBytes": 4136,
       "dimensions": {
         "contextTier": "small",
         "mutation": "none",
@@ -2767,25 +2767,25 @@
       "lineageIdentitySha256": "703cf17529a636438867d240e44fc2f2fc0504f233f57c8389fadad3fcb56ca4"
     },
     {
-      "contentIdentitySha256": "94505855ab20e201ea2c623afe9ce44c4ff33c316183920cd926ca9d73dd4a25",
+      "contentIdentitySha256": "f9e36111f6821f4b97e44c0794019cc7cc1101a98031c4e424bf59deebef22af",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 35452,
+      "contextBytes": 35722,
       "dimensions": {
         "contextTier": "medium",
         "mutation": "none",
@@ -2798,35 +2798,35 @@
       "lineageIdentitySha256": "703cf17529a636438867d240e44fc2f2fc0504f233f57c8389fadad3fcb56ca4"
     },
     {
-      "contentIdentitySha256": "26c47eec86d364a20cf84475dc2873f733e695bb24f52a3ad803fe48501437c0",
+      "contentIdentitySha256": "c956875f3cb4811c0e728b69f73e236a23bdda598bd15c8401db68bb80458cef",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 425688,
+      "contextBytes": 425963,
       "dimensions": {
         "contextTier": "large",
         "mutation": "none",
@@ -2839,15 +2839,15 @@
       "lineageIdentitySha256": "703cf17529a636438867d240e44fc2f2fc0504f233f57c8389fadad3fcb56ca4"
     },
     {
-      "contentIdentitySha256": "20651a12b0b2855e96d4a43f67132cb7190bd999ea42105c055dfd47f14e4ff5",
+      "contentIdentitySha256": "981b50766334330147ecf65c21f496a85999d8272c47a7016e87c47a64e9b2b5",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 4310,
+      "contextBytes": 4312,
       "dimensions": {
         "contextTier": "small",
         "mutation": "none",
@@ -2860,25 +2860,25 @@
       "lineageIdentitySha256": "1055a6c836a7d6a7919f8fca4b3e3df5f5506a042ab0bef400301dd0526f57d1"
     },
     {
-      "contentIdentitySha256": "5aface5322250d8d3bf277859a63dc8d08a3a2ca91ce9040d44026a5174e4519",
+      "contentIdentitySha256": "6cb83ecb0620d7483938455ff3ef7667496406c462517eb14b7765745b5c6530",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 35628,
+      "contextBytes": 35898,
       "dimensions": {
         "contextTier": "medium",
         "mutation": "none",
@@ -2891,35 +2891,35 @@
       "lineageIdentitySha256": "1055a6c836a7d6a7919f8fca4b3e3df5f5506a042ab0bef400301dd0526f57d1"
     },
     {
-      "contentIdentitySha256": "496365ead993e0a64c01ffd1dfbbaeb338937fd4ed9a0af71d0d1b2098d035a0",
+      "contentIdentitySha256": "6b7bf29534866562dc44bbd7f2c00c72ac4b700a953a280a47da4993bbd7da0f",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 425864,
+      "contextBytes": 426139,
       "dimensions": {
         "contextTier": "large",
         "mutation": "none",
@@ -2932,15 +2932,15 @@
       "lineageIdentitySha256": "1055a6c836a7d6a7919f8fca4b3e3df5f5506a042ab0bef400301dd0526f57d1"
     },
     {
-      "contentIdentitySha256": "4c91723c47e0db177b9fda96d347b9e9548e1978e8706f929da2a30ce4b3cbb0",
+      "contentIdentitySha256": "ef4066b472abc930a06db1d2680cf840b47c4819a8ea10844350ad9cbb86a94b",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 5185,
+      "contextBytes": 5187,
       "dimensions": {
         "contextTier": "small",
         "mutation": "none",
@@ -2953,25 +2953,25 @@
       "lineageIdentitySha256": "97a937563e5b7c29f9bf3b696b0209801adf08a1421c1ee5ae4847bd13f71fe4"
     },
     {
-      "contentIdentitySha256": "2a47133f59d2b43f2da64ccf7b3716e48b6c1ec80a47964836ab2a9da3b09eb7",
+      "contentIdentitySha256": "6389b451cb7ccb202dc3a76d20e6679ac6a68116491300c44c16abced9a9b94a",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 36503,
+      "contextBytes": 36773,
       "dimensions": {
         "contextTier": "medium",
         "mutation": "none",
@@ -2984,35 +2984,35 @@
       "lineageIdentitySha256": "97a937563e5b7c29f9bf3b696b0209801adf08a1421c1ee5ae4847bd13f71fe4"
     },
     {
-      "contentIdentitySha256": "35b2050734e83d91004cbebaeb0c5254a34165186940a9e30b2ac4abd689e3de",
+      "contentIdentitySha256": "ef9925451d0ea3404558d1eea69e89e5817330ea107564c7834b633669a5ea56",
       "contextArtifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 426739,
+      "contextBytes": 427014,
       "dimensions": {
         "contextTier": "large",
         "mutation": "none",
@@ -3025,71 +3025,71 @@
       "lineageIdentitySha256": "97a937563e5b7c29f9bf3b696b0209801adf08a1421c1ee5ae4847bd13f71fe4"
     }
   ],
-  "contentIdentitySha256": "4052d5840a08684fee3836baa21b3baf89a603143c548127eaa72c5c79e72c5f",
+  "contentIdentitySha256": "92874273ca25abebd7115a3b24f1610186b1d72aab54c735488b67bd610b3dfa",
   "contextTiers": [
     {
       "artifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         }
       ],
-      "contextBytes": 3960,
+      "contextBytes": 3962,
       "id": "small",
       "ordinal": 1
     },
     {
       "artifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         }
       ],
-      "contextBytes": 35278,
+      "contextBytes": 35548,
       "id": "medium",
       "ordinal": 2
     },
     {
       "artifacts": [
         {
-          "bytes": 3960,
+          "bytes": 3962,
           "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
-          "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+          "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
         },
         {
-          "bytes": 5886,
+          "bytes": 5939,
           "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-          "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+          "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
         },
         {
-          "bytes": 25432,
+          "bytes": 25647,
           "path": "docs/spec/CLI.md",
-          "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+          "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
         },
         {
-          "bytes": 44126,
+          "bytes": 44128,
           "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-          "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+          "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
         },
         {
-          "bytes": 346110,
+          "bytes": 346113,
           "path": "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json",
-          "sha256": "11ce3aada639c1cbda19de30c2e6268257c2fe3467225c67b5e9d2f3f5f75961"
+          "sha256": "d8947300187fc48b824dca48028071185ad83aa7fe7c78fc848683a7a8ed03a6"
         }
       ],
-      "contextBytes": 425514,
+      "contextBytes": 425789,
       "id": "large",
       "ordinal": 3
     }
@@ -3783,7 +3783,7 @@
   "profile": {
     "id": "GC-AGENT-v0.3",
     "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-    "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+    "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
   },
   "taskClasses": [
     "completion",

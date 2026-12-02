@@ -1,6 +1,6 @@
 {
   "coldAcquisitionAdapterProfileUnchanged": true,
-  "contentIdentitySha256": "13996dd68a4e067395dae235e8cc620e2edb48abaed885fdad97bbe61c5f2e6c",
+  "contentIdentitySha256": "8584cf9d6fbbd323e5c3a5f73789d650df34816213b452fed024b645e9a78abb",
   "implementation": {
     "entrypoints": [
       "scripts/lib/genesisbench_open_agent.py",
@@ -8,9 +8,9 @@
     ],
     "files": [
       {
-        "bytes": 45822,
+        "bytes": 47345,
         "path": "scripts/lib/gc_agent_benchmark_run.py",
-        "sha256": "fb183c7ac55601a0673ff1daee33da07dc76926749a07d471e6b1cccd26f266f"
+        "sha256": "234e63451312eda31055ada17cdb9b1a2630d5aeb246b1ac6748e9eabf3bb46b"
       },
       {
         "bytes": 40531,
@@ -88,7 +88,7 @@
         "sha256": "b84990e4b57cd7ef097dec5055f9c49e84434c6ae356396c7345f1df0f23183e"
       }
     ],
-    "identitySha256": "4b4c6181a261dc7d7b4f2ec3fc8e172e458613b36d540c0377920a8ba471bc66"
+    "identitySha256": "ee23948e5d9181d75e69ee4ca17d6f37a98a4dc2fd1ca8e48e5f4beb97529b43"
   },
   "invocationProfiles": {
     "codex-cli-hosted": {
@@ -156,7 +156,7 @@
     "streamRetries": 0
   },
   "purpose": "Execute transitively bound hosted campaigns and credential-free local MLX campaigns under an independently tested outer read/write/network sandbox with exact custody, single-request-per-turn transport, retained wire evidence, and hard server teardown.",
-  "scaffoldIdentitySha256": "9d8270e01f2c37c60dcb354d1028730fca10f2886b4351421a7fbe72ab44b73f",
+  "scaffoldIdentitySha256": "885ca338065e68c8de3202aad2b760aced8b7d8ee74aa54f0c90cad1d436efe2",
   "securityControls": [
     "agent-and-model-never-accessed-during-replay",
     "all-environment-values-redacted",

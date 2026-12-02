@@ -1023,6 +1023,10 @@
       ],
       "execution_helper_closure": [
         {
+          "path": "scripts/lib/authoring_cli_build.sh",
+          "sha256": "07d5a30d8d5c26d3c5388616c3589cc647ccf8b4f3f0a1e23805d98f86a99b17"
+        },
+        {
           "path": "scripts/lib/cargo_target_dir.sh",
           "sha256": "50fde897f78fb925eec1bd6a2c452b45244d06802a2a20c5010d0aa135368dbd"
         },
@@ -1036,18 +1040,18 @@
         },
         {
           "path": "scripts/render_cli_diagnostics_contract_report.sh",
-          "sha256": "3063bf8908710bd42dcf2308036a7233d52c3cbda8a76f4c5fb02df13fe97264"
+          "sha256": "0541aada952db5ba5744400335f7204e1993f113fb1e9eff5c00a4bbe4cc7fd3"
         },
         {
           "path": "scripts/render_gc_repair_utility_report.sh",
-          "sha256": "c8ec44ae2b7d0a990d96db35018020108472d696f247b2c1dbcde02532b067e5"
+          "sha256": "eafb98a8dedabc4aefc56912174c973a0a1b77f9d0f43f48760cb1285b310ba4"
         }
       ],
       "execution_helper_invocations": [
         "scripts/render_cli_diagnostics_contract_report.sh",
         "scripts/render_gc_repair_utility_report.sh"
       ],
-      "execution_identity_sha256": "08f55f0c0db418c703fdab54d9baeec15588b14e014a09fb7b90f664a9120067",
+      "execution_identity_sha256": "b0ecb02745bc1600493c91c04a9a6b5e5687f3b363cba6bae1349f8e1c79f333",
       "legacy_persistent_output_declaration": null,
       "mutation_helper_declaration": null,
       "mutation_helper_invocations": [],
@@ -4260,7 +4264,7 @@
       "direct_write_candidates": [],
       "execution_helper_closure": [],
       "execution_helper_invocations": [],
-      "execution_identity_sha256": "d525e699cb622cd46ca6e8282770c29bcc7cf4833b828f9fc939dbf13673d1ec",
+      "execution_identity_sha256": "793d4a4c7877f1a2d437829629bc949cb57766e8781181429d535216c6701897",
       "legacy_persistent_output_declaration": null,
       "mutation_helper_declaration": null,
       "mutation_helper_invocations": [],
@@ -4271,7 +4275,7 @@
       "r0_2_compliant": true,
       "read_only_persistent_inputs": [],
       "refresh_controls": [],
-      "sha256": "92e272c5e8238dba60996eb857ae05b4fe8c2b484af50845d708388d57b1bfa2",
+      "sha256": "89aedd96f9642115d66f928623cddc49e6790d45c70e84ac907bdad357bbaaf3",
       "transitive_noncompliant_checks": [],
       "update_invocations": [],
       "write_candidates": []

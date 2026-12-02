@@ -9,7 +9,7 @@
       "executionIdentitySha256": "540c489ae73378db61d81330911b96042db738727a8df437afaefc2e1d56faf7",
       "expectedDurationSeconds": 45,
       "id": "gate/agent-authoring-bundle",
-      "inputIdentitySha256": "c0e73d694f2fccf8baacc5a212f2a9670763aee51556b5dbb48c05c29ea6f400",
+      "inputIdentitySha256": "43775aa6cf88b01fb0c1539d45491ef84d93a2097872428d32ed972388dc2837",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -58,7 +58,7 @@
           "crates/gc_effects/src/runner_host_bridge.rs",
           "crates/gc_effects/src/runner_host_bridge_persistent.rs",
           "crates/gc_kernel/src/eval_prims.rs",
-          "crates/gc_kernel/src/value.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "docs/AGENT_ONBOARDING_v0.1.md",
           "docs/INDEX.md",
           "docs/program/GENESISBENCH_TEMPORAL_EPOCH_AUDIT_v0.1.json",
@@ -239,6 +239,7 @@
           "scripts/check_write_genesiscode_skill_pack.sh",
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/cargo_cache.py",
           "scripts/lib/cargo_target_dir.sh",
           "scripts/lib/deterministic_cleanup.py",
@@ -368,7 +369,7 @@
       "executionIdentitySha256": "d3e2741f0fcab5b0fa1d2ff0fb72a893ff39b658c355fbd70f1ea7f5efaf5766",
       "expectedDurationSeconds": 900,
       "id": "gate/agent-generative-workloads",
-      "inputIdentitySha256": "3271bb958492e95b3741c6aa00f335b1f9c33946b112d28d4e0b010cfedc671c",
+      "inputIdentitySha256": "ed3483cbe37930df8dbbc375532d683f3c5039aa14cef7f7eb3196e5596d258e",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -678,7 +679,7 @@
       "executionIdentitySha256": "66ef3f82bf4765502de63a33b0356c0804894ee1fcc843ec637ebb6804f886ee",
       "expectedDurationSeconds": 900,
       "id": "gate/agent-scenario-perf",
-      "inputIdentitySha256": "3271bb958492e95b3741c6aa00f335b1f9c33946b112d28d4e0b010cfedc671c",
+      "inputIdentitySha256": "ed3483cbe37930df8dbbc375532d683f3c5039aa14cef7f7eb3196e5596d258e",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -841,7 +842,7 @@
       "executionIdentitySha256": "e77e022585c7cf3d8e2757027f36242b99edd40d66ead53ccba1eb31acd2e892",
       "expectedDurationSeconds": 600,
       "id": "gate/agent-workflow-runtime-parity",
-      "inputIdentitySha256": "3271bb958492e95b3741c6aa00f335b1f9c33946b112d28d4e0b010cfedc671c",
+      "inputIdentitySha256": "ed3483cbe37930df8dbbc375532d683f3c5039aa14cef7f7eb3196e5596d258e",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -1004,7 +1005,7 @@
       "executionIdentitySha256": "d96876cc218a7bde1706f0ebcac9d0ef41a4f1c8788113ff49a977c003f01a10",
       "expectedDurationSeconds": 900,
       "id": "gate/ai-iteration-slo",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -1334,6 +1335,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -1998,6 +2000,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -2817,7 +2820,7 @@
       "executionIdentitySha256": "d368d86edc3ac9c640e631f0fafc9012460c8fb68f88949143d1f595760d87c8",
       "expectedDurationSeconds": 15,
       "id": "gate/capability-evidence-ledger",
-      "inputIdentitySha256": "0aef3ff10520fdb795cc19c977ef6de1419eaaaa8e4f24b8241fadad411c7d6b",
+      "inputIdentitySha256": "969f8e6e846282bd63837c4786b3af928a8c4fe5760757cab3030dabdb008ea5",
       "inputs": {
         "paths": [
           "ROADMAP.md",
@@ -2888,7 +2891,7 @@
       "executionIdentitySha256": "1745e51e3a54f49111bccb73c375d870014a88921d2cca982a6397084966f6e5",
       "expectedDurationSeconds": 15,
       "id": "gate/capability-evidence-ledger-contract",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -3218,6 +3221,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -3882,6 +3886,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -4464,7 +4469,7 @@
       "executionIdentitySha256": "25ef32f5bca99f1363339aa96ab323b260b0b1c9b9e23ac90f73c30e071322cc",
       "expectedDurationSeconds": 600,
       "id": "gate/changed-impact",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -4794,6 +4799,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -5458,6 +5464,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -5909,7 +5916,7 @@
       "executionIdentitySha256": "1e230c2ef01ff8120c3979715cc8896d61d66f880ac62747d5048e37067fd145",
       "expectedDurationSeconds": 555,
       "id": "gate/check-update-boundary",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -6239,6 +6246,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -6903,6 +6911,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -7339,10 +7348,10 @@
       "dependencies": [],
       "diskBudgetMiB": 4096,
       "entrypoint": "scripts/check_cli_diagnostics_contract.sh",
-      "executionIdentitySha256": "08f55f0c0db418c703fdab54d9baeec15588b14e014a09fb7b90f664a9120067",
+      "executionIdentitySha256": "b0ecb02745bc1600493c91c04a9a6b5e5687f3b363cba6bae1349f8e1c79f333",
       "expectedDurationSeconds": 600,
       "id": "gate/cli-diagnostics-contract",
-      "inputIdentitySha256": "5cdacbe8f9dd56d65aaedc38203ca9aea859bed26c44144446ebba28a98116f3",
+      "inputIdentitySha256": "37256d5267812ee73c6525633d38c58a32bcbde447e5a8ddcb9d02a2c4d49b9f",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -7366,6 +7375,7 @@
           "rust-toolchain.toml",
           "scripts/check_cli_diagnostics_contract.sh",
           "scripts/lib/allocated_resources.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/cargo_cache.py",
           "scripts/lib/cargo_target_dir.sh",
           "scripts/lib/deterministic_cleanup.py",
@@ -7436,7 +7446,7 @@
       "executionIdentitySha256": "5e2b1ceb11cef9750a03446ae0a173c275509bb888314e915e69eaae340741b4",
       "expectedDurationSeconds": 600,
       "id": "gate/default-iteration-workflow",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -7766,6 +7776,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -8430,6 +8441,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -9184,7 +9196,7 @@
       "executionIdentitySha256": "2352db54072de81e7ea01ed3a42a8b330308c2314f9971e5c62b20247f808a4d",
       "expectedDurationSeconds": 15,
       "id": "gate/doc-topology-drift",
-      "inputIdentitySha256": "6c2fbc54af8f35aeb663839b118e901ba1542e629ed9def824cdcd07a96077c7",
+      "inputIdentitySha256": "8d67bed6dd88799b50e95411e1fcfd888039ba646bdf907f3fd61e0ca9458040",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -9402,7 +9414,7 @@
       "executionIdentitySha256": "12284e4018c1c869105cefa1d4620091e91cea214697a765f24c3dbe6db94e94",
       "expectedDurationSeconds": 600,
       "id": "gate/domain-starter-registry-bootstrap",
-      "inputIdentitySha256": "fd1c13da0ae0ecae5ae3c245b5da47d7d1754a141f9c22d9ebed9f7625a245b2",
+      "inputIdentitySha256": "79b540e3a79710953f69cdb493e2bb7e8a4792d35b06bcaad31c24f152c45b17",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -9473,7 +9485,7 @@
       "executionIdentitySha256": "c817320e387b1ec8002b0fd78a4e5002538f6473da89297fc655dc0bcaf80691",
       "expectedDurationSeconds": 15,
       "id": "gate/engineering-gate-contract",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -9803,6 +9815,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -10467,6 +10480,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -10902,7 +10916,7 @@
       "executionIdentitySha256": "b686c1153348d35c232edc811e28deb68ad36d48a8382f7a39f18ade7f415596",
       "expectedDurationSeconds": 600,
       "id": "gate/evidence-adversarial-matrix",
-      "inputIdentitySha256": "e98283b6c60f822ac327440086555a19521844b23f19847b2e57c70c988555cb",
+      "inputIdentitySha256": "dfea6465523bdf8944070c0f73677346e6d96929bde736ed443316c045496fcd",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -11069,7 +11083,7 @@
       "executionIdentitySha256": "a633534861b74b8d43cdd3226dbcfc79e1b417f9f151828002d3177a7e37eb79",
       "expectedDurationSeconds": 600,
       "id": "gate/feature-matrix-gap-hygiene",
-      "inputIdentitySha256": "4442e49fcc754d24837427654031a012ddc04050ac8d56ba07173ba34505077e",
+      "inputIdentitySha256": "9ab53e28474b44f8debd9208f5b0e9fb5c468c84295a259b26ff78b661c7d0a9",
       "inputs": {
         "paths": [
           "ROADMAP.md",
@@ -11292,7 +11306,7 @@
       "executionIdentitySha256": "3761df806061bdfee873be8acec17fddcce41ddf3e441e202df089765ad95dda",
       "expectedDurationSeconds": 1800,
       "id": "gate/full-selfhost-cutover-profile",
-      "inputIdentitySha256": "6dda24551bd2f5e83bfb9cc50d2f5347a1e5643ad8ac57a6e2ed779edfe37392",
+      "inputIdentitySha256": "4aa50011f49454fd080a21df926e2c483322875e1424fb5e247a21577d1be3c4",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -12039,7 +12053,7 @@
       "executionIdentitySha256": "76777bdf1e707e91b7d575f93b44e1cbeed5aa7a39b47da0e8db4f1bf96911ab",
       "expectedDurationSeconds": 15,
       "id": "gate/gate-manifest",
-      "inputIdentitySha256": "c52e12306afc1f0b1729d51f4b29ac1637154d07b404637a277f1dab868d403a",
+      "inputIdentitySha256": "bf01f287e3beb35cf3228cb54b517bc0fb044d3cfbff2ef46bfd57326e9b4513",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -12226,7 +12240,7 @@
       "executionIdentitySha256": "303530b24f96c457832fb24266018d226b9d537f7db1574c08b21dbe36683f12",
       "expectedDurationSeconds": 60,
       "id": "gate/gate-resource-telemetry",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -12556,6 +12570,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -13220,6 +13235,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -13655,7 +13671,7 @@
       "executionIdentitySha256": "e61c75f7395ae219a79aa14fb18498868c05d0891910e14480f7ca13697a614c",
       "expectedDurationSeconds": 600,
       "id": "gate/gc-agent-core-card",
-      "inputIdentitySha256": "c0e73d694f2fccf8baacc5a212f2a9670763aee51556b5dbb48c05c29ea6f400",
+      "inputIdentitySha256": "43775aa6cf88b01fb0c1539d45491ef84d93a2097872428d32ed972388dc2837",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -13704,7 +13720,7 @@
           "crates/gc_effects/src/runner_host_bridge.rs",
           "crates/gc_effects/src/runner_host_bridge_persistent.rs",
           "crates/gc_kernel/src/eval_prims.rs",
-          "crates/gc_kernel/src/value.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "docs/AGENT_ONBOARDING_v0.1.md",
           "docs/INDEX.md",
           "docs/program/GENESISBENCH_TEMPORAL_EPOCH_AUDIT_v0.1.json",
@@ -13885,6 +13901,7 @@
           "scripts/check_write_genesiscode_skill_pack.sh",
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/cargo_cache.py",
           "scripts/lib/cargo_target_dir.sh",
           "scripts/lib/deterministic_cleanup.py",
@@ -14018,7 +14035,7 @@
       "executionIdentitySha256": "f2714bd81b1ac744dc1b8208c3f324bf9df196bb120cb80bf4f69799cad52257",
       "expectedDurationSeconds": 600,
       "id": "gate/gc-agent-profile",
-      "inputIdentitySha256": "c0e73d694f2fccf8baacc5a212f2a9670763aee51556b5dbb48c05c29ea6f400",
+      "inputIdentitySha256": "43775aa6cf88b01fb0c1539d45491ef84d93a2097872428d32ed972388dc2837",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -14067,7 +14084,7 @@
           "crates/gc_effects/src/runner_host_bridge.rs",
           "crates/gc_effects/src/runner_host_bridge_persistent.rs",
           "crates/gc_kernel/src/eval_prims.rs",
-          "crates/gc_kernel/src/value.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "docs/AGENT_ONBOARDING_v0.1.md",
           "docs/INDEX.md",
           "docs/program/GENESISBENCH_TEMPORAL_EPOCH_AUDIT_v0.1.json",
@@ -14248,6 +14265,7 @@
           "scripts/check_write_genesiscode_skill_pack.sh",
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/cargo_cache.py",
           "scripts/lib/cargo_target_dir.sh",
           "scripts/lib/deterministic_cleanup.py",
@@ -14381,7 +14399,7 @@
       "executionIdentitySha256": "9a3b86c23c8a41461dd038e8cc2d01b82a76c1bab516ffb76a621dc9ddfaa62f",
       "expectedDurationSeconds": 600,
       "id": "gate/gc-agent-symbol-index",
-      "inputIdentitySha256": "c0e73d694f2fccf8baacc5a212f2a9670763aee51556b5dbb48c05c29ea6f400",
+      "inputIdentitySha256": "43775aa6cf88b01fb0c1539d45491ef84d93a2097872428d32ed972388dc2837",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -14430,7 +14448,7 @@
           "crates/gc_effects/src/runner_host_bridge.rs",
           "crates/gc_effects/src/runner_host_bridge_persistent.rs",
           "crates/gc_kernel/src/eval_prims.rs",
-          "crates/gc_kernel/src/value.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "docs/AGENT_ONBOARDING_v0.1.md",
           "docs/INDEX.md",
           "docs/program/GENESISBENCH_TEMPORAL_EPOCH_AUDIT_v0.1.json",
@@ -14611,6 +14629,7 @@
           "scripts/check_write_genesiscode_skill_pack.sh",
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/cargo_cache.py",
           "scripts/lib/cargo_target_dir.sh",
           "scripts/lib/deterministic_cleanup.py",
@@ -14744,7 +14763,7 @@
       "executionIdentitySha256": "bafb51ac1b5c845c17495b4e7dfca28b3fd8e4003c819f0627a59c5f38902812",
       "expectedDurationSeconds": 600,
       "id": "gate/gc-agent-task-cards",
-      "inputIdentitySha256": "c0e73d694f2fccf8baacc5a212f2a9670763aee51556b5dbb48c05c29ea6f400",
+      "inputIdentitySha256": "43775aa6cf88b01fb0c1539d45491ef84d93a2097872428d32ed972388dc2837",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -14793,7 +14812,7 @@
           "crates/gc_effects/src/runner_host_bridge.rs",
           "crates/gc_effects/src/runner_host_bridge_persistent.rs",
           "crates/gc_kernel/src/eval_prims.rs",
-          "crates/gc_kernel/src/value.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "docs/AGENT_ONBOARDING_v0.1.md",
           "docs/INDEX.md",
           "docs/program/GENESISBENCH_TEMPORAL_EPOCH_AUDIT_v0.1.json",
@@ -14974,6 +14993,7 @@
           "scripts/check_write_genesiscode_skill_pack.sh",
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/cargo_cache.py",
           "scripts/lib/cargo_target_dir.sh",
           "scripts/lib/deterministic_cleanup.py",
@@ -15161,7 +15181,7 @@
       "executionIdentitySha256": "cfc47b30a1e71fb4604406eca52a58987d030ec13e0edb9648ea569c53df521d",
       "expectedDurationSeconds": 600,
       "id": "gate/gcpm-operation-contract-pack",
-      "inputIdentitySha256": "22ba0ccd249eb195989545fe3f70b3f7a87769f9a88cb48b7afc6cfb86a3b374",
+      "inputIdentitySha256": "952d8c048d6c7c221dba7770391c8a8d157822cf00e7adc01979e02d3ddd1328",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -15310,7 +15330,7 @@
       "executionIdentitySha256": "dcd7ac4d115f9c371997aacd153c442411e0281677cbbda102221e0ac8b9d5c5",
       "expectedDurationSeconds": 15,
       "id": "gate/generated-artifact-policy",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -15640,6 +15660,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -16304,6 +16325,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -17415,7 +17437,7 @@
       "executionIdentitySha256": "76d21a90d7e95d468705171b07709ae4c77c20d22cb81650087f7fa28513f04a",
       "expectedDurationSeconds": 600,
       "id": "gate/gpu-stack-decoupling",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -17745,6 +17767,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -18409,6 +18432,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -18848,7 +18872,7 @@
       "executionIdentitySha256": "aa61621489dbc0f1d7f5fa54d4dc57dbaf4e026ffdcfd04f8d6fc436aa5a090b",
       "expectedDurationSeconds": 600,
       "id": "gate/gpu-xr-productization-kits",
-      "inputIdentitySha256": "3271bb958492e95b3741c6aa00f335b1f9c33946b112d28d4e0b010cfedc671c",
+      "inputIdentitySha256": "ed3483cbe37930df8dbbc375532d683f3c5039aa14cef7f7eb3196e5596d258e",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -19052,7 +19076,7 @@
       "executionIdentitySha256": "4bdcf8ddef236ac27da09784311c4f258151057d54cdadb7a965c4053f6c8b66",
       "expectedDurationSeconds": 1800,
       "id": "gate/green-front-door",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -19382,6 +19406,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -20046,6 +20071,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -20663,7 +20689,7 @@
       "executionIdentitySha256": "5f281a59e7343570ba1444f9ee1aba8073e63b15f7d9d9c15d4591f3627ef1c8",
       "expectedDurationSeconds": 600,
       "id": "gate/host-bridge-fault-injection",
-      "inputIdentitySha256": "3271bb958492e95b3741c6aa00f335b1f9c33946b112d28d4e0b010cfedc671c",
+      "inputIdentitySha256": "ed3483cbe37930df8dbbc375532d683f3c5039aa14cef7f7eb3196e5596d258e",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -20905,7 +20931,7 @@
       "executionIdentitySha256": "dcc3a164df44b8e593ef8cdaa2126396127746ab7fac4c1580ed73ec3303c012",
       "expectedDurationSeconds": 15,
       "id": "gate/kernel-tcb-contract",
-      "inputIdentitySha256": "9c514cb35aeed6177e304f57980aa20f8d74ef6a3beedeb931ebfd13061f2f87",
+      "inputIdentitySha256": "1aec8a89cb910e1fd43e1da169ad4bb833779c34c2899770488f316706769266",
       "inputs": {
         "paths": [
           "crates/gc_kernel/src/eval.rs",
@@ -21080,7 +21106,7 @@
       "executionIdentitySha256": "ac0c50fd8eb4a14b9cf362079c42cebab1f842023d718cd8861cb462acac5b0a",
       "expectedDurationSeconds": 15,
       "id": "gate/no-user-panics",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -21410,6 +21436,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -22074,6 +22101,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -22812,7 +22840,7 @@
       "executionIdentitySha256": "5b143cfcf1449a0635d36469596994e7b31fbd1161547cdf39bce563e1ee3c23",
       "expectedDurationSeconds": 15,
       "id": "gate/prelude-capability-coverage",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -23142,6 +23170,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -23806,6 +23835,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -24445,7 +24475,7 @@
       "executionIdentitySha256": "40e0e760812ac402a0da62d9f43d62652d9bbe79f74df874a1bd7d528bb19c06",
       "expectedDurationSeconds": 600,
       "id": "gate/redteam-report",
-      "inputIdentitySha256": "72fd7db51c6f4c202cada44cfe7333fa8463f5a1c63feeac7fffc44b593e17ed",
+      "inputIdentitySha256": "fd1977525965d544dbee5c6d0a7aded2ec40bf00088e8206c7b83b9124f634be",
       "inputs": {
         "paths": [
           "ROADMAP.md",
@@ -24578,10 +24608,10 @@
       "dependencies": [],
       "diskBudgetMiB": 64,
       "entrypoint": "scripts/check_release_notes.sh",
-      "executionIdentitySha256": "d525e699cb622cd46ca6e8282770c29bcc7cf4833b828f9fc939dbf13673d1ec",
+      "executionIdentitySha256": "793d4a4c7877f1a2d437829629bc949cb57766e8781181429d535216c6701897",
       "expectedDurationSeconds": 15,
       "id": "gate/release-notes",
-      "inputIdentitySha256": "645dbbedbf4c2edc5b277aabc99257b2ebba66767ed637f178adbc09b993e52d",
+      "inputIdentitySha256": "1784bbbdabbeec9bc6916e8f99d2101abd8186396ba15061be05a682b4244571",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -24764,7 +24794,7 @@
         "maxShards": 0,
         "mode": "gate-level"
       },
-      "sourceSha256": "92e272c5e8238dba60996eb857ae05b4fe8c2b484af50845d708388d57b1bfa2",
+      "sourceSha256": "89aedd96f9642115d66f928623cddc49e6790d45c70e84ac907bdad357bbaaf3",
       "tools": [
         "bash",
         "git",
@@ -24782,7 +24812,7 @@
       "executionIdentitySha256": "2c4fbf1049c51685c50ab5892a6dcf111b89096950a96e1197bed6d9b5295b6e",
       "expectedDurationSeconds": 1800,
       "id": "gate/release-smoke",
-      "inputIdentitySha256": "ff61b90c421d53dd456fb9165ad11ae4434f17b92572b25c48134b9ce2b6e682",
+      "inputIdentitySha256": "763f745d02950582b4dfa0df892963c45925986fb9b624602f5bf79261b24f0e",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -25165,7 +25195,7 @@
       "executionIdentitySha256": "9b6a2ff9b7ca7a48d6759ac76e474ba6b2c2eb158fcd7ec16da891893b3bc235",
       "expectedDurationSeconds": 15,
       "id": "gate/roadmap-execution-manifest",
-      "inputIdentitySha256": "ebd057e6db23087b949a079829669e9949c630ea4ea23d17c5c268073f7ae5e8",
+      "inputIdentitySha256": "b2c03291cbe72d34e3ede39a7956fd2f00157b415ab929373c703c5df490b48c",
       "inputs": {
         "paths": [
           "ROADMAP.md",
@@ -25412,7 +25442,7 @@
       "executionIdentitySha256": "3fde19bbeb45366284e763de1d93a1ad96d0b655be091b3621fed31c422c8096",
       "expectedDurationSeconds": 600,
       "id": "gate/runtime-backend-feature-matrix",
-      "inputIdentitySha256": "3271bb958492e95b3741c6aa00f335b1f9c33946b112d28d4e0b010cfedc671c",
+      "inputIdentitySha256": "ed3483cbe37930df8dbbc375532d683f3c5039aa14cef7f7eb3196e5596d258e",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -25854,7 +25884,7 @@
       "executionIdentitySha256": "605aa59a4fc7df643fa1470e994534127f07bff8312bf30126bacfc3b5c26643",
       "expectedDurationSeconds": 600,
       "id": "gate/selfhost-boundary",
-      "inputIdentitySha256": "1ca528b486b2ce78c987a6cd0f47810b1a630946536d5a0a3066ddf8f59af321",
+      "inputIdentitySha256": "4cdfbf6c3d03e9967240a2898e75ba694e2ff2110b3b0d9c392fea31eb2739ba",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -26512,7 +26542,7 @@
       "executionIdentitySha256": "31ea6993c7fcee4f72d4359ffa9c18009525b26d4a1587ddb2bc2e0e559ee21c",
       "expectedDurationSeconds": 15,
       "id": "gate/selfhost-doc-runtime-parity",
-      "inputIdentitySha256": "281116a55a575ec6cdf71f877219e1770f06ca6ea297d3fa20c33cb05e90dba2",
+      "inputIdentitySha256": "70a43d22e41f14af3e2fd69d839f407ecc68ae9118b56cddde957ad5597c086c",
       "inputs": {
         "paths": [
           "docs/spec/CLI.md",
@@ -26618,7 +26648,7 @@
       "executionIdentitySha256": "d435faaba2111dede4a5464aad99795faf1cf94bb4abc689d6a0194f2dad1cd9",
       "expectedDurationSeconds": 600,
       "id": "gate/selfhost-readiness-scorecard",
-      "inputIdentitySha256": "bf6aa039c101d70dbd0cc24b05d052607dade4c54cb3066fca8a7b758b978b69",
+      "inputIdentitySha256": "5d5385c2829efa66848238c3afce47fbdded89978a3beea67e6b6c781a9e0d43",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -26955,7 +26985,7 @@
       "executionIdentitySha256": "47026ef70dbcbaca5146ac68c12b0d459836311ca3de36faaa7629a191619519",
       "expectedDurationSeconds": 900,
       "id": "gate/slo-report-contracts",
-      "inputIdentitySha256": "3271bb958492e95b3741c6aa00f335b1f9c33946b112d28d4e0b010cfedc671c",
+      "inputIdentitySha256": "ed3483cbe37930df8dbbc375532d683f3c5039aa14cef7f7eb3196e5596d258e",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -27437,7 +27467,7 @@
       "executionIdentitySha256": "1888cba939d96aad7946c85b0ea6df5d3ea02214fa5bf8fdf48386599eb33fb2",
       "expectedDurationSeconds": 600,
       "id": "gate/test-execution-profile-matrix",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -27767,6 +27797,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -28431,6 +28462,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -28929,7 +28961,7 @@
       "executionIdentitySha256": "948081817660e2e1e3a1673d2317dca01e0e259bb783b93b41dcc0e43696ecd1",
       "expectedDurationSeconds": 300,
       "id": "gate/tool-qualification-lineage",
-      "inputIdentitySha256": "3f37c28122fef16ddf0e10e3682386bd7d0fb7cb293c68bec29b4e0fa065eb58",
+      "inputIdentitySha256": "404a3d46ffd3371aedd4e737e370995be5e15b5a88569e8f692e2c6942af3e3e",
       "inputs": {
         "paths": [
           "crates/gc_cli_driver/src/cli_args/pkg_cmd.rs",
@@ -28984,7 +29016,7 @@
       "executionIdentitySha256": "4fc662a20d173413602b21118f52e2056a40db0d85e279eba62c37bc81da1a32",
       "expectedDurationSeconds": 600,
       "id": "gate/upgrade-plan-health",
-      "inputIdentitySha256": "247900d340c056702365ddc27840a19e45bbd2bfd7b9695ddfd532bb113e32c6",
+      "inputIdentitySha256": "386b35449bc5327f77f8f88172d5ac21b835af2dce4b3d31568f2cd36489278f",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -29314,6 +29346,7 @@
           "crates/gc_kernel/src/eval_value_ops.rs",
           "crates/gc_kernel/src/fallible_alloc.rs",
           "crates/gc_kernel/src/lib.rs",
+          "crates/gc_kernel/src/runtime_value_hash.rs",
           "crates/gc_kernel/src/tests.rs",
           "crates/gc_kernel/src/value.rs",
           "crates/gc_obligations/Cargo.toml",
@@ -29978,6 +30011,7 @@
           "scripts/lib/agent_gpu_profile_contract.sh",
           "scripts/lib/allocated_resources.py",
           "scripts/lib/allocated_resources_controls.py",
+          "scripts/lib/authoring_cli_build.sh",
           "scripts/lib/capability_dispatch_ops.sh",
           "scripts/lib/capability_ledger.py",
           "scripts/lib/cargo_cache.py",
@@ -30420,7 +30454,7 @@
       "executionIdentitySha256": "58f1fc44012518015b897830da730851b7c689ca5e52a1c13cb8aed4a47bda9e",
       "expectedDurationSeconds": 15,
       "id": "gate/v1-compatibility",
-      "inputIdentitySha256": "e97910317092bc81d0567230407339576dbbcdb86ea1cdf7cc3a8a1fb77f3f60",
+      "inputIdentitySha256": "804c8f3d1683d199138e1b2e2846a4e09133edbf736d371a84246689343963c4",
       "inputs": {
         "paths": [
           "docs/spec/V1_COMPATIBILITY_REGISTRY_v0.1.schema.json",
@@ -30541,7 +30575,7 @@
       "executionIdentitySha256": "c5f2b56497aede470d6e28562b4027f1290bbc90388179f53c93cc1759059e1c",
       "expectedDurationSeconds": 15,
       "id": "gate/version-surfaces",
-      "inputIdentitySha256": "fc894c1484c0084af60f8d02ddcc226e3c411119bdd6defe92d0d07f951b7142",
+      "inputIdentitySha256": "486b62c9e7f476de0f27a7bf7afbf47144281096ce2fc2345b14d6b0d7a48cb7",
       "inputs": {
         "paths": [
           "Cargo.toml",
@@ -30614,7 +30648,7 @@
       "executionIdentitySha256": "01c8cd92ab8a5a23ca01057291b6e4422011aad714627a46819aaa99eb26b9ee",
       "expectedDurationSeconds": 1800,
       "id": "gate/versioning-release-hygiene",
-      "inputIdentitySha256": "afa6da239020928f7a6ae6bc628ff01c62c8ce84f9bb34f5364e4f261c91a3bd",
+      "inputIdentitySha256": "748c9b6c1a4e3c0066111f93f97f60d3d11b955b4d8abf64ee705dc0f6dc5a2f",
       "inputs": {
         "paths": [
           "CHANGELOG.md",
@@ -30712,7 +30746,7 @@
       "executionIdentitySha256": "d9b4fcf075af51ebd5bb1e2f2e57e31eaa5be6de51d2e2851cf20dff0cc1b5d5",
       "expectedDurationSeconds": 600,
       "id": "gate/warm-protocol-contract",
-      "inputIdentitySha256": "cff8f80f4ad39350c3f52c6b0913f59fc749f66a09fabdce2a0e52ccf943a0e3",
+      "inputIdentitySha256": "8d3f3a01abf9cbd65d1e5c0a19f7e88d556d2d118fc82c02233eb0c18a1a7122",
       "inputs": {
         "paths": [
           "Cargo.lock",
@@ -30985,7 +31019,7 @@
       "executionIdentitySha256": "bbe2e1c9d149006417ec5f1306ec33706509361f12e3aa3e7569174bf87596de",
       "expectedDurationSeconds": 15,
       "id": "gate/write-genesiscode-skill-conformance",
-      "inputIdentitySha256": "3271bb958492e95b3741c6aa00f335b1f9c33946b112d28d4e0b010cfedc671c",
+      "inputIdentitySha256": "ed3483cbe37930df8dbbc375532d683f3c5039aa14cef7f7eb3196e5596d258e",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -31145,7 +31179,7 @@
       "executionIdentitySha256": "0eaca0b9de65841e9bdbcccf6b126ed1304badf0acbe15c7979692c7cd7d485d",
       "expectedDurationSeconds": 600,
       "id": "gate/write-genesiscode-skill-distribution",
-      "inputIdentitySha256": "3271bb958492e95b3741c6aa00f335b1f9c33946b112d28d4e0b010cfedc671c",
+      "inputIdentitySha256": "ed3483cbe37930df8dbbc375532d683f3c5039aa14cef7f7eb3196e5596d258e",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -31307,7 +31341,7 @@
       "executionIdentitySha256": "352025cc70b36a3be61f30d540c703e68cd628f85dd842ac902f78dacb6f2a9b",
       "expectedDurationSeconds": 15,
       "id": "gate/write-genesiscode-skill-guide",
-      "inputIdentitySha256": "d6c48cacd96f0a14357ba9f29bc78e8dba2c8dd575640cc05709ff6bf284723d",
+      "inputIdentitySha256": "2d2cd5f41727b24d575f1b2ffe60cb35bae3ea3dd48db08677253528cf6d58f3",
       "inputs": {
         "paths": [
           ".agents/skills/genesiscode-authoring/SKILL.md",
@@ -31467,7 +31501,7 @@
     "generatedFrom": [
       {
         "path": "docs/spec/CHECK_UPDATE_BOUNDARY_AUDIT_v0.1.json",
-        "sha256": "63694c5bbb601df3e6de334c3786495c41754c3b810cafc3ed3414251238c8b6"
+        "sha256": "176c4658e03c5bfae397c196549d9c48da0704dcd47d65e95967689161ce7820"
       },
       {
         "path": "genesis.prerequisites.json",

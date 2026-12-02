@@ -6,7 +6,7 @@ toc: false
 
 # Frozen symbol inventory
 
-**176 symbols** · profile `GC-AGENT-v0.3` · identity `8b1e22285120966749ab733626c8bf78e518ce7d7a2ed56adbd0e7c283f09c8f`
+**176 symbols** · profile `GC-AGENT-v0.3` · identity `7cdaa102df1228682972be3d8addc5107247988dc38c05e5c281fc0747dea160`
 
 This page is generated from the closed agent symbol index. Search by exact spelling; symbol names are case-sensitive.
 
@@ -102,11 +102,11 @@ This page is generated from the closed agent symbol index. Search by exact spell
 | [`genesis/diagnostic-catalog-v0.1`](#genesis-diagnostic-catalog-v0-1-795335e4) | identifier | stable profile identifier: genesis/diagnostic-catalog-v0.1 | errors |
 | [`genesis/diagnostic/v1`](#genesis-diagnostic-v1-9db29074) | identifier | stable profile identifier: genesis/diagnostic/v1 | errors |
 | [`genesis/diagnostics-schema-v1`](#genesis-diagnostics-schema-v1-da570d6f) | identifier | stable profile identifier: genesis/diagnostics-schema-v1 | errors, compatibility-identifiers |
-| [`genesis/effect-log/v3`](#genesis-effect-log-v3-28067474) | identifier | stable profile identifier: genesis/effect-log/v3 | compatibility-identifiers |
+| [`genesis/effect-log/v4`](#genesis-effect-log-v4-bad08692) | identifier | stable profile identifier: genesis/effect-log/v4 | compatibility-identifiers |
 | [`genesis/error-v0.2`](#genesis-error-v0-2-68aacdd8) | identifier | stable profile identifier: genesis/error-v0.2 | errors, compatibility-identifiers |
 | [`genesis/hash-profile/gcv0.2-blake3`](#genesis-hash-profile-gcv0-2-blake3-04b9f20b) | identifier | stable profile identifier: genesis/hash-profile/gcv0.2-blake3 | compatibility-identifiers |
 | [`genesis/language-profile/v0.2`](#genesis-language-profile-v0-2-9f7663c9) | identifier | stable profile identifier: genesis/language-profile/v0.2 | compatibility-identifiers |
-| [`genesis/value-effect-hash/v0.2`](#genesis-value-effect-hash-v0-2-f2c6e166) | identifier | stable profile identifier: genesis/value-effect-hash/v0.2 | compatibility-identifiers |
+| [`genesis/runtime-value-hash/v0.3`](#genesis-runtime-value-hash-v0-3-3e39e017) | identifier | stable profile identifier: genesis/runtime-value-hash/v0.3 | compatibility-identifiers |
 | [`gfx`](#gfx-241dbe59) | policy-field | reviewed manifest/policy field: gfx | packages |
 | [`gpk-v2`](#gpk-v2-8b898c38) | identifier | stable profile identifier: gpk-v2 | compatibility-identifiers |
 | [`if`](#if-935f6831) | form | (if condition then else) -> Value; exactly one branch is evaluated | evaluation |
@@ -3372,11 +3372,11 @@ allow_unlimited = false
 
 </details>
 
-## `genesis/effect-log/v3` {#genesis-effect-log-v3-28067474}
+## `genesis/effect-log/v4` {#genesis-effect-log-v4-bad08692}
 
 <span class="status-chip">core</span>
 
-**Signature:** `stable profile identifier: genesis/effect-log/v3`
+**Signature:** `stable profile identifier: genesis/effect-log/v4`
 
 **Domains:** compatibility-identifiers<br>
 **Effects:** pure; no ambient host effect<br>
@@ -3393,7 +3393,7 @@ allow_unlimited = false
 
 **Examples**
 
-- **usage-template:** `stable profile identifier: genesis/effect-log/v3` → `Identifier`
+- **usage-template:** `stable profile identifier: genesis/effect-log/v4` → `Identifier`
 
 **Sources**
 
@@ -3501,11 +3501,11 @@ allow_unlimited = false
 
 </details>
 
-## `genesis/value-effect-hash/v0.2` {#genesis-value-effect-hash-v0-2-f2c6e166}
+## `genesis/runtime-value-hash/v0.3` {#genesis-runtime-value-hash-v0-3-3e39e017}
 
 <span class="status-chip">core</span>
 
-**Signature:** `stable profile identifier: genesis/value-effect-hash/v0.2`
+**Signature:** `stable profile identifier: genesis/runtime-value-hash/v0.3`
 
 **Domains:** compatibility-identifiers<br>
 **Effects:** pure; no ambient host effect<br>
@@ -3522,7 +3522,7 @@ allow_unlimited = false
 
 **Examples**
 
-- **usage-template:** `stable profile identifier: genesis/value-effect-hash/v0.2` → `Identifier`
+- **usage-template:** `stable profile identifier: genesis/runtime-value-hash/v0.3` → `Identifier`
 
 **Sources**
 

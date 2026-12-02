@@ -105,10 +105,14 @@
       "key": "value-effect-hash",
       "stableId": "genesis/compat/v1/value-effect-hash",
       "state": "candidate",
-      "candidateId": "genesis/value-effect-hash/v0.2",
+      "candidateId": "genesis/runtime-value-hash/v0.3",
       "compatibilityClass": "identity",
       "dependencies": ["coreform"],
       "authorities": [
+        {
+          "path": "crates/gc_kernel/src/runtime_value_hash.rs",
+          "contains": "RUNTIME_VALUE_HASH_PROFILE_ID: &str = \"genesis/runtime-value-hash/v0.3\""
+        },
         {
           "path": "crates/gc_kernel/src/value.rs",
           "contains": "VALUE_EFFECT_HASH_PROFILE_ID: &str = \"genesis/value-effect-hash/v0.2\""
@@ -121,10 +125,10 @@
       "components": [
         {
           "id": "value-and-effect-request-hash",
-          "currentWriter": "genesis/value-effect-hash/v0.2",
-          "acceptedReaders": ["genesis/value-effect-hash/v0.2"],
+          "currentWriter": "genesis/runtime-value-hash/v0.3",
+          "acceptedReaders": ["genesis/value-effect-hash/v0.2", "genesis/runtime-value-hash/v0.3"],
           "missingDiscriminator": "profile-selected-by-log-or-toolchain",
-          "migrationRecords": []
+          "migrationRecords": ["M-GCLOG-3-TO-4"]
         }
       ],
       "promotionRequirements": ["P-NORMATIVE-SPEC", "P-GOLDEN-CORPUS", "P-INDEPENDENT-VERIFIER", "P-MIGRATION", "P-TIER-PARITY", "P-SECURITY", "P-R9-FREEZE"]
@@ -133,26 +137,26 @@
       "key": "effect-log",
       "stableId": "genesis/compat/v1/effect-log",
       "state": "candidate",
-      "candidateId": "genesis/effect-log/v3",
+      "candidateId": "genesis/effect-log/v4",
       "compatibilityClass": "wire-and-replay",
       "dependencies": ["coreform", "value-effect-hash"],
       "authorities": [
         {
           "path": "crates/gc_effects/src/log.rs",
-          "contains": "GCLOG_PROFILE_ID: &str = \"genesis/effect-log/v3\""
+          "contains": "GCLOG_PROFILE_ID: &str = \"genesis/effect-log/v4\""
         },
         {
           "path": "crates/gc_effects/src/log.rs",
-          "contains": "GCLOG_CURRENT_VERSION: u64 = 3"
+          "contains": "GCLOG_CURRENT_VERSION: u64 = 4"
         }
       ],
       "components": [
         {
           "id": "gclog",
-          "currentWriter": "3",
-          "acceptedReaders": ["2", "3"],
+          "currentWriter": "4",
+          "acceptedReaders": ["2", "3", "4"],
           "missingDiscriminator": "reject",
-          "migrationRecords": ["M-GCLOG-2-TO-3"]
+          "migrationRecords": ["M-GCLOG-2-TO-4", "M-GCLOG-3-TO-4"]
         }
       ],
       "promotionRequirements": ["P-NORMATIVE-SPEC", "P-GOLDEN-CORPUS", "P-INDEPENDENT-VERIFIER", "P-MIGRATION", "P-TIER-PARITY", "P-SECURITY", "P-R9-FREEZE"]

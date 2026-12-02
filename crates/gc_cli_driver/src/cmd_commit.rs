@@ -191,7 +191,7 @@ impl LogAccumulator {
             }
         } else {
             gc_effects::EffectLog {
-                version: 3,
+                version: gc_effects::GCLOG_CURRENT_VERSION,
                 program_hash: [0u8; 32],
                 toolchain: format!("genesis {}", env!("CARGO_PKG_VERSION")),
                 entries: Vec::new(),

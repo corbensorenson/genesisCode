@@ -1,8 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Component, Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::json;
 
@@ -10,6 +9,7 @@ use super::model::{
     SESSION_SCHEMA, SNAPSHOT_SCHEMA, SessionRecord, SnapshotFile, WorkspaceSnapshot,
 };
 use super::*;
+use crate::atomic_file::write_atomic;
 
 const MAX_SNAPSHOT_FILES: usize = 4096;
 const MAX_SNAPSHOT_BYTES: u64 = 256 * 1024 * 1024;
@@ -241,41 +241,6 @@ pub(super) fn read_object(
         ));
     }
     Ok(bytes)
-}
-
-pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let parent = path.parent().ok_or_else(|| {
-        std::io::Error::new(std::io::ErrorKind::InvalidInput, "path has no parent")
-    })?;
-    fs::create_dir_all(parent)?;
-    static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
-    let (tmp, mut file) = loop {
-        let id = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
-        let name = format!(".genesis-tmp-{}-{id}", crate::platform_process_id());
-        if path
-            .file_name()
-            .is_some_and(|target| target.eq_ignore_ascii_case(std::ffi::OsStr::new(&name)))
-        {
-            continue;
-        }
-        let tmp = parent.join(name);
-        match fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&tmp)
-        {
-            Ok(file) => break (tmp, file),
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(error) => return Err(error),
-        }
-    };
-    let result = file.write_all(bytes);
-    drop(file);
-    let result = result.and_then(|()| fs::rename(&tmp, path));
-    if result.is_err() {
-        let _ = fs::remove_file(&tmp);
-    }
-    result
 }
 
 struct ClosureCapture<'a> {

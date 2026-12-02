@@ -23,22 +23,22 @@
   },
   "authorities": [
     {
-      "bytes": 13888,
+      "bytes": 13889,
       "id": "agent-core-card",
       "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.json",
-      "sha256": "0f281a621c8ac09c6a1c9cb708e0b6f36be186314b431252a6bdc8f2ec5f726b"
+      "sha256": "91dfacf0e41dce1f7a239146fdd55701b50c04f614c15a22ecfd155e7c29aa55"
     },
     {
-      "bytes": 44126,
+      "bytes": 44128,
       "id": "agent-profile",
       "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
-      "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+      "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
     },
     {
       "bytes": 122581,
       "id": "agent-task-benchmark",
       "path": "benchmarks/agent_tasks/v0.1/suite.json",
-      "sha256": "b950d25819caa1480415459f538fdb8d1153282b4e037d44909c4ff71933de17"
+      "sha256": "ac9d40cea104eb5b670b035a3506f984ad081eaf46f5d12b21f0d47b966843e8"
     },
     {
       "bytes": 8507,
@@ -53,10 +53,10 @@
       "sha256": "64f8a7d01d596e66182c10149da724cd3ffdc58678383543d46cfb8d3cb1cefa"
     },
     {
-      "bytes": 12919,
+      "bytes": 12972,
       "id": "agent-task-cards",
       "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.json",
-      "sha256": "b76b76904995ce5fef063ca30759619cef92194db5ee53d20e4d667a4bc33c45"
+      "sha256": "f0412c19823e0d4641a3970906471fc9e1b378290e22d8bfb0f5c3de04f73c86"
     },
     {
       "bytes": 8116,
@@ -65,16 +65,16 @@
       "sha256": "7e46451325d4f54d018c4b679031dab2f465898ec0fae49e4db8b9db4dfeec71"
     },
     {
-      "bytes": 19844,
+      "bytes": 19870,
       "id": "benchmark-run-schema",
       "path": "docs/spec/GC_AGENT_BENCHMARK_RUN_v0.1.schema.json",
-      "sha256": "21908dfefecc0fed484d11a81adae889aaeb8e4641d17882bb4a78f9533ccc09"
+      "sha256": "36a61d423ef12ca75782024e152acaafd52fe8b5036460a5d4eb00f2b8dc1506"
     },
     {
-      "bytes": 45822,
+      "bytes": 47345,
       "id": "benchmark-run-verifier",
       "path": "scripts/lib/gc_agent_benchmark_run.py",
-      "sha256": "fb183c7ac55601a0673ff1daee33da07dc76926749a07d471e6b1cccd26f266f"
+      "sha256": "234e63451312eda31055ada17cdb9b1a2630d5aeb246b1ac6748e9eabf3bb46b"
     },
     {
       "bytes": 6276,
@@ -86,7 +86,7 @@
       "bytes": 4109,
       "id": "benchmark-scoring",
       "path": "docs/spec/GC_AGENT_BENCHMARK_SCORING_v0.1.json",
-      "sha256": "a9a54665b933a09e990b5b0d037e263a01d8ceb8d54c9cc1b2ae759121776ba5"
+      "sha256": "c89b2b848656bef9d3af124b3655f039e58c4564b4338c99a23d0ff66f767dfd"
     },
     {
       "bytes": 7019,
@@ -200,7 +200,7 @@
       "bytes": 2423,
       "id": "genesisbench-analysis-plan",
       "path": "docs/spec/GENESISBENCH_ANALYSIS_PLAN_v0.1.json",
-      "sha256": "266df4bb4544c9f2f44beb472c0607a2041d4d2982fff634d961cef0d36d4aa9"
+      "sha256": "34a2d74b8d01328e83881aa888ed090c5a4fd5926fc2c311bcd7905a7d51835a"
     },
     {
       "bytes": 4614,
@@ -236,7 +236,7 @@
       "bytes": 16571,
       "id": "genesisbench-construct-report",
       "path": "benchmarks/genesisbench/v0.1/construct-validity/report.json",
-      "sha256": "ae952da8bf71c11c3b052c948a77288c0447818ce24bb95f3504e15480462b79"
+      "sha256": "41789e9aeef0685a8e4672f4ac5e8753bac7cf18a6d27e13429f70557aada09a"
     },
     {
       "bytes": 7614,
@@ -245,10 +245,10 @@
       "sha256": "b41e6da7f9716157a983657638c75aa8d6ac782d243566846033cb875fc63406"
     },
     {
-      "bytes": 29324,
+      "bytes": 29424,
       "id": "genesisbench-construct-runtime",
       "path": "scripts/lib/genesisbench_construct_validity.py",
-      "sha256": "8ef750406b50d6ea22fb5c43ce076a7b11d42e1e963446c67d029f3b4f94bb06"
+      "sha256": "bfc94d843ed8e730417e0b7294bc5309cd9286d68603da7ef3f0ec551aa3229a"
     },
     {
       "bytes": 4137,
@@ -344,13 +344,13 @@
       "bytes": 8730,
       "id": "genesisbench-reference-agent",
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_v0.1.json",
-      "sha256": "5c9a67bef31be664dc85291e0bbb21bb9673ab25370ac6ec7a1ad77be2adb3f9"
+      "sha256": "bbd4a77a7f5ad1d4b7e911a340c1681dcd68269a0709eebef12c1016fa94df15"
     },
     {
       "bytes": 47673,
       "id": "genesisbench-reference-agent-ablations",
       "path": "docs/spec/GENESISBENCH_REFERENCE_AGENT_ABLATIONS_v0.1.json",
-      "sha256": "f7c7fce3c7d30a5cd28e9a664f1d177ca9fdacff357ea3a9d61952c56ecbd54f"
+      "sha256": "7ad9d38a0c553956a054c1fa52a0770a119de2d6caedf9ba8182682ec760ed89"
     },
     {
       "bytes": 4871,
@@ -362,7 +362,7 @@
       "bytes": 5733,
       "id": "genesisbench-reference-agent-plan-fixture",
       "path": "benchmarks/genesisbench/v0.1/reference-agent/plan.fixture.json",
-      "sha256": "bfda20bbe802bfbee6ae61b3abd3f8c61722fc2b6473dad17fe157d8254a5913"
+      "sha256": "794d14d28eef53faef5e38dc4e5f6e033d4ee960600af1d8692bbaea070010a2"
     },
     {
       "bytes": 1032,
@@ -386,7 +386,7 @@
       "bytes": 4427,
       "id": "genesisbench-reference-agent-trace-fixture",
       "path": "benchmarks/genesisbench/v0.1/reference-agent/trace.fixture.json",
-      "sha256": "bb4f448be1b327dd0028cad03ee7c1048c6734e953cc7e8244d9ad68d50d9614"
+      "sha256": "0654cb1a11636ad031b9bfba3845285c8c27cecfca4771237ac36238e1ba4ab2"
     },
     {
       "bytes": 2212,
@@ -482,7 +482,7 @@
       "bytes": 78248,
       "id": "held-out-evaluation",
       "path": "docs/spec/GC_AGENT_HELD_OUT_EVALUATION_v0.1.json",
-      "sha256": "872b738ccceb84069b81e73c1ae9916968b473b3f071ac5be8f5b910b9e6f67c"
+      "sha256": "b257f9696ca23a988b45e501ff014ef9c8630cae930e5354b4c8edf31ac28dd7"
     },
     {
       "bytes": 13030,
@@ -554,7 +554,7 @@
       "trainingCutoffRequired": true
     }
   },
-  "contentIdentitySha256": "24c5e38b513ee8939c2a23c5126014b0a6ca7e48b394e9a1e3fc5b2f5785c899",
+  "contentIdentitySha256": "fbada90799bc54ead8f11a033881972eb2f30df9fb241428bfbb9599c582b543",
   "contextPolicy": {
     "assemblyAlgorithm": "sha256-domain-separated-ordered-artifacts-v0.1",
     "authorityOrder": [
@@ -586,7 +586,7 @@
           "docs/spec/GC_AGENT_PROFILE_v0.3.json",
           "docs/spec/GC_AGENT_SYMBOL_INDEX_v0.3.json"
         ],
-        "contextBytes": 425514,
+        "contextBytes": 425789,
         "contextTier": "large",
         "exposure": "closed-artifact-pack",
         "id": "compact-large",
@@ -600,7 +600,7 @@
           "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
           "docs/spec/CLI.md"
         ],
-        "contextBytes": 35278,
+        "contextBytes": 35548,
         "contextTier": "medium",
         "exposure": "closed-artifact-pack",
         "id": "compact-medium",
@@ -612,7 +612,7 @@
         "artifacts": [
           "docs/spec/GC_AGENT_CORE_CARD_v0.3.md"
         ],
-        "contextBytes": 3960,
+        "contextBytes": 3962,
         "contextTier": "small",
         "exposure": "closed-artifact-pack",
         "id": "compact-small",

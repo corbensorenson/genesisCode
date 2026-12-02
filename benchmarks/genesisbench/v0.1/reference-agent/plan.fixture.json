@@ -17,11 +17,11 @@
   "caseId": "generation-small",
   "conditionId": "condition-generation-001-retrieval",
   "conditionIdentitySha256": "c5b84328cc05af0db7e176e1986955e51e4c5e42505fb9ab40ca54079d839d41",
-  "contentIdentitySha256": "062bd93f14f8f5e94a14e464893d6dbe12a3775eaf8ada5bd74bcfe82c53e3e0",
+  "contentIdentitySha256": "7999e83d8c01584c623838f1c4eb71ef2e374116a17ffd8f3e2fc03352f31be1",
   "context": {
     "algorithm": "genesisbench-integer-lexical-retrieval-v0.1",
     "configIdentitySha256": "7c51dac0513d3b1d45ff0dde13621f7ca78cf15a577a18b3a6d6503c821a5e3a",
-    "contentIdentitySha256": "6e7f34d96fe303c61fc8c2f795b1c27ef541fd92c5b3b5cf6712196a8f47d08f",
+    "contentIdentitySha256": "cb768f18b5d3935c6e88a230be4c6ad94ba74d9993a00a8578e640d23ab26151",
     "kind": "genesis/reference-agent-retrieval-transcript-v0.1",
     "queryIdentitySha256": "c92d765f410f0cf9c6a4596e2bf0e75d8d8f914a051355789b95e9ec102c93ae",
     "queryTokens": [
@@ -57,7 +57,7 @@
     ],
     "results": [
       {
-        "bytes": 44126,
+        "bytes": 44128,
         "matchedTokens": [
           "42",
           "a",
@@ -80,10 +80,10 @@
         ],
         "path": "docs/spec/GC_AGENT_PROFILE_v0.3.json",
         "score": 2024,
-        "sha256": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3"
+        "sha256": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124"
       },
       {
-        "bytes": 25432,
+        "bytes": 25647,
         "matchedTokens": [
           "a",
           "an",
@@ -108,11 +108,11 @@
           "with"
         ],
         "path": "docs/spec/CLI.md",
-        "score": 1562,
-        "sha256": "b7ab167a7479bea6145f852ff98d28db232f6224cffbca64525af829b268c585"
+        "score": 1612,
+        "sha256": "6038f45fddd66bdeed801acc6ca793bb158ce7cfc4d2fffcdb8a1814bd921fd8"
       },
       {
-        "bytes": 5886,
+        "bytes": 5939,
         "matchedTokens": [
           "a",
           "an",
@@ -130,11 +130,11 @@
           "with"
         ],
         "path": "docs/spec/GC_AGENT_TASK_CARDS_v0.3.md",
-        "score": 280,
-        "sha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e"
+        "score": 290,
+        "sha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3"
       },
       {
-        "bytes": 3960,
+        "bytes": 3962,
         "matchedTokens": [
           "42",
           "do",
@@ -149,10 +149,10 @@
         ],
         "path": "docs/spec/GC_AGENT_CORE_CARD_v0.3.md",
         "score": 83,
-        "sha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af"
+        "sha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779"
       }
     ],
-    "totalBytes": 79404
+    "totalBytes": 79676
   },
   "features": {
     "attempts": 1,
@@ -167,22 +167,22 @@
   "lineageId": "lineage-generation-001",
   "lineageIdentitySha256": "6867cdd950394cd2a7f0b03872c0f15ce4cbcecd3fc2707592cd2b0adec795ce",
   "oracleAccessed": false,
-  "profileIdentitySha256": "8a3917e85f3b0b704683cf1c2c49fd86fb8dfdc61218908dc76b5ff54aebcafc",
+  "profileIdentitySha256": "3a23d7ddb1ab80046910e2797071d04507c8cebb8333603af6a9218166c89f79",
   "promptSegments": [
     {
       "identitySha256": "da637405bebc9bd518d2f0525b21a4e5d45dc883630cc1c1b35ffa18aed0af65",
       "role": "system-policy"
     },
     {
-      "identitySha256": "8a3917e85f3b0b704683cf1c2c49fd86fb8dfdc61218908dc76b5ff54aebcafc",
+      "identitySha256": "3a23d7ddb1ab80046910e2797071d04507c8cebb8333603af6a9218166c89f79",
       "role": "agent-profile"
     },
     {
-      "identitySha256": "1734542901cfca4d14354c4f371ea5b1bd18690a623aac04e3d4590945cc0f3e",
+      "identitySha256": "0aae85a6f2c43a1c740607f8bd1c1b4c3146a8079f64138ede0b7d30cc8d79c3",
       "role": "task-card"
     },
     {
-      "identitySha256": "6e7f34d96fe303c61fc8c2f795b1c27ef541fd92c5b3b5cf6712196a8f47d08f",
+      "identitySha256": "cb768f18b5d3935c6e88a230be4c6ad94ba74d9993a00a8578e640d23ab26151",
       "role": "context-pack-or-retrieval-transcript"
     },
     {

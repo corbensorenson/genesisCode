@@ -1,7 +1,5 @@
 use std::collections::BTreeMap;
 
-use blake3::Hasher;
-use gc_coreform::HASH_DOMAIN_PREFIX;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
@@ -277,15 +275,16 @@ impl Runtime {
         let cur = self
             .cur
             .as_ref()
-            .ok_or_else(|| js_err("state", "no program loaded"))?
-            .clone();
+            .ok_or_else(|| js_err("state", "no program loaded"))?;
+        let profile = self.ctx.runtime_hash_profile();
 
         let (out, pending) = match cur {
             Value::EffectProgram(p) => match p.as_ref() {
                 EffectProgram::Pure(v) => {
                     let protocol_error = self.ctx.protocol.map(|p| p.error);
+                    let value_h =
+                        hex::encode(profile.hash_value(v).map_err(|e| js_err("eval", e))?);
                     let value = print_term(&v.to_term_for_log(protocol_error));
-                    let value_h = hex::encode(value_hash(v));
                     (
                         StepResult::Done {
                             module_h,
@@ -303,22 +302,19 @@ impl Runtime {
                         .ok_or_else(|| js_err("state", "missing protocol tokens"))?;
                     let req = unseal_effect_request(request.as_ref(), effect_tok)?;
 
-                    let payload_s = print_term(&req.payload);
-                    let payload_h = hash_term(&req.payload);
-                    let cont_h = value_hash(&req.k);
-                    let req_h = hash_request(&req.op, payload_h, cont_h);
+                    let hashes = profile.hash_request(req).map_err(|e| js_err("effect", e))?;
 
                     (
                         StepResult::Effect {
                             module_h,
                             op: req.op.clone(),
-                            payload: payload_s,
-                            payload_h: hex::encode(payload_h),
-                            cont_h: hex::encode(cont_h),
-                            req_h: hex::encode(req_h),
+                            payload: print_term(&req.payload),
+                            payload_h: hex::encode(hashes.payload),
+                            cont_h: hex::encode(hashes.continuation),
+                            req_h: hex::encode(hashes.request),
                         },
                         Some(PendingEffect {
-                            op: req.op,
+                            op: req.op.clone(),
                             k: (*req.k).clone(),
                         }),
                     )
@@ -326,8 +322,9 @@ impl Runtime {
             },
             other => {
                 let protocol_error = self.ctx.protocol.map(|p| p.error);
+                let value_h =
+                    hex::encode(profile.hash_value(other).map_err(|e| js_err("eval", e))?);
                 let value = print_term(&other.to_term_for_log(protocol_error));
-                let value_h = hex::encode(value_hash(&other));
                 (
                     StepResult::Done {
                         module_h,
@@ -356,11 +353,16 @@ impl Runtime {
     ) -> Result<ResumeResult, JsValue> {
         let PendingEffect { k, .. } = self
             .pending
-            .take()
+            .as_ref()
             .ok_or_else(|| js_err("state", "no pending effect request"))?;
-
-        let resp_h = value_hash(&resp_val);
-        let next = k
+        let resp_h = self
+            .ctx
+            .runtime_hash_profile()
+            .hash_value(&resp_val)
+            .map_err(|e| js_err("effect", e))?;
+        let continuation = k.clone();
+        self.pending = None;
+        let next = continuation
             .apply(&mut self.ctx, resp_val)
             .map_err(|e| js_err("eval", e))?;
         let next = match next {
@@ -377,7 +379,7 @@ impl Runtime {
     }
 }
 
-fn unseal_effect_request(v: &Value, effect_tok: SealId) -> Result<EffectRequest, JsValue> {
+fn unseal_effect_request(v: &Value, effect_tok: SealId) -> Result<&EffectRequest, JsValue> {
     let Value::Sealed { token, payload } = v else {
         return Err(js_err("effect", "bad effect seal"));
     };
@@ -387,18 +389,7 @@ fn unseal_effect_request(v: &Value, effect_tok: SealId) -> Result<EffectRequest,
     let Value::EffectRequest(r) = payload.as_ref() else {
         return Err(js_err("effect", "bad effect request payload"));
     };
-    Ok(r.as_ref().clone())
-}
-
-pub(crate) fn hash_request(op: &str, payload_h: [u8; 32], cont_h: [u8; 32]) -> [u8; 32] {
-    let mut h = Hasher::new();
-    h.update(HASH_DOMAIN_PREFIX);
-    h.update(b"effect-req\0");
-    h.update(op.as_bytes());
-    h.update(b"\0");
-    h.update(&payload_h);
-    h.update(&cont_h);
-    *h.finalize().as_bytes()
+    Ok(r.as_ref())
 }
 
 pub(crate) fn mk_caps_denied(error_tok: SealId, op: &str) -> Value {

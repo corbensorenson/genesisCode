@@ -882,7 +882,17 @@ jobs:
 
       - name: Clippy
         if: ${{ (env.GENESIS_CI_LANE == 'standard' || env.GENESIS_CI_LANE == 'runtime') }}
-        run: cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+        env:
+          # Match the matrix's Cargo cache identity so compatible lint dependencies are reusable.
+          CARGO_INCREMENTAL: "0"
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          CARGO_PROFILE_TEST_DEBUG: "0"
+        run: |
+          source scripts/lib/cargo_target_dir.sh
+          genesis_clear_resolved_cargo_target_dir workspace-clippy
+          genesis_configure_cargo_target_dir "$PWD" workspace-clippy root-host
+          trap 'genesis_clear_resolved_cargo_target_dir workspace-clippy-exit' EXIT
+          cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 
       - name: Runtime Backend Feature Matrix Guard
         if: ${{ env.GENESIS_CI_PROFILE == 'standard' && (env.GENESIS_CI_LANE == 'standard' || env.GENESIS_CI_LANE == 'runtime') }}

@@ -1230,8 +1230,19 @@
         "crates/gc_wasi_cli/Cargo.toml",
         "crates/gc_coreform",
         "crates/gc_kernel",
+        "crates/gc_prelude/src/lib.rs",
+        "crates/gc_prelude/src/prelude_contract_effect.rs",
         "crates/gc_registry",
-        "genesis.prerequisites.json"
+        "crates/gc_types/src/support_policy_readers.rs",
+        "crates/gc_types/tests/support_policy.rs",
+        "crates/gc_wasm/Cargo.toml",
+        "crates/gc_wasm/examples/native_effect_hashes.rs",
+        "crates/gc_wasm/src/lib.rs",
+        "crates/gc_wasm/src/runtime.rs",
+        "crates/gc_wasm/src/tests.rs",
+        "genesis.compatibility.json",
+        "genesis.prerequisites.json",
+        "genesis.version-surfaces.json"
       ],
       "start_after": ["R4.1", "R5.1", "R5.3"],
       "sequential": true

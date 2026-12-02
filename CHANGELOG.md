@@ -32,7 +32,7 @@ V1 registry claim: `reserved-not-stable`. Reserved IDs are not stable compatibil
 | `package-manifest` | `1` | `pre-schema`, `1` | `M-PACKAGE-PRESCHEMA-TO-1` |
 | `workspace-config` | `1` | `1` | none |
 | `genesis-lock` | `2` | `1`, `2` | `M-LOCK-1-TO-2` |
-| `effect-log` | `3` | `2`, `3` | `M-GCLOG-2-TO-3` |
+| `effect-log` | `4` | `2`, `3`, `4` | `M-GCLOG-2-TO-4`, `M-GCLOG-3-TO-4` |
 | `gpk-bundle` | `2` | `1`, `2` | `M-GPK-1-TO-2` |
 | `canonical-hash-profile` | `genesis/hash-profile/gcv0.2-blake3` | `genesis/hash-profile/gcv0.2-blake3` | none |
 | `compiled-module-blob` | `GCKM5\0` | `GCKM5\0` | none |
@@ -43,7 +43,8 @@ V1 registry claim: `reserved-not-stable`. Reserved IDs are not stable compatibil
 
 - `M-PACKAGE-PRESCHEMA-TO-1`: No package semantics change; the discriminator makes future evolution fail closed. User action: Add schema = 1 as a top-level key. Support: Retain through the 0.x train; removal requires a major compatibility decision and corpus telemetry.
 - `M-LOCK-1-TO-2`: Version 2 records source selectors, resolution strategies, tag policy, resolved refs, export hashes, and environment fingerprints. User action: Run a lock-producing gcpm operation and review the canonical version 2 diff. Support: Retain v1 reads through the 0.x train; remove only with an offline migrator and a release-note deprecation cycle.
-- `M-GCLOG-2-TO-3`: Version 3 binds the current value hash encoding and deterministic task scheduling metadata. User action: Regenerate logs for archival provenance; replay may still consume explicit version 2 logs. Support: Retain v2 replay through the 0.x train; removal requires an authenticated log migrator and golden replay corpus.
+- `M-GCLOG-2-TO-4`: Version 2 continuations reflect the original reference evaluator and Prelude. Version 4 binds structural captures, the hash profile and deterministic task scheduling metadata. User action: Keep the original log, program, toolchain and artifact store. Use the authenticated original toolchain for replay and keep its result with any later recording. Support: Retain original version 2 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.
+- `M-GCLOG-3-TO-4`: Version 4 binds named captures, lossless term digests and a length-delimited operation without changing program or store identities. User action: Keep original version 3 logs. Use genesis replay --migrate-to with the original program and response store to migrate offline, or replay the original directly. Support: Retain version 3 replay through the 0.x train. Withdrawal requires an authenticated log migrator and a golden replay corpus.
 - `M-GPK-1-TO-2`: Version 2 adds a deterministic, sorted refs section; payload object encoding is unchanged. User action: Re-export a v1 bundle to obtain canonical v2; imports continue to accept v1. Support: Retain v1 reads through the 0.x train; removal requires a streaming re-export tool and fixture census.
 
 #### Known Gaps
@@ -165,7 +166,7 @@ No security gate is represented as passed by this static document. Release autho
 - `scripts/check_supply_chain.sh` (`release-only`, `release-full`, network `deny`): required, not attested here.
 - `scripts/check_versioning_release_hygiene.sh` (`release-only`, `release-full`, network `deny`): required, not attested here.
 
-Machine-readable identity: `1d4856dc4883b3a21f0138c8a2dcf83f97e32cfd21b61d2054e35391c6e9195b`.
+Machine-readable identity: `1cfe4dd8babf4af1370b5fafa79626612b750b5958dc065d57c74c9365cc9eda`.
 <!-- END GENERATED RELEASE NOTES: genesis/release-notes/v0.1 -->
 
 ## [0.2.0] - 2026-07-02

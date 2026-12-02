@@ -12,12 +12,17 @@ use crate::{
     Shared, Term, Value, ValueMap, ValueVector,
 };
 
+mod effect;
+mod profile;
 mod scope;
+
+pub use effect::RuntimeRequestHashes;
+pub use profile::RuntimeHashProfile;
 
 pub const RUNTIME_VALUE_HASH_PROFILE_ID: &str = "genesis/runtime-value-hash/v0.3";
 const DOMAIN: &[u8] = b"GCvalue-v0.3\0value\0";
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct RuntimeValueHashLimits {
     pub max_nodes: u64,
     pub max_encoded_bytes: u64,

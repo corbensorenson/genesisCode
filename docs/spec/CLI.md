@@ -131,7 +131,8 @@ Dedicated compatibility harness entrypoints:
   - when `--engine` is omitted, engine defaults to `selfhost`.
   - `--engine selfhost` runs self-hosted parse/canonicalize before evaluating the effect program.
   - JSON output includes `data.kernel_eval_backend` (`"compiled"`).
-- `genesis replay <file> --log <log.gclog> [--store <dir>] [--engine rust|selfhost]`
+- `genesis replay <file> --log <log.gclog> [--store <dir>] [--migrate-to <new.gclog>] [--engine rust|selfhost]`
+  - `--migrate-to` uses the self-hosted replay authority to verify a version 3 log and write a new version 4 log without dispatching effects. See [Effect Log](GCLOG.md#offline-migration).
   - when `--engine` is omitted, engine defaults to `selfhost`.
   - `--engine selfhost` runs self-hosted parse/canonicalize before replaying against the deterministic log.
   - exits successfully when the complete log verifies, including when the reproduced terminal value is a sealed `ERROR`; only replay parsing, integrity, protocol, or execution mismatches fail the replay command.

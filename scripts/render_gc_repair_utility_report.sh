@@ -39,12 +39,13 @@ trap cleanup EXIT
 
 source "$ROOT_DIR/scripts/lib/gate_telemetry.sh"
 source "$ROOT_DIR/scripts/lib/cargo_target_dir.sh"
+source "$ROOT_DIR/scripts/lib/authoring_cli_build.sh"
 genesis_configure_cargo_target_dir \
   "$ROOT_DIR" \
   "gc-repair-utility" \
   root-host
 
-cargo build -p gc_cli --quiet
+genesis_build_authoring_cli --quiet
 GENESIS_BIN="$CARGO_TARGET_DIR/debug/genesis"
 SELFHOST_ARTIFACT="$ROOT_DIR/selfhost/toolchain.gc"
 [[ -x "$GENESIS_BIN" ]] || {

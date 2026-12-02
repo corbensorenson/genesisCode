@@ -252,7 +252,7 @@ impl PackagePreview {
 
     pub(crate) fn finish(mut self, log: &str) -> Result<(), CliError> {
         self.scratch.remove().map_err(preview_error)?;
-        crate::agent_session::write_atomic(&self.log, log.as_bytes()).map_err(preview_error)?;
+        crate::atomic_file::write_atomic(&self.log, log.as_bytes()).map_err(preview_error)?;
         self.output.keep = true;
         Ok(())
     }

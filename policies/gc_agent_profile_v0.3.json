@@ -4,7 +4,7 @@
     "cliEnvelope": "genesis/error-v0.2",
     "coreformProfile": "genesis/coreform/v0.2",
     "diagnostics": "genesis/diagnostics-schema-v1",
-    "effectLog": "genesis/effect-log/v3",
+    "effectLog": "genesis/effect-log/v4",
     "genesisLock": "2",
     "gpk": "2",
     "hashProfile": "genesis/hash-profile/gcv0.2-blake3",
@@ -12,7 +12,7 @@
     "packageManifest": "1",
     "releaseTrain": "0.2.0",
     "v1ReleaseClaim": "reserved-not-stable",
-    "valueEffectHashProfile": "genesis/value-effect-hash/v0.2"
+    "valueEffectHashProfile": "genesis/runtime-value-hash/v0.3"
   },
   "conformance": {
     "evaluatorCases": [
@@ -540,7 +540,7 @@
       "limitations": ["The bytecode compatibility entry is unbound and no v1 compatibility promise is authorized by this profile."],
       "status": "core",
       "summary": "Exact pre-v1 profile, format, hash, diagnostic, package, and reserved compatibility identities.",
-      "surface": ["GC-AGENT-v0.3", "genesis/language-profile/v0.2", "genesis/coreform/v0.2", "genesis/hash-profile/gcv0.2-blake3", "genesis/value-effect-hash/v0.2", "genesis/effect-log/v3", "genesis/error-v0.2", "genesis/diagnostics-schema-v1", "package-schema-1", "genesis-lock-v2", "gpk-v2", "reserved-not-stable"]
+      "surface": ["GC-AGENT-v0.3", "genesis/language-profile/v0.2", "genesis/coreform/v0.2", "genesis/hash-profile/gcv0.2-blake3", "genesis/runtime-value-hash/v0.3", "genesis/effect-log/v4", "genesis/error-v0.2", "genesis/diagnostics-schema-v1", "package-schema-1", "genesis-lock-v2", "gpk-v2", "reserved-not-stable"]
     }
   ],
   "kind": "genesis/gc-agent-profile-policy-v0.3",

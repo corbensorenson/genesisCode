@@ -14,6 +14,7 @@ HISTORY_PATH="$2"
 HISTORY_INPUT_PATH="$3"
 
 source "$ROOT_DIR/scripts/lib/cargo_target_dir.sh"
+source "$ROOT_DIR/scripts/lib/authoring_cli_build.sh"
 source "$ROOT_DIR/scripts/lib/profile_gate_timing.sh"
 genesis_configure_cargo_target_dir \
   "$ROOT_DIR" \
@@ -28,7 +29,8 @@ BUDGET_MS="${GENESIS_CLI_DIAGNOSTICS_CONTRACT_BUDGET_MS:-300000}"
 # Without this feature cli_structured_failures silently contains zero tests. Include
 # the normal driver's complete library suite instead of rebuilding its dependencies
 # after switching back from parity fixtures merely to select eleven unit tests.
-cargo test -p gc_cli -p gc_cli_driver --features gc_cli/parity-harness \
+genesis_configure_cli_diagnostics_cargo_args
+cargo test "${GENESIS_AUTHORING_CARGO_ARGS[@]}" \
   --lib \
   --test cli_diagnostics_matrix \
   --test cli_human_diagnostics \

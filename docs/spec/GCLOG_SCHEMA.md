@@ -11,7 +11,7 @@ This split schema summary is deprecated and owns no normative behavior.
 ## Canonical Replacements
 
 - `docs/spec/GCLOG.md` owns the effect-log wire and replay contract.
-- `docs/spec/VERSION_SURFACES_v0.1.md` owns format compatibility and migration `M-GCLOG-2-TO-3`.
+- `docs/spec/VERSION_SURFACES_v0.1.md` owns format compatibility and migrations `M-GCLOG-2-TO-4` and `M-GCLOG-3-TO-4`.
 
 ## Migration Guidance
 

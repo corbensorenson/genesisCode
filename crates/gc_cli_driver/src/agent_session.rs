@@ -40,8 +40,6 @@ enum ApplyAuthority<'a> {
     Proposal(&'a str),
 }
 
-pub(crate) use storage::write_atomic;
-
 fn session_error(code: &'static str, message: impl Into<String>, session: &str) -> CliError {
     cli_err_with_context(
         EX_IO,

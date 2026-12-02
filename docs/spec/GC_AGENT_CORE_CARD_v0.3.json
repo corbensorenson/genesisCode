@@ -1,11 +1,11 @@
 {
   "budget": {
     "asciiOnly": true,
-    "byteCount": 3960,
+    "byteCount": 3962,
     "maxAsciiBytes": 4000,
-    "tokenUpperBound": 3960
+    "tokenUpperBound": 3962
   },
-  "cardSha256": "deb032cd996f319a53e41d24a49065b680ea48742bd7e12b9e9dc697198909af",
+  "cardSha256": "2d16a3d5a61200a6317c4afcd53063d57341717473ac946cdaac1f6ea3481779",
   "examples": [
     {
       "expected": "42",
@@ -45,11 +45,11 @@
     }
   ],
   "kind": "genesis/gc-agent-core-card-v0.3",
-  "manifestIdentitySha256": "38b2dce8e246cf062eb19cfe15257d0364afadfb8d17df5e3398a5f5a90c1f71",
+  "manifestIdentitySha256": "23595eca88e17b0d1148952ef3d34f861c2b6301632d47253365aae293da2557",
   "profileId": "GC-AGENT-v0.3",
-  "profileIdentitySha256": "274023539e637acc6bf6914bda8864dd97eb92ba663813248d56107321691a60",
+  "profileIdentitySha256": "7c70046438dcae038844079547754f5f97919ea7319f127f5eef331a1b2480c1",
   "sourceIdentities": {
-    "docs/spec/GC_AGENT_PROFILE_v0.3.json": "e5a0a985ecc5d11c9f52500cdf70c8e368c17124f08671bde73d414eab8a88a3",
+    "docs/spec/GC_AGENT_PROFILE_v0.3.json": "ee8ea7ac2675eceeadfc7f5056c47273b9b790eb72eeb7b458d5591d30c0a124",
     "docs/spec/GC_AGENT_PROFILE_v0.3.schema.json": "559ffafe661d3d95696107717acb159a38c60d7735bbc940ef2ac19f18be6314",
     "policies/gc_agent_core_card_v0.3.json": "1d6a5caff18bd42895fdbdcddcd8b27c88cd05786918879ab1ebbc2bec30f996"
   },
@@ -224,8 +224,8 @@
     "genesis/language-profile/v0.2",
     "genesis/coreform/v0.2",
     "genesis/hash-profile/gcv0.2-blake3",
-    "genesis/value-effect-hash/v0.2",
-    "genesis/effect-log/v3",
+    "genesis/runtime-value-hash/v0.3",
+    "genesis/effect-log/v4",
     "package-schema-1",
     "genesis-lock-v2",
     "gpk-v2",

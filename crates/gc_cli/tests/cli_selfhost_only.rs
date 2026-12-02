@@ -878,52 +878,103 @@ fn selfhost_only_accepts_explain_with_selfhost_artifact() {
 fn selfhost_only_accepts_run_and_replay_with_selfhost_artifact() {
     let dir = tempdir().unwrap();
     let artifact = build_selfhost_artifact(dir.path());
-    let file = dir.path().join("prog.gc");
+    let fixture = support::repo_root().join("examples/canonical_language/v0.1/pairs/replay/valid");
+    for name in ["program.gc", "caps.toml", "data.txt"] {
+        std::fs::copy(fixture.join(name), dir.path().join(name)).unwrap();
+    }
+    let cli = || {
+        let mut command = cargo_bin_cmd!("genesis");
+        command
+            .current_dir(dir.path())
+            .env("GENESIS_ALLOW_RUST_ENGINE", "0")
+            .args(["--json", "--selfhost-only", "--selfhost-artifact"])
+            .arg(&artifact);
+        command
+    };
+    let log = dir.path().join("structural.gclog");
+    let run = cli()
+        .args(["run", "program.gc", "--caps", "caps.toml", "--log"])
+        .arg(&log)
+        .assert()
+        .success();
+    let run: JsonValue = serde_json::from_slice(&run.get_output().stdout).unwrap();
+    assert_eq!(run["data"]["value"], "22");
+    assert_eq!(run["data"]["entries"], 1);
+
+    let read_log = |path: &Path| {
+        let source = std::fs::read_to_string(path).unwrap();
+        gc_effects::EffectLog::from_term(&gc_coreform::parse_term(&source).unwrap()).unwrap()
+    };
+    let structural = read_log(&log);
+    let legacy_log = fixture.join("run.gclog");
+    let legacy = read_log(&legacy_log);
+    assert_eq!(structural.version, 4);
+    assert_eq!(legacy.version, 3);
+    assert_eq!(structural.program_hash, legacy.program_hash);
+    let [entry] = structural.entries.as_slice() else {
+        panic!("expected exactly one structural replay entry");
+    };
+    let reference = &legacy.entries[0];
+    assert_ne!(entry.payload_h, reference.payload_h);
+    assert_ne!(entry.cont_h, reference.cont_h);
+    assert_ne!(entry.req_h, reference.req_h);
+    assert_ne!(entry.resp_h, reference.resp_h);
+
+    std::fs::remove_file(dir.path().join("data.txt")).unwrap();
+    let migrated = dir.path().join("migrated.gclog");
+    let original = std::fs::read(&legacy_log).unwrap();
+    let migrate = || {
+        let mut command = cli();
+        command
+            .args(["replay", "program.gc", "--log"])
+            .arg(&legacy_log);
+        command.arg("--migrate-to").arg(&migrated);
+        command
+    };
+    let replay = migrate().assert().success();
+    let replay: JsonValue = serde_json::from_slice(&replay.get_output().stdout).unwrap();
+    assert_eq!(replay["data"]["value"], "22");
+    let fresh = std::fs::read(&log).unwrap();
+    assert_eq!(fresh, std::fs::read(&migrated).unwrap());
+    let replay = cli()
+        .args(["replay", "program.gc", "--log"])
+        .arg(&migrated)
+        .assert()
+        .success();
+    let replay: JsonValue = serde_json::from_slice(&replay.get_output().stdout).unwrap();
+    assert_eq!(replay["data"]["value"], "22");
+
+    migrate().assert().code(70);
+    assert_eq!(original, std::fs::read(&legacy_log).unwrap());
+    assert_eq!(fresh, std::fs::read(&migrated).unwrap());
+
+    let refused = dir.path().join("refused.gclog");
+    cli()
+        .args(["replay", "program.gc", "--log"])
+        .arg(fixture.parent().unwrap().join("invalid/run.gclog"))
+        .arg("--migrate-to")
+        .arg(&refused)
+        .assert()
+        .code(40);
+    assert!(!refused.exists());
+
+    let historical = dir.path().join("historical.gclog");
     std::fs::write(
-        &file,
-        r#"
-          (def prog (core/effect::pure 42))
-          prog
-        "#,
+        &historical,
+        include_bytes!("cli_selfhost_only/effect_log_history/canonical-read.gclog"),
     )
     .unwrap();
-    let caps = dir.path().join("caps.toml");
-    std::fs::write(&caps, "allow = []\n").unwrap();
-    let log = dir.path().join("out.gclog");
-
-    cargo_bin_cmd!("genesis")
-        .args([
-            "--selfhost-only",
-            "--selfhost-artifact",
-            artifact.to_str().unwrap(),
-            "--no-step-limit",
-            "run",
-            file.to_str().unwrap(),
-            "--engine",
-            "selfhost",
-            "--caps",
-            caps.to_str().unwrap(),
-            "--log",
-            log.to_str().unwrap(),
-        ])
+    let refusal = cli()
+        .args(["replay", "program.gc", "--log"])
+        .arg(&historical)
         .assert()
-        .success();
-
-    cargo_bin_cmd!("genesis")
-        .args([
-            "--selfhost-only",
-            "--selfhost-artifact",
-            artifact.to_str().unwrap(),
-            "--no-step-limit",
-            "replay",
-            file.to_str().unwrap(),
-            "--engine",
-            "selfhost",
-            "--log",
-            log.to_str().unwrap(),
-        ])
-        .assert()
-        .success();
+        .code(40);
+    let refusal: JsonValue = serde_json::from_slice(&refusal.get_output().stdout).unwrap();
+    assert_eq!(refusal["error"]["code"], "replay/mismatch");
+    assert_eq!(
+        refusal["error"]["context"]["facts"]["authority_code"],
+        "replay/historical-log-profile"
+    );
 }
 
 #[path = "cli_selfhost_only/tail.rs"]

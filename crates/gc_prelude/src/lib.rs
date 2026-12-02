@@ -19,7 +19,10 @@ pub use selfhost_coreform_v1::{
 #[cfg(test)]
 mod tests {
     use gc_coreform::{Term, TermOrdKey, canonicalize_module, parse_module};
-    use gc_kernel::{Apply, EffectProgram, EvalCtx, Value, eval_module};
+    use gc_kernel::{
+        Apply, EffectProgram, EvalCtx, RuntimeHashProfile, RuntimeValueHashLimits, Value,
+        eval_module, eval_module_compiled,
+    };
 
     use super::build_prelude;
 
@@ -121,6 +124,64 @@ mod tests {
             panic!("trace missing :steps");
         };
         assert_eq!(steps.len(), 2, "expected c1 then base");
+    }
+
+    #[test]
+    fn versioned_contract_identity_binds_captures_across_evaluators() {
+        let structural = RuntimeHashProfile::StructuralV03(RuntimeValueHashLimits {
+            max_nodes: 10_000,
+            max_encoded_bytes: 1_000_000,
+            max_pending_frames: 256,
+        });
+        let key = |name: &str| TermOrdKey(Term::symbol(name));
+        let observe = |capture: i64, compiled, profile| {
+            let source = format!(
+                "(let ((retained {capture})
+                      (contract (core/contract::extend core/contract::genesis
+                          {{foo/bar::x (fn (message) retained)}} {{}})))
+                    (core/contract::explain contract (core/msg::make 'foo/bar::x nil)))"
+            );
+            let forms = canonicalize_module(parse_module(&source).unwrap()).unwrap();
+            let mut ctx = EvalCtx::new();
+            ctx.set_runtime_hash_profile(profile);
+            let mut env = build_prelude(&mut ctx).env;
+            let trace = if compiled {
+                eval_module_compiled(&mut ctx, &mut env, &forms)
+            } else {
+                eval_module(&mut ctx, &mut env, &forms)
+            }
+            .unwrap();
+            let Some(Term::Map(trace)) = trace.as_data() else {
+                panic!("expected a contract trace");
+            };
+            assert_eq!(trace.get(&key(":result")), Some(&Term::Int(capture.into())));
+            let Some(Term::Vector(steps)) = trace.get(&key(":steps")) else {
+                panic!("expected contract trace steps");
+            };
+            let Term::Map(first) = &steps[0] else {
+                panic!("expected a contract trace step");
+            };
+            (
+                first[&key(":contract-id")].clone(),
+                first[&key(":shape-id")].clone(),
+            )
+        };
+
+        let one = observe(1, false, structural);
+        let two = observe(2, false, structural);
+        assert_eq!(one, observe(1, true, structural));
+        assert_eq!(two, observe(2, true, structural));
+        assert_ne!(one.0, two.0);
+        assert_eq!(one.1, two.1);
+
+        let legacy = RuntimeHashProfile::LegacyV02;
+        let legacy_one = observe(1, true, legacy);
+        assert_eq!(legacy_one, observe(2, true, legacy));
+        assert_eq!(
+            legacy_one.0,
+            Term::Str("e5f856bd7c1d62b3fa881e149195f3ba5132ca70cced9a27667faebc544e3016".into())
+        );
+        assert_eq!(legacy_one.1, one.1);
     }
 
     #[test]

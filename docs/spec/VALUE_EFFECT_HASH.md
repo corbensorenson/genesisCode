@@ -519,13 +519,12 @@ wide containers under a constant frame ceiling, and semantic mutation
 rejection. These local controls do not establish full value-graph identity,
 log migration, cross-host qualification, or independent release acceptance.
 
-## Staged Runtime-Value Identity v0.3
+## Structural Runtime-Value Identity v0.3
 
 The explicit library profile `genesis/runtime-value-hash/v0.3` uses
 `gc_kernel::runtime_value_hash`. It binds runtime values, closure captures,
-and effect continuations. Log version 3 continues to use the legacy profile.
-Reader selection, archived-log migration, and the production writer change
-remain part of the log-profile transaction.
+and effect continuations. The current runtime and effect log writer use this
+profile. Version 3 replay selects the legacy identity profile.
 
 The input to BLAKE3 begins with `GCvalue-v0.3\0value\0`. A string field is its
 UTF-8 byte length followed by its exact bytes. Counts, lengths, seal IDs and
@@ -564,9 +563,16 @@ records are ordered by name and each starts with that name as a string.
 The implementation uses cell addresses solely to recognize an active path.
 Address, allocation order, and compiler slot depth contribute no digest bytes.
 The contract record binds the actual handler, metadata, prototype and overrides
-in addition to its existing IDs. Contracts whose legacy IDs differ across
-tiers still need the corresponding ID migration before the new log writer
-can claim exact cross-tier parity.
+in addition to its IDs. An evaluation context can explicitly select
+`StructuralV03` before it constructs contracts. The `make` and `extend`
+constructors then derive their contract ID under `GCvalue-v0.3\0contract\0`
+over the shape ID, the prototype's stored contract ID or `nil\0`, and the
+structural value digests of the handler and metadata, in that order. Each
+input digest uses the selected profile's bounds and returns its typed error
+on exhaustion. The shape ID identifies the override shape, and the built-in
+`core/contract::genesis` retains its fixed bootstrap identity. The default
+library context selects `LegacyV02`. Recording and replay select their context
+profiles before evaluating the program and its continuations.
 
 `RuntimeValueHashLimits` supplies node, encoded-byte and pending-frame ceilings
 for the complete operation. The value and nested term encodings share the node
@@ -576,3 +582,30 @@ environment-parent lookup. Boxed wrappers are traversed without recursively
 cloning or hashing their payloads. A limit excess returns the same explicit
 typed resource error as the runtime-term codec. Exhaustion neither publishes a
 partial digest nor selects another profile.
+
+### Effect log version 4
+
+The writer emits `:version 4` with the required string field
+`:value-hash-profile "genesis/runtime-value-hash/v0.3"`. Version 2 and 3
+headers reject that field. The version 4 request payload uses the bounded
+runtime-term digest. Its continuation and reconstructed response use the
+structural runtime-value digest. The request digest uses BLAKE3 over
+`GCvalue-v0.3\0effect-req\0`, the operation's UTF-8 byte length as a 64-bit
+little-endian integer, the operation bytes, the payload digest, and the
+continuation digest. The operation name and payload remain subject to
+canonical CoreForm admission for dispatch and log serialization.
+
+Each structural hash traversal is limited to 1,048,576 nodes, 67,108,864
+encoded bytes, and 65,536 pending frames. The request digest's own encoding
+also observes the byte ceiling. These limits govern identity calculation.
+The effect runner separately enforces capability, response, and artifact
+policies. Program hashes and content-addressed store identities use their
+published canonical domains.
+
+Replay selects the profile declared by the log before evaluating its program.
+The version 3 reader uses legacy identity. Version 2 logs are available to
+inspection tools. Replay refuses them with a historical-profile diagnostic
+because their original continuation identity requires the authenticated
+original toolchain. Preserve those log bytes, the associated program and
+any response artifacts. Migration requires verified replay against the
+original source profile before producing a new-profile log.

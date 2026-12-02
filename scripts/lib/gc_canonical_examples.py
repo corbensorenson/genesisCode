@@ -8,9 +8,7 @@ import copy
 import hashlib
 import json
 import re
-import shutil
 import sys
-import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -259,22 +257,15 @@ def refresh(document: Any, *, fixture_root: Path = ROOT) -> dict[str, Any]:
     return validate(doc, fixture_root=fixture_root)
 
 
-def refresh_with_replay(document: Any, binary: Path) -> tuple[dict[str, Any], dict[str, bytes]]:
-    """Produce new teaching logs; never repair hashes inside historical logs."""
-    from gc_canonical_replay import produce_logs
+def refresh_with_replay(document: Any, binary: Path) -> dict[str, Any]:
+    """Verify current recording and refresh facts about the intact archives."""
+    from gc_canonical_replay import check_current_writer
 
     # Admit the reviewed structure and mutation before executing any producer.
     reviewed = refresh(document)
     pair = next(pair for pair in reviewed["pairs"] if pair["id"] == "replay")
-    payloads = produce_logs(ROOT, pair, binary, ExampleError)
-    # Validate the entire candidate before the updater writes any canonical file.
-    with tempfile.TemporaryDirectory(prefix="genesis-canonical-candidate-") as temporary:
-        candidate = Path(temporary)
-        destination = candidate / SUITE_ROOT
-        shutil.copytree(ROOT / SUITE_ROOT, destination)
-        for relative, payload in payloads.items():
-            (candidate / relative).write_bytes(payload)
-        return refresh(reviewed, fixture_root=candidate), payloads
+    check_current_writer(ROOT, pair, binary, ExampleError)
+    return reviewed
 
 
 def self_test(document: dict[str, Any]) -> int:
@@ -330,9 +321,7 @@ def main() -> int:
     if args.refresh:
         require(not args.self_test, "refresh mode does not run mutation controls")
         require(args.genesis_bin is not None, "refresh requires a fresh production --genesis-bin")
-        document, payloads = refresh_with_replay(load_json(MANIFEST), args.genesis_bin.resolve())
-        for relative, payload in payloads.items():
-            (ROOT / relative).write_bytes(payload)
+        document = refresh_with_replay(load_json(MANIFEST), args.genesis_bin.resolve())
         MANIFEST.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"gc-canonical-examples: refreshed {MANIFEST.relative_to(ROOT)}")
         return 0

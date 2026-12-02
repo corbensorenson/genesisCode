@@ -45,6 +45,7 @@ compile_error!(
 );
 
 mod agent_session;
+mod atomic_file;
 mod cli_json;
 mod cli_schema;
 mod cmd_agent_index;
@@ -118,6 +119,7 @@ mod warm_worker_process;
 mod warm_workspace;
 
 use agent_session::cmd_agent_session;
+use atomic_file::platform_process_id;
 use cli_json::*;
 use cli_schema::cmd_cli_schema;
 use cmd_agent_index::cmd_agent_index;
@@ -135,16 +137,6 @@ use cmd_security_ops::*;
 use cmd_security_signing::*;
 use cmd_selfhost::*;
 use cmd_source::*;
-
-#[cfg(not(target_os = "wasi"))]
-fn platform_process_id() -> u32 {
-    std::process::id()
-}
-
-#[cfg(target_os = "wasi")]
-fn platform_process_id() -> u32 {
-    0
-}
 use cmd_store::cmd_store;
 use cmd_sync::cmd_sync;
 use cmd_vcs::cmd_vcs;
@@ -381,7 +373,15 @@ fn dispatch(cli: &Cli, flavor: Flavor) -> Result<CmdOut, CliError> {
             engine,
             log,
             store,
-        } => cmd_replay(cli, file, *engine, log, store.as_deref()),
+            migrate_to,
+        } => cmd_replay(
+            cli,
+            file,
+            *engine,
+            log,
+            store.as_deref(),
+            migrate_to.as_deref(),
+        ),
         Cmd::Debug { cmd } => cmd_debug(cli, cmd),
         Cmd::Test { pkg, caps } => cmd_test(cli, pkg, caps.as_deref()),
         Cmd::Pack { pkg } => cmd_pack(cli, pkg),

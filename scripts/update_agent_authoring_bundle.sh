@@ -46,8 +46,9 @@ configure_genesis_binary() {
     return
   fi
   source "$ROOT_DIR/scripts/lib/cargo_target_dir.sh"
+  source "$ROOT_DIR/scripts/lib/authoring_cli_build.sh"
   genesis_configure_cargo_target_dir "$ROOT_DIR" "agent-authoring-bundle-update" root-host
-  cargo build -p gc_cli --bin genesis --locked --offline
+  genesis_build_authoring_cli --locked --offline
   GENESIS_AUTHORING_BIN="$CARGO_TARGET_DIR/debug/genesis"
 }
 

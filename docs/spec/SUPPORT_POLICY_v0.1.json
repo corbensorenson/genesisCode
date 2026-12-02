@@ -9,7 +9,7 @@
   "auditDate": "2026-08-11",
   "canonicalSpec": "docs/spec/SUPPORT_POLICY_v0.1.md",
   "canonicalSpecSha256": "05c0e8f5b203619c0145565e7c6f711074c08ebea6b60d947089e31b36120369",
-  "contentIdentitySha256": "ff05236d7536f36db376ac8533fb3321889e96a1715ef5a8e908a799b83ed061",
+  "contentIdentitySha256": "05074ba514d7844baf8bbc543f963a026daa39132cd6e2dba873dce029e8b823",
   "deprecation": {
     "active": [],
     "identityChange": "required-for-observable-byte-or-semantic-change",
@@ -56,8 +56,9 @@
       {"compatibilityId": "genesis/compat/v1/bootstrap", "component": "selfhost-toolchain-artifact", "currentWriter": "genesis/selfhost-toolchain-artifact-v0.2/:v=1", "migrationRecord": null, "mode": "current", "reader": "genesis/selfhost-toolchain-artifact-v0.2/:v=1"},
       {"compatibilityId": "genesis/compat/v1/coreform", "component": "canonical-coreform-v0.2", "currentWriter": "genesis/coreform/v0.2", "migrationRecord": null, "mode": "current", "reader": "genesis/coreform/v0.2"},
       {"compatibilityId": "genesis/compat/v1/coreform", "component": "canonical-term-hash", "currentWriter": "genesis/hash-profile/gcv0.2-blake3", "migrationRecord": null, "mode": "current", "reader": "genesis/hash-profile/gcv0.2-blake3"},
-      {"compatibilityId": "genesis/compat/v1/effect-log", "component": "gclog", "currentWriter": "3", "migrationRecord": "M-GCLOG-2-TO-3", "mode": "legacy-read-only", "reader": "2"},
-      {"compatibilityId": "genesis/compat/v1/effect-log", "component": "gclog", "currentWriter": "3", "migrationRecord": null, "mode": "current", "reader": "3"},
+      {"compatibilityId": "genesis/compat/v1/effect-log", "component": "gclog", "currentWriter": "4", "migrationRecord": "M-GCLOG-2-TO-4", "mode": "legacy-read-only", "reader": "2"},
+      {"compatibilityId": "genesis/compat/v1/effect-log", "component": "gclog", "currentWriter": "4", "migrationRecord": "M-GCLOG-3-TO-4", "mode": "legacy-read-only", "reader": "3"},
+      {"compatibilityId": "genesis/compat/v1/effect-log", "component": "gclog", "currentWriter": "4", "migrationRecord": null, "mode": "current", "reader": "4"},
       {"compatibilityId": "genesis/compat/v1/evidence", "component": "evidence-bundle-v0.1", "currentWriter": "genesis/evidence-profile/v0.1", "migrationRecord": null, "mode": "current", "reader": "genesis/evidence-profile/v0.1"},
       {"compatibilityId": "genesis/compat/v1/language-profile", "component": "language-semantics-v0.2", "currentWriter": "v0.2", "migrationRecord": null, "mode": "current", "reader": "v0.2"},
       {"compatibilityId": "genesis/compat/v1/package", "component": "gpk", "currentWriter": "2", "migrationRecord": "M-GPK-1-TO-2", "mode": "legacy-read-only", "reader": "1"},
@@ -70,7 +71,8 @@
       {"compatibilityId": "genesis/compat/v1/patch", "component": "semantic-gcpatch", "currentWriter": "1", "migrationRecord": null, "mode": "current", "reader": "1"},
       {"compatibilityId": "genesis/compat/v1/patch", "component": "vcs-patch", "currentWriter": "1", "migrationRecord": null, "mode": "current", "reader": "1"},
       {"compatibilityId": "genesis/compat/v1/snapshot", "component": "vcs-snapshot", "currentWriter": "1", "migrationRecord": null, "mode": "current", "reader": "1"},
-      {"compatibilityId": "genesis/compat/v1/value-effect-hash", "component": "value-and-effect-request-hash", "currentWriter": "genesis/value-effect-hash/v0.2", "migrationRecord": null, "mode": "current", "reader": "genesis/value-effect-hash/v0.2"}
+      {"compatibilityId": "genesis/compat/v1/value-effect-hash", "component": "value-and-effect-request-hash", "currentWriter": "genesis/runtime-value-hash/v0.3", "migrationRecord": "M-GCLOG-3-TO-4", "mode": "legacy-read-only", "reader": "genesis/value-effect-hash/v0.2"},
+      {"compatibilityId": "genesis/compat/v1/value-effect-hash", "component": "value-and-effect-request-hash", "currentWriter": "genesis/runtime-value-hash/v0.3", "migrationRecord": null, "mode": "current", "reader": "genesis/runtime-value-hash/v0.3"}
     ],
     "legacyRule": "read-only-with-exactly-one-migration-record",
     "retirement": "successor-major-policy-plus-730-days-plus-migrator-goldens-corpus-evidence-and-rollback",

@@ -1,13 +1,32 @@
 use std::collections::BTreeMap;
 
 use gc_coreform::{Term, TermOrdKey, print_term};
+use gc_kernel::{RUNTIME_VALUE_HASH_PROFILE_ID, RuntimeHashProfile};
 use num_traits::ToPrimitive;
 
 use crate::error::EffectsError;
 
 pub const GCLOG_LEGACY_VERSION: u64 = 2;
-pub const GCLOG_CURRENT_VERSION: u64 = 3;
-pub const GCLOG_PROFILE_ID: &str = "genesis/effect-log/v3";
+pub const GCLOG_V3_VERSION: u64 = 3;
+pub const GCLOG_CURRENT_VERSION: u64 = 4;
+pub const GCLOG_PROFILE_ID: &str = "genesis/effect-log/v4";
+
+pub fn runtime_hash_profile_for_log_version(
+    version: u64,
+) -> Result<RuntimeHashProfile, EffectsError> {
+    match version {
+        GCLOG_V3_VERSION => Ok(RuntimeHashProfile::LegacyV02),
+        GCLOG_CURRENT_VERSION => Ok(RuntimeHashProfile::CURRENT),
+        GCLOG_LEGACY_VERSION => Err(EffectsError::ReplayRejected {
+            code: "replay/historical-log-profile".to_string(),
+            message: "version 2 requires its authenticated original toolchain for replay"
+                .to_string(),
+        }),
+        _ => Err(EffectsError::Log(format!(
+            "unsupported gclog :version {version}"
+        ))),
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Decision {
@@ -57,6 +76,12 @@ impl EffectLog {
             TermOrdKey(Term::Symbol(":version".to_string())),
             Term::Int((self.version as i64).into()),
         );
+        if self.version == GCLOG_CURRENT_VERSION {
+            m.insert(
+                TermOrdKey(Term::symbol(":value-hash-profile")),
+                Term::Str(RUNTIME_VALUE_HASH_PROFILE_ID.to_string()),
+            );
+        }
         m.insert(
             TermOrdKey(Term::Symbol(":program-hash".to_string())),
             Term::Bytes(self.program_hash.to_vec().into()),
@@ -79,10 +104,28 @@ impl EffectLog {
         };
         let version = get_int(m, ":version")?
             .ok_or_else(|| EffectsError::Log("missing gclog :version".to_string()))?;
-        if version != GCLOG_LEGACY_VERSION && version != GCLOG_CURRENT_VERSION {
+        if !matches!(
+            version,
+            GCLOG_LEGACY_VERSION | GCLOG_V3_VERSION | GCLOG_CURRENT_VERSION
+        ) {
             return Err(EffectsError::Log(format!(
-                "unsupported gclog :version {version} (expected {GCLOG_LEGACY_VERSION} or {GCLOG_CURRENT_VERSION})"
+                "unsupported gclog :version {version} (expected {GCLOG_LEGACY_VERSION}, {GCLOG_V3_VERSION}, or {GCLOG_CURRENT_VERSION})"
             )));
+        }
+        match (version, map_get(m, ":value-hash-profile")) {
+            (GCLOG_CURRENT_VERSION, Some(Term::Str(profile)))
+                if profile == RUNTIME_VALUE_HASH_PROFILE_ID => {}
+            (GCLOG_CURRENT_VERSION, _) => {
+                return Err(EffectsError::Log(format!(
+                    "version 4 requires :value-hash-profile {RUNTIME_VALUE_HASH_PROFILE_ID}"
+                )));
+            }
+            (_, None) => {}
+            (_, Some(_)) => {
+                return Err(EffectsError::Log(format!(
+                    "version {version} cannot declare :value-hash-profile"
+                )));
+            }
         }
         let program_hash = get_bytes32(m, ":program-hash")?;
         let toolchain = get_str(m, ":toolchain")?.unwrap_or_else(|| "unknown".to_string());
@@ -105,6 +148,19 @@ impl EffectLog {
 
     pub fn to_string_canonical(&self) -> String {
         print_term(&self.to_term())
+    }
+
+    pub(crate) fn replay_hash_profile(
+        &self,
+        context: RuntimeHashProfile,
+    ) -> Result<RuntimeHashProfile, EffectsError> {
+        let profile = runtime_hash_profile_for_log_version(self.version)?;
+        if context != profile {
+            return Err(EffectsError::ReplayMismatch(
+                "program evaluation profile differs from the effect log".to_string(),
+            ));
+        }
+        Ok(profile)
     }
 }
 
@@ -401,7 +457,10 @@ mod version_tests {
 
     use gc_coreform::{Term, TermOrdKey};
 
-    use super::{EffectLog, GCLOG_CURRENT_VERSION, GCLOG_LEGACY_VERSION};
+    use super::{
+        EffectLog, GCLOG_CURRENT_VERSION, GCLOG_LEGACY_VERSION, GCLOG_V3_VERSION,
+        RUNTIME_VALUE_HASH_PROFILE_ID, runtime_hash_profile_for_log_version,
+    };
 
     fn minimal_log(version: Option<u64>) -> Term {
         let mut map = BTreeMap::new();
@@ -431,7 +490,7 @@ mod version_tests {
         let missing = EffectLog::from_term(&minimal_log(None)).unwrap_err();
         assert!(missing.to_string().contains("missing gclog :version"));
 
-        for version in [GCLOG_LEGACY_VERSION, GCLOG_CURRENT_VERSION] {
+        for version in [GCLOG_LEGACY_VERSION, GCLOG_V3_VERSION] {
             assert_eq!(
                 EffectLog::from_term(&minimal_log(Some(version)))
                     .unwrap()
@@ -447,5 +506,32 @@ mod version_tests {
             .unwrap_err()
             .to_string();
         assert!(error.contains("unsupported gclog :version"), "{error}");
+    }
+
+    #[test]
+    fn structural_version_requires_its_profile_and_rejects_mixed_headers() {
+        let profile_key = TermOrdKey(Term::symbol(":value-hash-profile"));
+        let Term::Map(mut structural) = minimal_log(Some(GCLOG_CURRENT_VERSION)) else {
+            unreachable!();
+        };
+        assert!(EffectLog::from_term(&Term::Map(structural.clone())).is_err());
+        structural.insert(profile_key.clone(), Term::Str("unknown".into()));
+        assert!(EffectLog::from_term(&Term::Map(structural.clone())).is_err());
+        let profile = Term::Str(RUNTIME_VALUE_HASH_PROFILE_ID.to_string());
+        structural.insert(profile_key.clone(), profile.clone());
+        let structural = Term::Map(structural);
+        assert_eq!(
+            EffectLog::from_term(&structural).unwrap().to_term(),
+            structural
+        );
+
+        for version in [GCLOG_LEGACY_VERSION, GCLOG_V3_VERSION] {
+            let Term::Map(mut legacy) = minimal_log(Some(version)) else {
+                unreachable!();
+            };
+            legacy.insert(profile_key.clone(), profile.clone());
+            assert!(EffectLog::from_term(&Term::Map(legacy)).is_err());
+        }
+        assert!(runtime_hash_profile_for_log_version(GCLOG_LEGACY_VERSION).is_err());
     }
 }

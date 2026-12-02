@@ -15,6 +15,11 @@ from supervisor_cancellation import cancellation_scope, deferred_cancellation
 MAX_BYTES = 1024 * 1024
 COMMAND_SECONDS = 45
 DECISION_REASON = ":cap mismatch: deny decisions must carry nil cap"
+CURRENT_PROFILE = b':value-hash-profile "genesis/runtime-value-hash/v0.3"'
+ARCHIVED_LOGS = {
+    "valid": "5984129abeaa2e99785b6545b7f6dabe761a83766999fe73d394209cd2174fc7",
+    "invalid": "1d28065435e3b0706b3ac90d31eeff6b57f262a2b610477ca635e987bea6b4ab",
+}
 
 
 def invoke(binary: Path, artifact: Path, workspace: Path, argv: list[str], error: type[ValueError]) -> tuple[int, dict[str, Any]]:
@@ -79,13 +84,19 @@ def assert_result(code: int, document: dict[str, Any], *, invalid: bool, error: 
         raise error("replay valid pair did not strictly reproduce its declared value")
 
 
-def produce_logs(root: Path, pair: dict[str, Any], binary: Path, error: type[ValueError]) -> dict[str, bytes]:
+def check_current_writer(root: Path, pair: dict[str, Any], binary: Path, error: type[ValueError]) -> None:
+    import hashlib
+
     artifact = root / "selfhost/toolchain.gc"
     if not binary.is_file() or not artifact.is_file():
         raise error("replay producer requires the fresh production CLI and pinned selfhost artifact")
     mutation = pair["mutation"]
     if mutation != {"kind": "replace-once", "path": "run.gclog", "before": ":decision :allow", "after": ":decision :deny"}:
         raise error("replay producer mutation contract drift")
+    for side, digest in ARCHIVED_LOGS.items():
+        archive = root / pair[side]["root"] / "run.gclog"
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
+            raise error(f"archived version 3 replay log changed: {side}")
     with cancellation_scope(), tempfile.TemporaryDirectory(prefix="genesis-canonical-replay-") as temporary:
         workspace = Path(temporary)
         for record in pair["valid"]["files"]:
@@ -110,15 +121,13 @@ def produce_logs(root: Path, pair: dict[str, Any], binary: Path, error: type[Val
             raise error("replay producer log is missing or exceeds its bound")
         valid = log.read_bytes()
         before, after = mutation["before"].encode(), mutation["after"].encode()
-        if valid.count(before) != 1 or b':version 3}' not in valid:
+        if valid.count(before) != 1 or b':version 4}' not in valid or valid.count(CURRENT_PROFILE) != 1:
             raise error("replay producer log version or one-site mutation contract drift")
         replay = ["replay", "program.gc", "--log", "run.gclog"]
         assert_result(*invoke(binary, artifact, workspace, replay, error), invalid=False, error=error)
         invalid = valid.replace(before, after, 1)
         log.write_bytes(invalid)
         assert_result(*invoke(binary, artifact, workspace, replay, error), invalid=True, error=error)
-        return {f"{pair['valid']['root']}/run.gclog": valid,
-                f"{pair['invalid']['root']}/run.gclog": invalid}
 
 
 def self_test(root: Path, pair: dict[str, Any], error: type[ValueError]) -> int:
@@ -128,7 +137,7 @@ def self_test(root: Path, pair: dict[str, Any], error: type[ValueError]) -> int:
 
     paths = [root / pair[side]["root"] / "run.gclog" for side in ("valid", "invalid")]
     before = {path: hashlib.sha256(path.read_bytes()).digest() for path in paths}
-    original = paths[0].read_bytes()
+    original = paths[0].read_bytes().replace(b":version 3}", CURRENT_PROFILE + b"\n  :version 4}")
     recorded = {"kind": "genesis/run-v0.2", "ok": True,
                 "data": {"value": "22", "entries": 1, "denied": False, "engine": "selfhost"}}
     accepted = {"kind": "genesis/replay-v0.2", "ok": True,
@@ -143,7 +152,7 @@ def self_test(root: Path, pair: dict[str, Any], error: type[ValueError]) -> int:
         ("accepted-mutation", recorded, accepted, 0, original),
         ("earlier-mismatch", recorded, stale, 40, original),
         ("wrong-diagnostic", recorded, wrong_code, 40, original),
-        ("wrong-version", recorded, rejected, 40, original.replace(b":version 3}", b":version 2}")),
+        ("wrong-version", recorded, rejected, 40, original.replace(b":version 4}", b":version 3}")),
         ("missing-log", recorded, rejected, 40, None),
         ("oversize-log", recorded, rejected, 40, b"x" * (MAX_BYTES + 1)),
         ("malformed-recording", [], rejected, 40, original),
@@ -166,7 +175,7 @@ def self_test(root: Path, pair: dict[str, Any], error: type[ValueError]) -> int:
             binary.write_text(source, encoding="utf-8")
             binary.chmod(0o700)
             try:
-                produce_logs(root, pair, binary, error)
+                check_current_writer(root, pair, binary, error)
             except error:
                 pass
             else:

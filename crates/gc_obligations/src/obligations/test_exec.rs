@@ -214,9 +214,15 @@ fn run_test_from_package(
         .apply(ctx, Value::data(Term::Nil))
         .map_err(|e| ObligationError::Test(format!("test apply failed: {e}")))?;
 
+    let profile = ctx.runtime_hash_profile();
+    let hash = |value: &Value| {
+        profile
+            .hash_value(value)
+            .map_err(|e| ObligationError::Test(format!("test runtime identity: {e}")))
+    };
     let (final_value, effect_log) = match value {
         Value::EffectProgram(ref program) => {
-            let prog_h = value_hash(&value);
+            let prog_h = hash(&value)?;
             let toolchain = format!("genesis {}", env!("CARGO_PKG_VERSION"));
             let empty;
             let policy = match caps {
@@ -252,8 +258,10 @@ fn run_test_from_package(
         .protocol
         .is_some_and(|p| matches!(final_value, Value::Sealed { token, .. } if token == p.error));
 
-    let fv_hash = value_hash(&final_value);
-    let expected_hash = expect.map(|expected| value_hash(&Value::data(expected)));
+    let fv_hash = hash(&final_value)?;
+    let expected_hash = expect
+        .map(|expected| hash(&Value::data(expected)))
+        .transpose()?;
     Ok(TestRun {
         id,
         sealed_error: is_error,

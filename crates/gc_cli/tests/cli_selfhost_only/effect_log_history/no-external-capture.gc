@@ -1,0 +1,1 @@
+(core/effect::perform (quote io/fs::read) {:path "data.txt"} (fn (bytes) bytes))

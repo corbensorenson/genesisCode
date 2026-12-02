@@ -261,7 +261,8 @@ def render(genesis: Path, selfhost: Path) -> dict[str, Any]:
             overlay=ALTERNATIVES / task,
         )
         alternatives.append(score_projection(f"alternative-{task}", task, case, score))
-    require(all(row["valid"] for row in alternatives), "a correct alternative was rejected")
+    rejected_alternatives = [row["id"] for row in alternatives if not row["valid"]]
+    require(not rejected_alternatives, "correct alternatives rejected: " + ", ".join(rejected_alternatives))
 
     negatives = []
     for task, mutate in negative_mutations(cases).items():
