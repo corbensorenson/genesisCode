@@ -6,21 +6,34 @@ fn gcpm_env_runtime_backend_profile_contract_is_machine_readable() {
     fs::write(dir.join("caps.ci.toml"), "allow = []\n").unwrap();
     fs::write(dir.join("caps.release.toml"), "allow = []\n").unwrap();
 
-    cargo_bin_cmd!("genesis")
-        .current_dir(dir)
-        .args(["--json", "gcpm", "--caps"])
-        .arg(&caps)
-        .args([
-            "new",
-            "--workspace",
-            "ws",
-            "--policy",
-            "policy:default-v0.1",
-            "--registry-default",
-            "gen://registry",
-        ])
-        .assert()
-        .success();
+    let mut workspace = WorkspaceConfig::empty("ws");
+    workspace.defaults.registry = Some("gen://registry".to_string());
+    workspace.defaults.runtime_backend = Some("headless".to_string());
+    for (name, caps_policy) in [
+        ("ci", "caps.ci.toml"),
+        ("dev", "caps.toml"),
+        ("release", "caps.release.toml"),
+    ] {
+        workspace.profiles.insert(
+            name.to_string(),
+            gc_pkg::WorkspaceProfile {
+                caps_policy: Some(caps_policy.to_string()),
+                registry: workspace.defaults.registry.clone(),
+                policy: workspace.defaults.policy.clone(),
+                toolchain: None,
+                runtime_backend: workspace.defaults.runtime_backend.clone(),
+            },
+        );
+    }
+    fs::write(
+        dir.join("genesis.workspace.toml"),
+        workspace.to_toml_canonical(),
+    )
+    .unwrap();
+    let mut lock = GenesisLock::empty("ws");
+    lock.registries
+        .insert("default".to_string(), "gen://registry".to_string());
+    fs::write(dir.join("genesis.lock"), lock.to_toml_canonical()).unwrap();
 
     let out_default = cargo_bin_cmd!("genesis")
         .current_dir(dir)
@@ -33,13 +46,7 @@ fn gcpm_env_runtime_backend_profile_contract_is_machine_readable() {
         .stdout
         .clone();
     let map_default = parse_coreform_value_map(&out_default);
-    let active = map_default
-        .get(&TermOrdKey(Term::symbol(":active-runtime-backend-profile")))
-        .and_then(|t| match t {
-            Term::Str(s) => Some(s.clone()),
-            _ => None,
-        })
-        .unwrap();
+    let active = map_string(&map_default, ":active-runtime-backend-profile");
     let expected_active = if cfg!(feature = "profile-backend") {
         "backend"
     } else if cfg!(feature = "profile-gpu") {
@@ -50,15 +57,10 @@ fn gcpm_env_runtime_backend_profile_contract_is_machine_readable() {
         "headless"
     };
     assert_eq!(active, expected_active);
-    let selected_default = map_default
-        .get(&TermOrdKey(Term::symbol(":runtime-backend-profile")))
-        .and_then(|t| match t {
-            Term::Str(s) => Some(s.clone()),
-            _ => None,
-        })
-        .unwrap();
-    assert!(!selected_default.is_empty());
-    assert!(!active.is_empty());
+    assert_eq!(
+        map_string(&map_default, ":runtime-backend-profile"),
+        "headless"
+    );
     assert_eq!(
         map_default.get(&TermOrdKey(Term::symbol(":runtime-backend-compatible"))),
         Some(&Term::Bool(true))

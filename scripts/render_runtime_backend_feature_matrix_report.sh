@@ -78,6 +78,7 @@ bash scripts/check_disk_headroom.sh \
   --auto-reclaim 0 \
   --strict "$DISK_STRICT_MODE"
 export CARGO_PROFILE_DEV_DEBUG="$MATRIX_DEV_DEBUG"
+export CARGO_PROFILE_TEST_DEBUG=0
 export CARGO_INCREMENTAL="$MATRIX_INCREMENTAL"
 if [[ -n "$EPHEMERAL_TARGET_REQUEST" ]]; then
   mkdir -p "$(dirname "$REPORT_OUT")"
@@ -139,9 +140,16 @@ for profile in profile-headless profile-gpu profile-gfx profile-backend; do
 done
 
 echo "runtime-backend-feature-matrix: checking gcpm env runtime backend mapping end-to-end"
+# Each CLI loads and validates the pinned toolchain. Reuse its compiled forms
+# within this matrix and optimize the shared bootstrap code in the probe builds.
 for profile in profile-headless profile-gpu profile-gfx profile-backend; do
   run_stage "gc_cli gcpm env ${profile}" \
-    cargo test -p gc_cli --no-default-features --features "${profile}" --test cli_pkg_workspace \
+    env GENESIS_SELFHOST_COMPILED_CACHE_DIR="$TMP_DIR/selfhost-cache" \
+      cargo test -p gc_cli --locked --offline --no-default-features --features "${profile}" \
+      --config 'profile.test.package.gc_coreform.opt-level=1' \
+      --config 'profile.test.package.gc_kernel.opt-level=1' \
+      --config 'profile.test.package.gc_prelude.opt-level=1' \
+      --test cli_pkg_workspace \
       gcpm_env_runtime_backend_profile_contract_is_machine_readable --quiet
 done
 

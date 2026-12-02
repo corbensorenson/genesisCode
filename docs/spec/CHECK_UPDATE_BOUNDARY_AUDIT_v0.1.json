@@ -4618,14 +4618,14 @@
         },
         {
           "path": "scripts/render_runtime_backend_feature_matrix_report.sh",
-          "sha256": "a16e8086431f0342ea29ac2dd286d927b3669367c7ed84bb991ff3a941dba784"
+          "sha256": "b373d83ff3c7efd8282df7d3e7d85cda9c485c7696de3c2cfec3d8bf55a8434c"
         }
       ],
       "execution_helper_invocations": [
         "scripts/lib/health_profile_evidence.sh",
         "scripts/render_runtime_backend_feature_matrix_report.sh"
       ],
-      "execution_identity_sha256": "2d58fe7e1acc2a494adddc936b71c05fb8b54e0b2466339323cc2970048666fc",
+      "execution_identity_sha256": "3fde19bbeb45366284e763de1d93a1ad96d0b655be091b3621fed31c422c8096",
       "legacy_persistent_output_declaration": null,
       "mutation_helper_declaration": null,
       "mutation_helper_invocations": [],
@@ -5894,7 +5894,7 @@
         },
         {
           "path": "scripts/render_runtime_backend_feature_matrix_report.sh",
-          "sha256": "a16e8086431f0342ea29ac2dd286d927b3669367c7ed84bb991ff3a941dba784"
+          "sha256": "b373d83ff3c7efd8282df7d3e7d85cda9c485c7696de3c2cfec3d8bf55a8434c"
         },
         {
           "path": "scripts/render_runtime_microbench_budgets_report.sh",
@@ -5920,7 +5920,7 @@
       "execution_helper_invocations": [
         "scripts/render_upgrade_plan_health_report.sh"
       ],
-      "execution_identity_sha256": "06bb1b108c6ae3ad34c9d24f41584d651c9df3f2bcccde29c34e7d6748b0b1e8",
+      "execution_identity_sha256": "4fc662a20d173413602b21118f52e2056a40db0d85e279eba62c37bc81da1a32",
       "legacy_persistent_output_declaration": null,
       "mutation_helper_declaration": null,
       "mutation_helper_invocations": [],
